@@ -1,4 +1,4 @@
-"""Explicit registration is the only discovery mechanism required in V0.2."""
+"""Built-ins and explicitly selected external scenarios share one registry."""
 from .base import ScenarioSpec
 
 DEFAULT_SCENARIO_ID = "lab001"
@@ -24,7 +24,8 @@ def _load_builtins():
     if not _loaded:
         from .lab001 import SCENARIO as lab001
         from .lab002 import SCENARIO as lab002
-        for spec in (lab001, lab002):
+        from .lab003 import SCENARIO as lab003
+        for spec in (lab001, lab002, lab003):
             _insert(spec)
         _loaded = True
 

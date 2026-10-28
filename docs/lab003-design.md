@@ -1,7 +1,7 @@
 # LAB-003 design: relational sorting with a protected reference
 
-Status: design frozen before implementation; physical acceptance remains pending.
-Scenario ID: `LAB-003`. Declared revision: `lab003-v0.3`.
+Status: design frozen before implementation; development physics validation passed (see lab003-development-results.md). Clean-install and visual-agent acceptance are separate.
+Scenario ID: `lab003`; display name LAB-003. Declared revision: `lab003-v0.3`.
 Scoring version: `lab003-relational-stability-v1`.
 
 ## Task and permitted observations
