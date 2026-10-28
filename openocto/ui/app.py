@@ -231,6 +231,8 @@ class DashboardService:
                                model=settings.model, control_steps=0, model_calls=0,
                                simulated_seconds=0, inference_seconds=0, wall_seconds=0,
                                termination_reason=None, success=None, result=None, batch=request.batch, external_decisions=0,
+                               backend_version=None, high_level_attempts=0, manipulation_attempts=0,
+                               recovery_actions=0, token_usage=None, trial_index=None, trial_count=None,
                                external_operator_model=getattr(settings, "external_operator_model", None), external_waiting_seconds=0)
             self._worker = threading.Thread(target=self._run, args=(settings, request.batch),
                                             name="openocto-experiment", daemon=True)
@@ -300,6 +302,9 @@ class DashboardService:
             self._state.update(state="resetting", control_steps=0, model_calls=0, simulated_seconds=0,
                                scenario_id=scenario.id, scenario_revision=scenario.revision, scenario_name=scenario.name,
                                seed=self._selected_settings.seed, backend=scenario.backend,
+                               mode=self._selected_settings.mode, model=self._selected_settings.model,
+                               backend_version=None, external_operator_model=None,
+                               external_decisions=0, external_waiting_seconds=0, high_level_attempts=0,
                                control_step_budget=self._selected_settings.control_step_budget,
                                wall_seconds=0, inference_seconds=0, success=None,
                                termination_reason=None, result=None, batch=False, trial_index=None,
