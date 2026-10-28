@@ -18,6 +18,7 @@ from urllib.parse import quote
 import numpy as np
 from PIL import Image
 
+from .outcomes import SCORABLE_STATUSES, validate_outcome
 from .protocol import batch_protocol, validate_external_provenance
 
 
@@ -352,7 +353,7 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protoc
     complete_seeds = all(isinstance(seed, int) and not isinstance(seed, bool) for seed in seeds) and sorted(seeds) == sorted(expected)
     executed = [r for r in benchmark if r.get("live_model") is True and r.get("model_calls", 0) > 0
                 and r.get("successful_model_responses", 0) > 0 and r.get("control_steps", 0) > 0]
-    scored = [r for r in executed if r.get("status") in {"success", "task_failure", "budget_exhausted"}
+    scored = [r for r in executed if r.get("status") in SCORABLE_STATUSES
               and isinstance(r.get("success"), bool)]
     issues = [*protocol_issues, *physics["physics_validation_issues"]]
     if not homogeneous_config:
@@ -379,10 +380,10 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protoc
         if r.get("task_instruction") != instruction or not r.get("control_step_budget") or not r.get("max_output_tokens"):
             issues.append("Executed trials require the fixed task and recorded action/model budgets")
             break
-    for r in scored:
-        truth = r.get("privileged_evaluation")
-        if not isinstance(truth, dict) or truth.get("success") is not r["success"] or (r["status"] == "success") != r["success"]:
-            issues.append("Scored status disagrees with the independent evaluator result")
+    for r in benchmark:
+        outcome = validate_outcome(r)
+        if not outcome["valid"]:
+            issues.extend(outcome["issues"])
             break
     homogeneous = homogeneous_config and scorer_valid and (homogeneous_protocol or not benchmark) and not issues
     successes = sum(r.get("success") is True for r in scored)

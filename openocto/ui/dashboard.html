@@ -102,7 +102,8 @@
   function artifactLink(url,label){const link=element('a',label);link.href=url;link.target='_blank';link.rel='noopener';return link}
   function updateSelection(){$('compare').textContent=`Compare selected (${selection.size})`;$('compare').disabled=selection.size<2||selection.size>4}
   async function records(){try{const entries=await api('/api/artifacts');$('record-count').textContent=entries.length+' recent records';$('records').replaceChildren();for(const entry of entries){const tr=element('tr'),select=element('td');if(entry.inspectable){const check=element('input');check.type='checkbox';check.checked=selection.has(entry.run_key);check.setAttribute('aria-label',`Compare ${entry.run_key}`);check.onchange=()=>{if(check.checked&&selection.size>=4){check.checked=false;showError('Select at most four trials');return}if(check.checked)selection.add(entry.run_key);else selection.delete(entry.run_key);updateSelection()};select.append(check)}tr.append(select);for(const key of ['run_id','scenario_id','mode','operator','seed','status','success'])tr.append(element('td',entry[key]===null?'not scored':String(entry[key])));const td=element('td');if(entry.inspectable){const button=element('button','Inspect / verify');button.onclick=()=>inspect(entry.run_key);td.append(button,element('p',entry.verification,'hint'))}for(const [url,label] of [[entry.report_url,'Report'],[entry.video_url,'Video'],[entry.rerun_url,'Download RRD']])if(url)td.append(artifactLink(url,label),document.createTextNode(' '));tr.append(td);$('records').append(tr)}if(!entries.length){const tr=element('tr'),td=element('td','No finalized experiments recorded. Start a trial to create genuine artifacts.');td.colSpan=9;tr.append(td);$('records').append(tr)}}catch(error){$('record-count').textContent='Records unavailable'}}
-  function detailFacts(row){const r=row.result;return {status:r.status,outcome_type:row.outcome_type,independent_success:r.success,termination_reason:r.termination_reason,scenario:r.scenario_id||'lab001 (legacy)',scenario_revision:r.scenario_revision,seed:r.seed,mode:r.mode,decision_source:r.decision_source,external_operator_model:r.external_operator_model,control_steps:r.control_steps,simulated_seconds:r.simulated_seconds,wall_seconds:r.wall_seconds,model_calls:r.model_calls,external_decisions:r.external_decisions,physics_fingerprint:row.physics?.physics_fingerprint_sha256,physics_basis:row.physics?.physics_compatibility_basis,source_sha256:r.provenance?.source_sha256,asset_sha256:r.provenance?.asset_sha256}}
+  function outcomeMessage(row){const o=row.outcome_verification;if(!o?.checked)return 'Outcome not checked: artifact integrity is not verified.';if(!o.valid)return 'Outcome not verified: '+o.issues.join('; ');return o.scored?'Recorded outcome is consistent with the independent evaluator.':'Unscored outcome: no task success or failure verdict.'}
+  function detailFacts(row){const r=row.result,o=row.outcome_verification;return {status:r.status,outcome_type:row.outcome_type,outcome_consistency:outcomeMessage(row),recorded_success:r.success,independent_success:row.verification.valid&&o?.checked&&o.valid&&o.scored?o.success:null,termination_reason:r.termination_reason,scenario:r.scenario_id||'lab001 (legacy)',scenario_revision:r.scenario_revision,seed:r.seed,mode:r.mode,decision_source:r.decision_source,external_operator_model:r.external_operator_model,control_steps:r.control_steps,simulated_seconds:r.simulated_seconds,wall_seconds:r.wall_seconds,model_calls:r.model_calls,external_decisions:r.external_decisions,physics_fingerprint:row.physics?.physics_fingerprint_sha256,physics_basis:row.physics?.physics_compatibility_basis,source_sha256:r.provenance?.source_sha256,asset_sha256:r.provenance?.asset_sha256}}
   async function inspect(key){
     showError('');$('inspection').hidden=false;$('inspection-title').textContent=key;
     $('inspection-body').textContent='Verifying recorded files and event chain…';
@@ -110,6 +111,7 @@
       const row=await api('/api/run?run_key='+encodeURIComponent(key)),body=$('inspection-body');
       body.replaceChildren(
         element('p',row.verification.valid?`Manifest and event chain verified · ${row.verification.files} files · ${row.verification.events} events`:`Artifact verification failed: ${row.verification.error}`,'notice'),
+        element('p',outcomeMessage(row),'notice'),
         element('p',row.classification),element('pre',JSON.stringify(detailFacts(row),null,2),'details-pre'));
       if(row.physics&&!row.physics.physics_configuration_verified)
         body.append(element('p','Physical configuration is not verified: '+(row.physics.physics_validation_issues.join('; ')||row.physics.physics_compatibility_basis),'notice'));
@@ -146,9 +148,9 @@
       const scroll=element('div',undefined,'table-scroll'),table=element('table',undefined,'comparison'),head=element('tr');
       head.append(element('th','Recorded field'));for(const row of result.runs)head.append(element('th',row.run_key));table.append(head);
       const columns=result.runs.map(detailFacts);
-      for(const field of ['verification','classification',...Object.keys(columns[0])]){
+      for(const field of ['artifact_integrity','classification',...Object.keys(columns[0])]){
         const tr=element('tr');tr.append(element('th',field.replaceAll('_',' ')));
-        result.runs.forEach((row,i)=>tr.append(element('td',field==='verification'?
+        result.runs.forEach((row,i)=>tr.append(element('td',field==='artifact_integrity'?
           (row.verification.valid?'verified':row.verification.error):field==='classification'?
           row.classification:String(columns[i][field]??'not recorded'))));table.append(tr);
       }

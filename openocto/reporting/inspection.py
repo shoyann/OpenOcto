@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 from typing import Any
 from urllib.parse import quote
 
+from .outcomes import SCORABLE_STATUSES, validate_outcome
 from .protocol import batch_protocol, physics_compatibility
 from .recorder import aggregate_runs, sanitize, verify_run
 
@@ -41,17 +42,10 @@ def engineering_compatibility(records: list[dict]) -> dict:
         issues.append("Only engineering records may contribute to the engineering summary")
     if len(signatures) > 1:
         issues.append("Recorded engineering configuration (including viewer) differs; successes cannot be pooled")
-    scored_statuses = {"success", "task_failure", "budget_exhausted"}
     for record in records:
-        status, success = record.get("status"), record.get("success")
-        if status in scored_statuses:
-            truth = record.get("privileged_evaluation")
-            if (not isinstance(success, bool) or (status == "success") is not success
-                    or not isinstance(truth, dict) or truth.get("success") is not success):
-                issues.append("Scored status disagrees with the independent evaluator result")
-                break
-        elif success is not None:
-            issues.append("Unscored outcomes must not claim a task success or failure")
+        outcome = validate_outcome(record)
+        if not outcome["valid"]:
+            issues.extend(outcome["issues"])
             break
     compatible = bool(records) and homogeneous_protocol and len(signatures) == 1 and not issues
     return {
@@ -60,7 +54,7 @@ def engineering_compatibility(records: list[dict]) -> dict:
         "recorded_trials": len(records), "homogeneous_configuration": compatible,
         "homogeneous_scenario_protocol": homogeneous_protocol,
         "recorded_viewer_settings": [json.loads(value) for value in sorted({json.dumps(record.get("viewer")) for record in records})],
-        "successes": sum(record.get("status") in scored_statuses and record.get("success") is True
+        "successes": sum(record.get("status") in SCORABLE_STATUSES and record.get("success") is True
                          for record in records) if compatible else None,
         "validation_issues": issues,
     }
@@ -118,12 +112,13 @@ def inspect_run(output_dir: str | Path, run_key: str) -> dict[str, Any]:
         "sandbox": "Exploratory instruction; excluded from the official API benchmark",
         "benchmark": "Benchmark protocol trial; official batch completion requires the full compatible fixed-seed set",
     }.get(mode, "Unknown or historical mode; no benchmark eligibility inferred")
-    status = result.get("status")
-    outcome_type = ("unverified_artifact" if not verification["valid"] else
-                    "scored_task_outcome" if status in {"success", "task_failure", "budget_exhausted"}
-                    and isinstance(result.get("success"), bool) else
-                    f"unscored_{status}" if status in {"blocked", "cancelled", "safety_abort", "technical_abort"}
-                    else "not_verified_as_scored")
+    outcome = ({"checked": True, **validate_outcome(result)} if verification["valid"] else
+               {"checked": False, "valid": None, "scored": False, "success": None,
+                "issues": ["Artifact integrity must be verified before checking the recorded outcome"]})
+    outcome_type = ("unverified_artifact" if not outcome["checked"] else
+                    "unverified_outcome" if not outcome["valid"] else
+                    "scored_task_outcome" if outcome["scored"] else
+                    f"unscored_{result['status']}")
     # Links are constructed from known artifact names, never from result-supplied URLs.
     names = ("report.html", "result.json", "config.json", "manifest.json", "events.jsonl", "video.mp4", "replay.rrd")
     names += tuple(p.relative_to(path).as_posix() for p in sorted((path / "inspect").glob("*"))
@@ -132,7 +127,7 @@ def inspect_run(output_dir: str | Path, run_key: str) -> dict[str, Any]:
              for name in names if (path / name).is_file() and (path / name).resolve().is_relative_to(path)}
     replay = f"openocto replay {shlex.quote(str(path / 'replay.rrd'))}" if "replay.rrd" in links else None
     return sanitize({"run_key": run_key, "verification": verification, "classification": classification,
-                     "outcome_type": outcome_type,
+                     "outcome_type": outcome_type, "outcome_verification": outcome,
                      "physics": physics, "result": result, "config": config, "artifacts": links,
                      "artifact_verification": {name: bool(verification["valid"] and name in manifest.get("files", {}))
                                                for name in links},

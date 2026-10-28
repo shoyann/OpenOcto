@@ -54,7 +54,22 @@ Choose **Inspect / verify** on an individual trial. The workbench verifies the
 existing manifest, required result/config/event coverage, event chain and
 recorded physics fingerprints. Verification runs on demand, avoiding repeated
 video hashing on every dashboard poll. The view separates artifact integrity,
-physical compatibility and benchmark classification.
+outcome consistency, physical compatibility and benchmark classification.
+
+The details API exposes `verification` for artifact integrity and
+`outcome_verification` for semantic consistency. A scored success requires
+`status="success"`, `success=true` and `privileged_evaluation.success=true`;
+scored task failures require both success fields to be `false`. These checks
+compare recorded claims, without rerunning or modifying the physical evaluator.
+The same outcome validator is used by aggregation.
+
+Missing or contradictory evaluator data produces `unverified_outcome`, even
+when every file hash is valid. The interface shows the original `recorded_success`
+separately and withholds `independent_success`. Interrupted, blocked, technical
+and exploratory outcomes have no task verdict; an unfinished physical evaluation
+may remain visible in the original record. If artifact integrity fails, outcome
+consistency is not checked. Historical records remain readable and unchanged;
+missing evidence is never backfilled or treated as verified success.
 
 The detail view shows the independent outcome, termination reason, scenario,
 seed, decision source, measured counters and provenance. It links to the original
