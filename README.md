@@ -157,7 +157,7 @@ uv run --frozen pytest -m 'not live_api'
 uv run --frozen ruff check .
 
 # CPU CI selection: includes real contact dynamics without a renderer
-uv run --frozen pytest -m 'not live_api and not rendering'
+MUJOCO_GL=disable uv run --frozen pytest -m 'not live_api and not rendering'
 ```
 
 Each run records configuration and source/asset fingerprints, hash-chained

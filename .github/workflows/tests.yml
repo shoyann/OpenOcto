@@ -21,7 +21,9 @@ jobs:
       OPENOCTO_RUN_LIVE_TESTS: "0"
       OPENAI_API_KEY: ""
       RERUN_ANALYTICS_ENABLED: "false"
-      MUJOCO_GL: egl
+      # Disable GL imports too: hosted CPU runners may not have libEGL.
+      # Real non-rendering MuJoCo contact dynamics remain enabled.
+      MUJOCO_GL: disable
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
