@@ -4,11 +4,11 @@ from __future__ import annotations
 from inspect_robots import Score
 
 
-class LabScorer:
-    name = "lab001_sorting"
+class ScenarioScorer:
 
-    def __init__(self, mode: str):
+    def __init__(self, mode: str, *, description: str, name: str, scoring_version: str):
         self.mode = mode
+        self.description, self.name, self.scoring_version = description, name, scoring_version
 
     def __call__(self, record, target):
         if self.mode == "sandbox":
@@ -17,7 +17,16 @@ class LabScorer:
             return Score(None, "Technical or interrupted trial: no benchmark verdict")
         truth = record.metadata.get("privileged_evaluation", {})
         success = bool(truth.get("success"))
-        return Score(success, "Two matching trays, upright supported vials, 0.5s physical stability and real robot actions required", metadata={"engineering_only": self.mode == "engineering", "external_assistant": self.mode == "assistant", "official_api_benchmark": self.mode == "benchmark", "stable": truth.get("stable"), "real_actions": truth.get("real_actions")})
+        return Score(success, self.description, metadata={"scoring_version": self.scoring_version, "engineering_only": self.mode == "engineering", "external_assistant": self.mode == "assistant", "official_api_benchmark": self.mode == "benchmark", "stable": truth.get("stable"), "real_actions": truth.get("real_actions")})
+
+
+class LabScorer(ScenarioScorer):
+    """V0.1 import compatibility; the runner always uses a scenario-owned scorer."""
+    def __init__(self, mode):
+        from openocto.scenarios import get_scenario
+        spec = get_scenario()
+        super().__init__(mode, description=spec.score_description, name=spec.id,
+                         scoring_version=spec.scoring_version)
 
 
 def classify_outcome(record, mode: str) -> tuple[str, bool | None, str]:

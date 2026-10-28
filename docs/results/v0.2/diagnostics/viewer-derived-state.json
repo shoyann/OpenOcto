@@ -1,0 +1,60 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "artifacts/v02-viewer-derived-state-diagnostic.json",
+    "original_file_sha256": "e77b4f67564b130f68c802037cdac922f6d04f8ae5d8de05fef8e4fe597598da",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "kind": "derived_state_recomputation_diagnostic_not_trial",
+    "physics_control_steps": 0,
+    "qpos_unchanged": true,
+    "before_forward": {
+      "eef_pos": [
+        0.22855352665229864,
+        -3.287638212481019e-05,
+        0.35701865505365077
+      ],
+      "selection": {
+        "bbox": [
+          0.4381846635367762,
+          0.6471816283924844,
+          0.47417840375586856,
+          0.6951983298538622
+        ],
+        "point": [
+          0.45620598591549294,
+          0.6712691992245751
+        ]
+      }
+    },
+    "after_forward": {
+      "eef_pos": [
+        0.2285531146480308,
+        -3.288615427933354e-05,
+        0.35701782458770537
+      ],
+      "selection": {
+        "bbox": [
+          0.4381846635367762,
+          0.6471816283924844,
+          0.47417840375586856,
+          0.6951983298538622
+        ],
+        "point": [
+          0.45611008291769917,
+          0.6715828726327585
+        ]
+      }
+    },
+    "after_forward_matches_historical_viewer_initial_eef": true,
+    "after_forward_matches_historical_viewer_first_target": true,
+    "interpretation": "An explicit mj_forward without an integration step reproduces the historical viewer run initial derived EEF and selection. No scoring thresholds or physics controller were changed."
+  }
+}

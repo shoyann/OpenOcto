@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "openocto"
-version = "0.1.0"
+version = "0.2.0"
 description = "A real, action-budgeted embodied AI laboratory by Rozooka Industries"
 requires-python = ">=3.11,<3.13"
 license = "MIT"
@@ -41,6 +41,7 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = [
   "physics: real MuJoCo integration (no API fees)",
+  "rendering: requires a working offscreen renderer (EGL or equivalent); no paid API",
   "live_api: requires explicit paid API authorization and OPENAI_API_KEY",
 ]
 

@@ -17,30 +17,12 @@ from typing import Any
 import httpx
 import numpy as np
 from inspect_robots import Action, ActionChunk, Observation, PolicyBase, PolicyConfig, PolicyInfo
-from inspect_robots.errors import ConfigError, PolicyError
+from inspect_robots.errors import ConfigError
 from inspect_robots_agent import Provider, ResponsesClient, png_data_url
 
 from openocto.config import Settings
+from openocto.agents.contracts import (TechnicalAbort, public_observation, redact, resolve_capability, validate_plan)
 from openocto.perception import RGBDFrame, VisualTarget, ground_target
-
-
-class TechnicalAbort(PolicyError):
-    """An infrastructure/no-progress guard, never a benchmark task failure."""
-
-
-def redact(value: Any) -> Any:
-    """Remove known credentials and common credential forms from audit text."""
-    if isinstance(value, str):
-        key = os.environ.get("OPENAI_API_KEY", "")
-        if key:
-            value = value.replace(key, "[REDACTED]")
-        value = re.sub(r"\bsk-[A-Za-z0-9_-]{8,}", "[REDACTED]", value)
-        return re.sub(r"(?i)Bearer\s+[A-Za-z0-9._~+/-]+=*", "Bearer [REDACTED]", value)
-    if isinstance(value, dict):
-        return {str(k): ("[REDACTED]" if str(k).lower() in {"authorization", "api_key", "openai_api_key"} else redact(v)) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [redact(v) for v in value]
-    return value
 
 
 class MeteredTransport(httpx.BaseTransport):
@@ -89,49 +71,37 @@ class MeteredTransport(httpx.BaseTransport):
         self.inner.close()
 
 
-PUBLIC_STATE = ("joint_pos", "eef_pos", "gripper")
-PUBLIC_FEEDBACK = frozenset({"code", "grasp_detected", "aperture", "position_error", "operation", "message"})
-
-
-def public_observation(observation: Observation) -> dict[str, Any]:
-    """Allowlist, rather than filter, information before building any prompt."""
-    status = {key: np.asarray(observation.state[key]).tolist() for key in PUBLIC_STATE if key in observation.state}
-    raw = observation.extra.get("feedback", {})
-    feedback = {key: raw[key] for key in PUBLIC_FEEDBACK if isinstance(raw, dict) and key in raw}
-    return {"robot": status, "feedback": feedback, "control_steps": int(observation.extra.get("env_step", observation.extra.get("control_steps", 0)))}
-
-
-def tool_schemas() -> list[dict[str, Any]]:
+def tool_schemas(capabilities=None) -> list[dict[str, Any]]:
+    if capabilities is None:
+        from openocto.scenarios import get_scenario
+        capabilities = get_scenario().capabilities
     target = VisualTarget.model_json_schema()
-    # JSON Schema for tools uses arrays with fixed lengths; Pydantic still
-    # validates all coordinates and additional properties at execution time.
     target["properties"]["bbox"] = {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4}
     target["properties"]["point"] = {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
-    tools = []
-    for operation in ("pick", "place"):
-        tools.append({"type": "function", "function": {
-            "name": operation,
-            "description": ("Pick a visible vial. Select the centre of its top cap." if operation == "pick" else "Place the held vial. Select a visible flat interior point near the centre of a receiving tray."),
-            "parameters": {"type": "object", "properties": {"target": target, "explanation": {"type": "string", "maxLength": 500}}, "required": ["target", "explanation"], "additionalProperties": False},
-        }})
-    for name, description in (("observe_scene", "Get an updated RGB camera observation."), ("get_robot_status", "Get current robot feedback and a fresh observation."), ("finish", "Request a physical settling interval and independent final evaluation. This does not declare success.")):
-        tools.append({"type": "function", "function": {"name": name, "description": description, "parameters": {"type": "object", "properties": {"explanation": {"type": "string", "maxLength": 500}}, "required": ["explanation"], "additionalProperties": False}}})
-    return tools
+    result = []
+    for capability in capabilities:
+        properties = {"explanation": {"type": "string", "maxLength": 500}}
+        if capability.requires_target:
+            properties["target"] = target
+        result.append({"type": "function", "function": {
+            "name": capability.name, "description": capability.description,
+            "parameters": {"type": "object", "properties": properties,
+                           "required": list(properties), "additionalProperties": False}}})
+    return result
 
 
 SYSTEM_PROMPT = """You operate a simulated arm through visual selection and safe manipulation skills.
 Use exactly one tool call per response. Choose the object, order, and destination
 from the camera images and the user's instruction. Coordinates are normalized
 [0,1], origin top-left, x right, y down; bbox=[left,top,right,bottom], point=[x,y]
-inside that box. For pick select the centre of a visible vial's top cap. For place
-select the flat interior centre of your chosen tray. The robot keeps a downward
-grasp orientation. Do not infer hidden object coordinates or ask for them.
+inside that box. Use only the available capabilities and follow their selection
+guidance. Do not infer hidden object coordinates or ask for them.
 After a failed manipulation, inspect the new image and feedback, then retry or
 change your strategy. There is no fixed manipulation retry count. Low-level
 control steps consume the action budget; observe/status calls still consume real
 simulation steps. Infrastructure guards can terminate pathological tool loops.
 The environment pauses while you reason. Explain each decision briefly in the
-tool's explanation field. Do not provide private reasoning. Call finish once you
+tool's explanation field. Do not provide private reasoning. Use the finishing capability once you
 judge the user's request complete; an independent evaluator decides the result.
 """
 
@@ -143,8 +113,15 @@ class VisualPolicy(PolicyBase):
         self, settings: Settings, *, frame: Callable[[], RGBDFrame],
         plan: Callable[[str, Any], np.ndarray], checkpoint: Callable[[], None] = lambda: None,
         emit: Callable[[str, dict], None] = lambda *_: None, client: Any | None = None,
+        capabilities=None, policy_guidance: str | None = None,
     ):
         self.settings, self.frame, self.plan = settings, frame, plan
+        if capabilities is None or policy_guidance is None:
+            from openocto.scenarios import get_scenario
+            spec = get_scenario(settings.scenario_id)
+            capabilities = spec.capabilities if capabilities is None else capabilities
+            policy_guidance = spec.policy_guidance if policy_guidance is None else policy_guidance
+        self.capabilities, self.policy_guidance = tuple(capabilities), policy_guidance
         self.checkpoint, self.emit = checkpoint, emit
         self.config = PolicyConfig()
         self.transport: MeteredTransport | None = None
@@ -174,7 +151,7 @@ class VisualPolicy(PolicyBase):
 
     def reset(self, scene) -> None:
         # Scene target and metadata are deliberately never inspected.
-        self.messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": redact(scene.instruction)}]
+        self.messages = [{"role": "system", "content": redact(SYSTEM_PROMPT + "\n" + self.policy_guidance)}, {"role": "user", "content": redact(scene.instruction)}]
         self.calls = self.attempts = self.recovery_actions = self.no_progress_calls = 0
         self.successful_responses = 0
         self.inference_seconds = 0.0
@@ -212,7 +189,7 @@ class VisualPolicy(PolicyBase):
             start = time.monotonic()
             self.calls += 1
             try:
-                message = self.client.complete(self.messages, tool_schemas())
+                message = self.client.complete(self.messages, tool_schemas(self.capabilities))
             except Exception as exc:
                 # Provider bodies/errors can contain arbitrary echoed prompt text.
                 # Keep the category, never raw transport headers or error bodies.
@@ -236,13 +213,12 @@ class VisualPolicy(PolicyBase):
                 args = json.loads(call.arguments)
                 if not isinstance(args, dict) or not isinstance(args.get("explanation"), str) or len(args["explanation"]) > 500:
                     raise ValueError("Provide a concise explanation string (maximum 500 characters)")
-                if call.name not in {"pick", "place", "observe_scene", "get_robot_status", "finish"}:
-                    raise ValueError("Unsupported operation")
-                allowed = {"explanation", "target"} if call.name in {"pick", "place"} else {"explanation"}
+                capability = resolve_capability(self.capabilities, call.name)
+                allowed = {"explanation", "target"} if capability.requires_target else {"explanation"}
                 if set(args) != allowed:
                     raise ValueError("Unexpected or missing tool arguments")
                 position = None
-                if call.name in {"pick", "place"}:
+                if capability.requires_target:
                     target = VisualTarget.model_validate(args["target"])
                     rgbd = self.frame()
                     grounded = ground_target(rgbd, target)
@@ -251,10 +227,8 @@ class VisualPolicy(PolicyBase):
                     position = grounded.position
                     cal = rgbd.calibration
                     self.emit("visual_grounding", {"control_steps": state["control_steps"], "target": target.model_dump(mode="json"), "measured_depth_metres": grounded.depth, "pixel": grounded.pixel, "confidence": grounded.confidence, "estimated_world_position": grounded.position, "camera": {"width": cal.width, "height": cal.height, "fx": cal.fx, "fy": cal.fy, "cx": cal.cx, "cy": cal.cy, "world_from_camera": cal.world_from_camera.tolist()}})
-                operation = {"observe_scene": "observe", "get_robot_status": "status"}.get(call.name, call.name)
-                controls = np.asarray(self.plan(operation, position), dtype=np.float64)
-                if controls.ndim != 2 or controls.shape[1] != 4 or len(controls) < 1 or not np.isfinite(controls).all():
-                    raise TechnicalAbort("invalid_controller_plan")
+                operation = capability.operation
+                controls = validate_plan(self.plan(operation, position), self.info.action_space)
             except TechnicalAbort:
                 raise
             except (ValueError, KeyError, TypeError) as exc:
@@ -262,14 +236,14 @@ class VisualPolicy(PolicyBase):
                 self.no_progress_calls += 1
                 continue
             self.emit("tool_call", {"operation": operation, "arguments": redact(args), "planned_control_steps": len(controls)})
-            if operation in {"pick", "place"}:
+            if capability.manipulation:
                 self.attempts += 1
                 if state["feedback"].get("code") in {"failed", "grasp_failed", "empty_gripper", "unreachable", "position_not_reached"}:
                     self.recovery_actions += 1
                 self.no_progress_calls = 0
             else:
                 self.no_progress_calls += 1
-            actions = [Action(row, {"operation": operation, "skill_end": i == len(controls) - 1, **({"openocto_finish": True} if operation == "finish" and i == len(controls) - 1 else {})}) for i, row in enumerate(controls)]
+            actions = [Action(row, {"operation": operation, "skill_end": i == len(controls) - 1, **({"openocto_finish": True} if capability.terminal and i == len(controls) - 1 else {})}) for i, row in enumerate(controls)]
             self.pending = (call.id, operation)
             self.emit("status", {"state": "executing", "model_calls": self.calls, "manipulation_attempts": self.attempts})
             return ActionChunk(actions, control_hz=self.info.control_hz, inference_latency_s=time.monotonic() - start)

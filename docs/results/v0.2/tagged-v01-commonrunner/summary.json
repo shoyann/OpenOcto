@@ -1,0 +1,113 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "artifacts/v02-commonrunner-v01-baseline/summary.json",
+    "original_file_sha256": "2504993c41de8087d235d49554bc2565eaa3c840870887e1a4f5e53877dee679",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "source_tag": "v0.1.0",
+    "imported_openocto": "[local-v0.1-baseline-checkout]/openocto/__init__.py",
+    "result": {
+      "mode": "engineering",
+      "seed": 1000,
+      "backend": "mujoco",
+      "backend_version": "3.3.7",
+      "robot": "MuJoCo Menagerie Franka Panda",
+      "model": null,
+      "live_model": false,
+      "control_steps": 8318,
+      "model_calls": 0,
+      "http_requests": 0,
+      "successful_model_responses": 0,
+      "manipulation_attempts": 4,
+      "recovery_actions": 0,
+      "simulated_seconds": 41.59,
+      "wall_seconds": 68.21426971899928,
+      "gpt_inference_seconds": 0.0,
+      "inference_seconds": 0.0,
+      "token_usage": null,
+      "api_cost_usd": null,
+      "status": "success",
+      "success": true,
+      "termination_reason": "independent_success",
+      "physics_timestep_seconds": 0.005,
+      "control_step_budget": 20000,
+      "max_model_calls": 80,
+      "max_output_tokens": 4096,
+      "reasoning_effort": "low",
+      "task_instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+      "initialization_physics_steps": 200,
+      "benchmark_eligible": false,
+      "provenance": {
+        "source_sha256": "b717d322d2fe1fa698134badb85a18372a64f6f10154fc8cc16ed7d3ce016fb0",
+        "source_files": 25,
+        "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+        "asset_files": 70
+      },
+      "scoring_mode": "engineering",
+      "decision_source": "scripted-engineering",
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "external_operator_model": null,
+      "external_operator_provenance": null,
+      "inspect_derived_seed": 1439426914,
+      "privileged_evaluation": {
+        "scoring_version": "lab001-stability-v2",
+        "success": true,
+        "stable": true,
+        "position_excursion_m": 0.0004356724509428922,
+        "orientation_excursion_rad": 0.015366088780249995,
+        "real_actions": true,
+        "objects": [
+          {
+            "identity": "red",
+            "position": [
+              0.6217270048589674,
+              -0.17026123242060826,
+              0.05267298133675974
+            ],
+            "matching_tray": true,
+            "upright": true,
+            "linear_speed": 0.0016630177918304713,
+            "angular_speed": 0.05718341979432285
+          },
+          {
+            "identity": "blue",
+            "position": [
+              0.622285393974827,
+              0.1705213353285246,
+              0.05271958794899751
+            ],
+            "matching_tray": true,
+            "upright": true,
+            "linear_speed": 0.011934388094985636,
+            "angular_speed": 0.406587344584472
+          }
+        ],
+        "constraints_ok": true,
+        "constraint_violation": null,
+        "control_steps": 8318,
+        "simulated_seconds": 41.59
+      },
+      "rerun_finalized": true,
+      "inspect_log": "artifacts/v02-commonrunner-v01-baseline/trials/20261028T101929Z-engineering-1000-f6027746/inspect/lab-001-engineering_f60bb09e.json",
+      "run_dir": "artifacts/v02-commonrunner-v01-baseline/trials/20261028T101929Z-engineering-1000-f6027746",
+      "report": "artifacts/v02-commonrunner-v01-baseline/trials/20261028T101929Z-engineering-1000-f6027746/report.html",
+      "result": "artifacts/v02-commonrunner-v01-baseline/trials/20261028T101929Z-engineering-1000-f6027746/result.json",
+      "events": "artifacts/v02-commonrunner-v01-baseline/trials/20261028T101929Z-engineering-1000-f6027746/events.jsonl",
+      "video": "artifacts/v02-commonrunner-v01-baseline/trials/20261028T101929Z-engineering-1000-f6027746/video.mp4"
+    },
+    "integrity": {
+      "valid": true,
+      "files": 849,
+      "events": 9167
+    }
+  }
+}

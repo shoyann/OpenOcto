@@ -19,7 +19,7 @@ def select_color_region(rgb: np.ndarray, color: str, *, large: bool) -> VisualTa
         if len(rows) >= 80 and np.ptp(rows) >= 6 and np.ptp(cols) >= 6:
             candidates.append((len(rows), rows, cols))
     if len(candidates) < (1 if large else 2):
-        raise ValueError("Engineering color segmentation cannot distinguish visible vial and tray")
+        raise ValueError("Engineering color segmentation cannot distinguish the required visible regions")
     _, rows, cols = (max if large else min)(candidates, key=lambda item: item[0])
     height, width = rgb.shape[:2]
     return VisualTarget(bbox=(float(cols.min() / (width - 1)), float(rows.min() / (height - 1)), float(cols.max() / (width - 1)), float(rows.max() / (height - 1))), point=(float(np.mean(cols) / (width - 1)), float(np.mean(rows) / (height - 1))))
@@ -30,8 +30,9 @@ class EngineeringPolicy(PolicyBase):
 
     config = PolicyConfig()
 
-    def __init__(self, frame, plan, emit=lambda *_: None):
+    def __init__(self, frame, plan, emit=lambda *_: None, *, steps):
         self.frame, self.plan, self.emit = frame, plan, emit
+        self.sequence = tuple(steps)
         self.calls = 0
         self.attempts = 0
         self.recovery_actions = 0
@@ -47,11 +48,10 @@ class EngineeringPolicy(PolicyBase):
         self.notes = []
 
     def act(self, observation):
-        order = [("red", "pick"), ("red", "place"), ("blue", "pick"), ("blue", "place")]
         operation, position = "finish", None
-        if self.index < len(order):
-            color, operation = order[self.index]
-            target = select_color_region(observation.images["rgb"], color, large=operation == "place")
+        if self.index < len(self.sequence):
+            color, operation, large = self.sequence[self.index]
+            target = select_color_region(observation.images["rgb"], color, large=large)
             position = ground_target(self.frame(), target).position
             note = {"policy": "engineering_script_NOT_GPT", "operation": operation, "target": target.model_dump(mode="json")}
             self.notes.append(note)

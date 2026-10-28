@@ -12,13 +12,14 @@ from typing import Any
 from urllib.parse import quote
 
 from .recorder import _canonical, _page, _write_json, sanitize, verify_run
+from .protocol import batch_protocol
 
 
-EXPECTED_SEEDS = tuple(range(1000, 1010))
 CONFIG_KEYS = (
     "mode", "model", "decision_source", "external_operator_model", "backend", "backend_version",
     "robot", "asset_revision", "scene_revision", "instruction", "physics_dt", "control_step_budget",
-    "max_no_progress_calls", "render_width", "render_height",
+    "max_no_progress_calls", "viewer", "render_width", "render_height",
+    "scenario_id", "scenario_revision", "scoring_version", "benchmark_protocol",
 )
 SCORABLE_STATUSES = frozenset({"success", "task_failure", "budget_exhausted"})
 TOTAL_KEYS = (
@@ -38,8 +39,8 @@ def _scoring_version(record: dict[str, Any]) -> str | None:
     return value if isinstance(value, str) and value.strip() else None
 
 
-def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path) -> dict[str, Any]:
-    """Verify and report a fixed-seed external GPT-6 Astra experiment batch.
+def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protocol: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Verify and report a recorded fixed-seed external-operator experiment batch.
 
     Missing, interrupted and corrupt runs are represented explicitly. Counts
     from incompatible configurations are not pooled. Model identity is a
@@ -77,7 +78,10 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path) 
     external = [(path, r) for path, r in records if r.get("mode") == "assistant"]
     excluded = [{"path": str(path), "mode": r.get("mode"), "seed": r.get("seed")}
                 for path, r in records if r.get("mode") != "assistant"]
-    issues: list[str] = []
+    protocol, protocol_issues, homogeneous_protocol = batch_protocol([r for _, r in external], protocol)
+    expected = tuple(protocol["seeds"])
+    expected_count = len(expected)
+    issues: list[str] = list(protocol_issues)
     if invalid_artifacts:
         issues.append("One or more run manifests or artifacts failed verification")
     if excluded:
@@ -88,14 +92,14 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path) 
     if len(valid_integer_seeds) != len(seeds):
         issues.append("One or more trials have an invalid or missing seed")
     counts = Counter(valid_integer_seeds)
-    missing_seeds = [seed for seed in EXPECTED_SEEDS if counts[seed] == 0]
+    missing_seeds = [seed for seed in expected if counts[seed] == 0]
     duplicate_seeds = sorted(seed for seed, count in counts.items() if count > 1)
-    unexpected_seeds = sorted(set(valid_integer_seeds) - set(EXPECTED_SEEDS))
+    unexpected_seeds = sorted(set(valid_integer_seeds) - set(expected))
     if duplicate_seeds:
-        issues.append("Duplicate trial seeds cannot establish a ten-seed batch")
+        issues.append("Duplicate trial seeds cannot establish a fixed-seed batch")
     if unexpected_seeds:
-        issues.append("Trials outside the fixed 1000–1009 seed set were supplied")
-    complete_seed_set = len(external) == 10 and sorted(valid_integer_seeds) == list(EXPECTED_SEEDS)
+        issues.append("Trials outside the recorded scenario seed set were supplied")
+    complete_seed_set = len(external) == expected_count and sorted(valid_integer_seeds) == sorted(expected)
 
     scoring_versions = {_scoring_version(r) for _, r in external}
     homogeneous_scoring = bool(external) and len(scoring_versions) == 1 and None not in scoring_versions
@@ -106,16 +110,22 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path) 
                               "scoring_version": _scoring_version(r)}) for _, r in external}
     required_identity = ("model", "decision_source", "external_operator_model", "backend", "backend_version", "robot",
                          "physics_dt", "control_step_budget", "instruction", "scene_revision", "render_width", "render_height")
-    homogeneous = bool(external) and homogeneous_scoring and len(signatures) == 1 and all(
+    homogeneous = bool(external) and homogeneous_protocol and homogeneous_scoring and len(signatures) == 1 and all(
         all(r.get(key) for key in required_identity) for _, r in external)
     if external and not homogeneous:
-        issues.append("Backend, operator, model, task or physical configuration differs or is missing")
+        issues.append("Backend, operator, model, task or physical configuration (including viewer) differs or is missing")
     identity_valid = bool(external) and all(
         r.get("model") == "codex-session/external" and r.get("decision_source") == "codex-session/external"
-        and r.get("external_operator_model") == "gpt-6-astra" and r.get("live_model") is False
+        and isinstance(r.get("external_operator_model"), str) and bool(r["external_operator_model"].strip())
+        and r.get("live_model") is False
         for _, r in external)
     if external and not identity_valid:
-        issues.append("External GPT-6 Astra / Codex session identity is not consistently recorded")
+        issues.append("External operator / Codex session identity is not consistently recorded")
+    if any(r.get("physics_timestep_seconds") is not None
+           and r.get("physics_dt") != r["physics_timestep_seconds"] for _, r in external):
+        issues.append("Configured and measured physics timesteps disagree")
+    if any(r.get("instruction") != protocol["instruction"] for _, r in external):
+        issues.append("External fixed-task instruction differs from the recorded scenario protocol")
     zero_api_calls = bool(external) and all(
         all(_number(r.get(key)) and r[key] == 0 for key in ("model_calls", "http_requests", "successful_model_responses"))
         for _, r in external)
@@ -133,11 +143,11 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path) 
         issues.append("A trial status disagrees with its recorded independent success result")
     compatible = homogeneous and identity_valid and zero_api_calls and not issues
     successes = sum(r["success"] is True for _, r in scored)
-    completed = compatible and complete_seed_set and len(scored) == 10
+    completed = compatible and complete_seed_set and len(scored) == expected_count
     statuses = {r.get("status") for _, r in external}
     if completed:
         status = "success" if successes else "task_failure"
-        reason = "ten_external_assistant_trials_independently_scored"
+        reason = "fixed_seed_external_assistant_trials_independently_scored"
     elif issues:
         status, reason = "technical_abort", "external_batch_validation_failed"
     elif "cancelled" in statuses:
@@ -156,6 +166,7 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path) 
     trial_keys = (
         "run_id", "seed", "mode", "status", "success", "termination_reason", "model", "decision_source",
         "external_operator_model", "external_operator_provenance", "backend", "backend_version", "robot",
+        "scenario_id", "scenario_revision",
         *TOTAL_KEYS,
     )
     trials = []
@@ -173,16 +184,23 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path) 
             reconciliations.append({"run_id": r.get("run_id"), "seed": r.get("seed"),
                                     "artifact_path": str(path), "audit": row["finalization_audit"]})
         trials.append(row)
+    operators = {r.get("external_operator_model") for _, r in external}
+    operator = next(iter(operators)) if len(operators) == 1 else "mixed or unspecified operators"
+    label = "GPT-" + operator[4:].replace("-", " ").title() if isinstance(operator, str) and operator.startswith("gpt-") else str(operator)
     summary = {
-        "schema": "openocto-external-assistant-summary-v1",
-        "title": "External GPT-6 Astra / Codex session",
+        "schema": "openocto-external-assistant-summary-v1" if protocol["protocol_revision"].endswith("legacy-v0.1") else "openocto-external-assistant-summary-v2",
+        "title": f"External {label} / Codex session",
+        "scenario_id": protocol["scenario_id"], "scenario_revision": protocol["scenario_revision"],
+        "benchmark_protocol": protocol,
+        "legacy_protocol": protocol["protocol_revision"].endswith("legacy-v0.1"),
+        "homogeneous_scenario_protocol": homogeneous_protocol,
         "classification": "external_assistant_experiment",
         "official_api_benchmark": False,
         "v0_1_api_acceptance": "not_established_by_external_trials",
-        "model_provenance": "GPT-6 Astra label comes from the external operator launch configuration; no API response attestation",
+        "model_provenance": "The operator model label comes from the external launch configuration; no API response attestation",
         "status": status, "termination_reason": reason,
         "success": bool(successes) if completed else None,
-        "expected_seeds": list(EXPECTED_SEEDS), "recorded_trials": len(external),
+        "expected_seeds": list(expected), "expected_trial_count": expected_count, "recorded_trials": len(external),
         "executed_trials": len(executed), "scored_trials": len(scored),
         "complete_fixed_seed_set": complete_seed_set, "complete_external_batch": completed,
         "missing_seeds": missing_seeds, "duplicate_seeds": duplicate_seeds, "unexpected_seeds": unexpected_seeds,
@@ -193,7 +211,8 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path) 
         "zero_api_calls_verified": zero_api_calls,
         "successes": successes if compatible else None,
         "success_rate_scored": successes / len(scored) if compatible and scored else None,
-        "success_rate_all_ten": successes / 10 if completed else None,
+        "success_rate_all_seeds": successes / expected_count if completed else None,
+        "success_rate_all_ten": successes / 10 if completed and expected_count == 10 else None,
         "outcome_counts": dict(sorted(Counter(str(r.get("status")) for _, r in external).items())),
         "totals": totals,
         "time_note": "External waiting includes operator reasoning and transport/tool turnaround; it is not measured model inference latency. wall_seconds ends after simulation/model completion and resource shutdown, before final video encoding and report generation",
@@ -207,9 +226,9 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path) 
 
 
 def _write_external_report(output: Path, summary: dict[str, Any]) -> None:
-    content = '<p class="notice">External GPT-6 Astra / Codex session experiment. These trials are independently scored physical runs and are excluded from the official OpenAI API benchmark. They do not establish the original live-API V0.1 acceptance criteria.</p>'
+    content = '<p class="notice">' + html.escape(summary["title"]) + ' experiment. These trials are independently scored physical runs and are excluded from the official OpenAI API benchmark. They do not establish live-API acceptance.</p>'
     essentials = {key: summary[key] for key in ("status", "recorded_trials", "executed_trials", "scored_trials", "successes",
-                 "success_rate_all_ten", "complete_external_batch", "missing_seeds", "duplicate_seeds",
+                 "scenario_id", "scenario_revision", "expected_seeds", "success_rate_all_seeds", "complete_external_batch", "missing_seeds", "duplicate_seeds",
                  "homogeneous_configuration", "scoring_version", "homogeneous_scoring_version",
                  "zero_api_calls_verified", "totals", "validation_issues")}
     content += "<pre>" + html.escape(json.dumps(essentials, indent=2, ensure_ascii=False)) + "</pre>"

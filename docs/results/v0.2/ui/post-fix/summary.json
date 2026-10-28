@@ -1,0 +1,149 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "evidence/v02-ui/post-fix/http-verification.json",
+    "original_file_sha256": "86fe9feefa4a8a4bbb3e3a54756b6a80a19dbb58d9012b0bb275bdd641a58474",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "verification": "actual HTTP endpoints, page/config reload requests and simulator frames; no browser screenshot",
+    "computer_use": "Windows browser inspection stopped before navigation because the helper could not determine the current URL confidently enough to enforce policy",
+    "server": "http://127.0.0.1:8767",
+    "pre_fix_evidence": "../http-verification.json (preserved unchanged)",
+    "initial_frame_version": 1,
+    "previews": [
+      {
+        "scenario_id": "lab001",
+        "seed": 1001,
+        "control_step_budget": 20000,
+        "frame_version": 2,
+        "frame": "1-lab001-preview.png",
+        "frame_sha256": "710cf8dd39ffd3216771758bb25782aa60dbddfd4625ad8a8f17c39e82be7d7c",
+        "reloaded_config": {
+          "scenario_id": "lab001",
+          "model": "gpt-6.1-sol",
+          "reasoning_effort": "low",
+          "external_operator_model": null,
+          "mode": "engineering",
+          "seed": 1001,
+          "instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+          "control_step_budget": 20000,
+          "max_model_calls": 80,
+          "max_no_progress_calls": 12,
+          "api_timeout_seconds": 60.0,
+          "max_output_tokens": 4096,
+          "render_width": 640,
+          "render_height": 480,
+          "physics_dt": 0.005,
+          "viewer": false,
+          "label": "",
+          "benchmark_instruction": "Identify the red and blue sample vials and place each into the tray matching its color."
+        }
+      },
+      {
+        "scenario_id": "lab002",
+        "seed": 2001,
+        "control_step_budget": 12000,
+        "frame_version": 3,
+        "frame": "2-lab002-preview.png",
+        "frame_sha256": "79fc518602b707831ccc2131682f25e0fe3477849e88a70c7ca07659621cc40f",
+        "reloaded_config": {
+          "scenario_id": "lab002",
+          "model": "gpt-6.1-sol",
+          "reasoning_effort": "low",
+          "external_operator_model": null,
+          "mode": "engineering",
+          "seed": 2001,
+          "instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+          "control_step_budget": 12000,
+          "max_model_calls": 80,
+          "max_no_progress_calls": 12,
+          "api_timeout_seconds": 60.0,
+          "max_output_tokens": 4096,
+          "render_width": 640,
+          "render_height": 480,
+          "physics_dt": 0.005,
+          "viewer": false,
+          "label": "",
+          "benchmark_instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable."
+        }
+      },
+      {
+        "scenario_id": "lab001",
+        "seed": 1000,
+        "control_step_budget": 20000,
+        "frame_version": 4,
+        "frame": "3-lab001-preview.png",
+        "frame_sha256": "3a7a41574cb9e97204147bc8a611c143bb4c9fb22e9e8d749d599ccd0d5305f5",
+        "reloaded_config": {
+          "scenario_id": "lab001",
+          "model": "gpt-6.1-sol",
+          "reasoning_effort": "low",
+          "external_operator_model": null,
+          "mode": "engineering",
+          "seed": 1000,
+          "instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+          "control_step_budget": 20000,
+          "max_model_calls": 80,
+          "max_no_progress_calls": 12,
+          "api_timeout_seconds": 60.0,
+          "max_output_tokens": 4096,
+          "render_width": 640,
+          "render_height": 480,
+          "physics_dt": 0.005,
+          "viewer": false,
+          "label": "",
+          "benchmark_instruction": "Identify the red and blue sample vials and place each into the tray matching its color."
+        }
+      },
+      {
+        "scenario_id": "lab002",
+        "seed": 2002,
+        "control_step_budget": 12000,
+        "frame_version": 5,
+        "frame": "4-lab002-preview.png",
+        "frame_sha256": "a59a3fabafef0f196b9cfc47e7c348fe8c201a30401dc15d3c60574a61dadc55",
+        "reloaded_config": {
+          "scenario_id": "lab002",
+          "model": "gpt-6.1-sol",
+          "reasoning_effort": "low",
+          "external_operator_model": null,
+          "mode": "engineering",
+          "seed": 2002,
+          "instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+          "control_step_budget": 12000,
+          "max_model_calls": 80,
+          "max_no_progress_calls": 12,
+          "api_timeout_seconds": 60.0,
+          "max_output_tokens": 4096,
+          "render_width": 640,
+          "render_height": 480,
+          "physics_dt": 0.005,
+          "viewer": false,
+          "label": "",
+          "benchmark_instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable."
+        }
+      }
+    ],
+    "next_start": {
+      "scenario_id": "lab002",
+      "seed": 2002,
+      "status": "cancelled",
+      "final_steps": 30,
+      "run_dir": "runs/v02-ui-validation/20261028T103051Z-lab002-engineering-2002-01e8beae",
+      "public_scenario_snapshot_retained": true,
+      "artifact_integrity": {
+        "valid": true,
+        "files": 13,
+        "events": 40
+      }
+    },
+    "run_classification": "cancelled scripted engineering UI smoke; excluded from acceptance success rates"
+  }
+}

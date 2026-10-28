@@ -1,0 +1,203 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "evidence/v02-ui/http-verification.json",
+    "original_file_sha256": "d7ec023298c4571d82b527205ef5664ac51694b56a4c0862214a3a042f13bff8",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "verification": "actual HTTP endpoints and simulator frames; no browser screenshot",
+    "computer_use": "Stopped before navigation because the Windows helper could not determine the current browser URL confidently enough to enforce policy",
+    "server": "http://127.0.0.1:8767",
+    "catalog": [
+      {
+        "id": "lab001",
+        "revision": "lab001-v0.1",
+        "name": "LAB-001 / Sample Sorting",
+        "description": "Sort two opaque colored vials into their matching physical trays.",
+        "instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+        "benchmark_seeds": [
+          1000,
+          1001,
+          1002,
+          1003,
+          1004,
+          1005,
+          1006,
+          1007,
+          1008,
+          1009
+        ],
+        "control_step_budget": 20000,
+        "physics_dt": 0.005,
+        "robot": "MuJoCo Menagerie Franka Panda",
+        "backend": "mujoco",
+        "scoring_version": "lab001-stability-v2",
+        "capabilities": [
+          {
+            "name": "pick",
+            "operation": "pick",
+            "description": "Pick a visible vial. Select the centre of its top cap.",
+            "requires_target": true,
+            "manipulation": true,
+            "terminal": false
+          },
+          {
+            "name": "place",
+            "operation": "place",
+            "description": "Place the held vial. Select a flat interior point near the centre of the receiving tray.",
+            "requires_target": true,
+            "manipulation": true,
+            "terminal": false
+          },
+          {
+            "name": "observe_scene",
+            "operation": "observe",
+            "description": "Get an updated RGB camera observation.",
+            "requires_target": false,
+            "manipulation": false,
+            "terminal": false
+          },
+          {
+            "name": "get_robot_status",
+            "operation": "status",
+            "description": "Get current robot feedback and a fresh observation.",
+            "requires_target": false,
+            "manipulation": false,
+            "terminal": false
+          },
+          {
+            "name": "finish",
+            "operation": "finish",
+            "description": "Request a physical settling interval and independent evaluation; this does not declare success.",
+            "requires_target": false,
+            "manipulation": false,
+            "terminal": true
+          }
+        ],
+        "policy_guidance": "The gripper stays downward. For pick select a visible vial cap; for place select the flat interior of your chosen tray.",
+        "safety_constraints": [
+          "Cartesian workspace bounds",
+          "Joint limits and target-rate limits",
+          "Workspace object containment",
+          "Unsafe arm penetration limit",
+          "Finite state"
+        ],
+        "requirements": [
+          "Franka Panda parallel gripper",
+          "4D world XYZ and gripper command",
+          "Downward-facing grasp",
+          "Calibrated RGB-D camera",
+          "MuJoCo contact physics"
+        ]
+      },
+      {
+        "id": "lab002",
+        "revision": "lab002-v0.2",
+        "name": "LAB-002 / Object Relocation",
+        "description": "Move a rectangular block from its initial region onto a destination pad.",
+        "instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+        "benchmark_seeds": [
+          2000,
+          2001,
+          2002
+        ],
+        "control_step_budget": 12000,
+        "physics_dt": 0.005,
+        "robot": "MuJoCo Menagerie Franka Panda",
+        "backend": "mujoco",
+        "scoring_version": "lab002-stability-v1",
+        "capabilities": [
+          {
+            "name": "pick",
+            "operation": "pick",
+            "description": "Pick the visible rectangular block. Select the centre of its flat top surface.",
+            "requires_target": true,
+            "manipulation": true,
+            "terminal": false
+          },
+          {
+            "name": "place",
+            "operation": "place",
+            "description": "Place the held block. Select a flat interior point near the centre of the destination pad.",
+            "requires_target": true,
+            "manipulation": true,
+            "terminal": false
+          },
+          {
+            "name": "observe_scene",
+            "operation": "observe",
+            "description": "Get an updated RGB camera observation.",
+            "requires_target": false,
+            "manipulation": false,
+            "terminal": false
+          },
+          {
+            "name": "get_robot_status",
+            "operation": "status",
+            "description": "Get current robot feedback and a fresh observation.",
+            "requires_target": false,
+            "manipulation": false,
+            "terminal": false
+          },
+          {
+            "name": "finish",
+            "operation": "finish",
+            "description": "Request a physical settling interval and independent evaluation; this does not declare success.",
+            "requires_target": false,
+            "manipulation": false,
+            "terminal": true
+          }
+        ],
+        "policy_guidance": "The gripper stays downward. Select the block's flat top for pick and the visible interior of the destination pad for place.",
+        "safety_constraints": [
+          "Cartesian workspace bounds",
+          "Joint limits and target-rate limits",
+          "Workspace object containment",
+          "Unsafe arm penetration limit",
+          "Finite state"
+        ],
+        "requirements": [
+          "Franka Panda parallel gripper",
+          "4D world XYZ and gripper command",
+          "Downward-facing grasp",
+          "Calibrated RGB-D camera",
+          "MuJoCo contact physics"
+        ]
+      }
+    ],
+    "previews": [
+      {
+        "scenario_id": "lab001",
+        "seed": 1000,
+        "control_step_budget": 20000,
+        "frame": "lab001-preview.png"
+      },
+      {
+        "scenario_id": "lab002",
+        "seed": 2000,
+        "control_step_budget": 12000,
+        "frame": "lab002-preview.png"
+      }
+    ],
+    "controls": {
+      "paused_steps": 40,
+      "resumed_steps": 60,
+      "final_steps": 63,
+      "status": "cancelled",
+      "run_dir": "runs/v02-ui-validation/20261028T102126Z-lab002-engineering-2002-0507fc87",
+      "artifact_integrity": {
+        "valid": true,
+        "files": 17,
+        "events": 77
+      }
+    },
+    "run_classification": "cancelled scripted engineering UI smoke; excluded from acceptance success rates"
+  }
+}

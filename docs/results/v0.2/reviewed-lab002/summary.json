@@ -1,0 +1,460 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/summary.json",
+    "original_file_sha256": "21477864041d1a920a7c59f7c2a2bc7617b841c5adb1ad77c35173c0e4e88a55",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "schema": "openocto-physical-validation-v0.2",
+    "created_at": "2026-10-28T10:39:18.188908+00:00",
+    "classification": "scripted_engineering_NOT_MODEL_AUTONOMY",
+    "official_api_benchmark": false,
+    "model_api_calls": 0,
+    "scenario": {
+      "id": "lab002",
+      "revision": "lab002-v0.2",
+      "name": "LAB-002 / Object Relocation",
+      "description": "Move a rectangular block from its initial region onto a destination pad.",
+      "instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+      "benchmark_seeds": [
+        2000,
+        2001,
+        2002
+      ],
+      "control_step_budget": 12000,
+      "physics_dt": 0.005,
+      "robot": "MuJoCo Menagerie Franka Panda",
+      "backend": "mujoco",
+      "scoring_version": "lab002-stability-v1",
+      "capabilities": [
+        {
+          "name": "pick",
+          "operation": "pick",
+          "description": "Pick the visible rectangular block. Select the centre of its flat top surface.",
+          "requires_target": true,
+          "manipulation": true,
+          "terminal": false
+        },
+        {
+          "name": "place",
+          "operation": "place",
+          "description": "Place the held block. Select a flat interior point near the centre of the destination pad.",
+          "requires_target": true,
+          "manipulation": true,
+          "terminal": false
+        },
+        {
+          "name": "observe_scene",
+          "operation": "observe",
+          "description": "Get an updated RGB camera observation.",
+          "requires_target": false,
+          "manipulation": false,
+          "terminal": false
+        },
+        {
+          "name": "get_robot_status",
+          "operation": "status",
+          "description": "Get current robot feedback and a fresh observation.",
+          "requires_target": false,
+          "manipulation": false,
+          "terminal": false
+        },
+        {
+          "name": "finish",
+          "operation": "finish",
+          "description": "Request a physical settling interval and independent evaluation; this does not declare success.",
+          "requires_target": false,
+          "manipulation": false,
+          "terminal": true
+        }
+      ],
+      "policy_guidance": "The gripper stays downward. Select the block's flat top for pick and the visible interior of the destination pad for place.",
+      "safety_constraints": [
+        "Cartesian workspace bounds",
+        "Joint limits and target-rate limits",
+        "Workspace object containment",
+        "Unsafe arm penetration limit",
+        "Finite state"
+      ],
+      "requirements": [
+        "Franka Panda parallel gripper",
+        "4D world XYZ and gripper command",
+        "Downward-facing grasp",
+        "Calibrated RGB-D camera",
+        "MuJoCo contact physics"
+      ]
+    },
+    "requested_seeds": [
+      2000,
+      2001,
+      2002
+    ],
+    "attempts": 3,
+    "completed_runs": 3,
+    "successes": 3,
+    "compatibility": {
+      "schema": "openocto-engineering-compatibility-v1",
+      "recorded_trials": 3,
+      "homogeneous_configuration": true,
+      "homogeneous_scenario_protocol": true,
+      "recorded_viewer_settings": [
+        false
+      ],
+      "successes": 3,
+      "validation_issues": []
+    },
+    "all_artifacts_valid": true,
+    "all_rerun_recordings_valid": true,
+    "results": [
+      {
+        "seed": 2000,
+        "result": {
+          "scenario_id": "lab002",
+          "scenario_revision": "lab002-v0.2",
+          "scoring_version": "lab002-stability-v1",
+          "benchmark_protocol": {
+            "protocol_revision": "openocto-scenario-v1",
+            "scenario_id": "lab002",
+            "scenario_revision": "lab002-v0.2",
+            "scoring_version": "lab002-stability-v1",
+            "seeds": [
+              2000,
+              2001,
+              2002
+            ],
+            "instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+            "control_step_budget": 12000,
+            "physics_timestep_seconds": 0.005
+          },
+          "mode": "engineering",
+          "seed": 2000,
+          "backend": "mujoco",
+          "backend_version": "3.3.7",
+          "robot": "MuJoCo Menagerie Franka Panda",
+          "model": null,
+          "live_model": false,
+          "control_steps": 4495,
+          "model_calls": 0,
+          "http_requests": 0,
+          "successful_model_responses": 0,
+          "manipulation_attempts": 2,
+          "recovery_actions": 0,
+          "simulated_seconds": 22.475,
+          "wall_seconds": 36.43601474800016,
+          "gpt_inference_seconds": 0.0,
+          "inference_seconds": 0.0,
+          "token_usage": null,
+          "api_cost_usd": null,
+          "status": "success",
+          "success": true,
+          "termination_reason": "independent_success",
+          "physics_timestep_seconds": 0.005,
+          "control_step_budget": 12000,
+          "max_model_calls": 80,
+          "max_output_tokens": 4096,
+          "reasoning_effort": "low",
+          "task_instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+          "initialization_physics_steps": 200,
+          "benchmark_eligible": false,
+          "provenance": {
+            "source_sha256": "2befb8b665c2daaac8d29b2cb383cce5cc1ba816282096d4909999096602e51a",
+            "source_files": 34,
+            "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+            "asset_files": 70
+          },
+          "scoring_mode": "engineering",
+          "decision_source": "scripted-engineering",
+          "external_decisions": 0,
+          "external_waiting_seconds": 0.0,
+          "external_operator_model": null,
+          "external_operator_provenance": null,
+          "inspect_derived_seed": 3546258380,
+          "privileged_evaluation": {
+            "scoring_version": "lab002-stability-v1",
+            "success": true,
+            "stable": true,
+            "position_excursion_m": 0.0,
+            "orientation_excursion_rad": 5.960464477539063e-08,
+            "real_actions": true,
+            "constraints_ok": true,
+            "constraint_violation": null,
+            "object": {
+              "position": [
+                0.616412498371379,
+                0.12841767467348497,
+                0.03667909917858602
+              ],
+              "inside_destination": true,
+              "supported_height": true,
+              "support_contact": true,
+              "released": true,
+              "bilateral_grasp_observed": true,
+              "horizontal_displacement_m": 0.3324450252361769,
+              "maximum_lift_m": 0.21978822023433434
+            },
+            "control_steps": 4495,
+            "simulated_seconds": 22.475
+          },
+          "rerun_finalized": true,
+          "inspect_log": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/inspect/lab-002-object-relocation-engineering_f0f8c751.json",
+          "run_dir": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8",
+          "report": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/report.html",
+          "result": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/result.json",
+          "events": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/events.jsonl",
+          "video": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/video.mp4"
+        },
+        "integrity": {
+          "valid": true,
+          "files": 463,
+          "events": 4956
+        },
+        "integrity_after_batch": {
+          "valid": true,
+          "files": 463,
+          "events": 4956
+        },
+        "rerun_verification": {
+          "available": true,
+          "valid": true,
+          "exit_code": 0,
+          "output": "1 file verified without error."
+        }
+      },
+      {
+        "seed": 2001,
+        "result": {
+          "scenario_id": "lab002",
+          "scenario_revision": "lab002-v0.2",
+          "scoring_version": "lab002-stability-v1",
+          "benchmark_protocol": {
+            "protocol_revision": "openocto-scenario-v1",
+            "scenario_id": "lab002",
+            "scenario_revision": "lab002-v0.2",
+            "scoring_version": "lab002-stability-v1",
+            "seeds": [
+              2000,
+              2001,
+              2002
+            ],
+            "instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+            "control_step_budget": 12000,
+            "physics_timestep_seconds": 0.005
+          },
+          "mode": "engineering",
+          "seed": 2001,
+          "backend": "mujoco",
+          "backend_version": "3.3.7",
+          "robot": "MuJoCo Menagerie Franka Panda",
+          "model": null,
+          "live_model": false,
+          "control_steps": 4583,
+          "model_calls": 0,
+          "http_requests": 0,
+          "successful_model_responses": 0,
+          "manipulation_attempts": 2,
+          "recovery_actions": 0,
+          "simulated_seconds": 22.915,
+          "wall_seconds": 37.6099718559999,
+          "gpt_inference_seconds": 0.0,
+          "inference_seconds": 0.0,
+          "token_usage": null,
+          "api_cost_usd": null,
+          "status": "success",
+          "success": true,
+          "termination_reason": "independent_success",
+          "physics_timestep_seconds": 0.005,
+          "control_step_budget": 12000,
+          "max_model_calls": 80,
+          "max_output_tokens": 4096,
+          "reasoning_effort": "low",
+          "task_instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+          "initialization_physics_steps": 200,
+          "benchmark_eligible": false,
+          "provenance": {
+            "source_sha256": "2befb8b665c2daaac8d29b2cb383cce5cc1ba816282096d4909999096602e51a",
+            "source_files": 34,
+            "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+            "asset_files": 70
+          },
+          "scoring_mode": "engineering",
+          "decision_source": "scripted-engineering",
+          "external_decisions": 0,
+          "external_waiting_seconds": 0.0,
+          "external_operator_model": null,
+          "external_operator_provenance": null,
+          "inspect_derived_seed": 3533566459,
+          "privileged_evaluation": {
+            "scoring_version": "lab002-stability-v1",
+            "success": true,
+            "stable": true,
+            "position_excursion_m": 0.0,
+            "orientation_excursion_rad": 1.2287812309317772e-07,
+            "real_actions": true,
+            "constraints_ok": true,
+            "constraint_violation": null,
+            "object": {
+              "position": [
+                0.6159186310318323,
+                0.12841063489796445,
+                0.036679099178585986
+              ],
+              "inside_destination": true,
+              "supported_height": true,
+              "support_contact": true,
+              "released": true,
+              "bilateral_grasp_observed": true,
+              "horizontal_displacement_m": 0.3604367026660603,
+              "maximum_lift_m": 0.21974817023354987
+            },
+            "control_steps": 4583,
+            "simulated_seconds": 22.915
+          },
+          "rerun_finalized": true,
+          "inspect_log": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/inspect/lab-002-object-relocation-engineering_12639f49.json",
+          "run_dir": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc",
+          "report": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/report.html",
+          "result": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/result.json",
+          "events": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/events.jsonl",
+          "video": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/video.mp4"
+        },
+        "integrity": {
+          "valid": true,
+          "files": 473,
+          "events": 5054
+        },
+        "integrity_after_batch": {
+          "valid": true,
+          "files": 473,
+          "events": 5054
+        },
+        "rerun_verification": {
+          "available": true,
+          "valid": true,
+          "exit_code": 0,
+          "output": "1 file verified without error."
+        }
+      },
+      {
+        "seed": 2002,
+        "result": {
+          "scenario_id": "lab002",
+          "scenario_revision": "lab002-v0.2",
+          "scoring_version": "lab002-stability-v1",
+          "benchmark_protocol": {
+            "protocol_revision": "openocto-scenario-v1",
+            "scenario_id": "lab002",
+            "scenario_revision": "lab002-v0.2",
+            "scoring_version": "lab002-stability-v1",
+            "seeds": [
+              2000,
+              2001,
+              2002
+            ],
+            "instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+            "control_step_budget": 12000,
+            "physics_timestep_seconds": 0.005
+          },
+          "mode": "engineering",
+          "seed": 2002,
+          "backend": "mujoco",
+          "backend_version": "3.3.7",
+          "robot": "MuJoCo Menagerie Franka Panda",
+          "model": null,
+          "live_model": false,
+          "control_steps": 4413,
+          "model_calls": 0,
+          "http_requests": 0,
+          "successful_model_responses": 0,
+          "manipulation_attempts": 2,
+          "recovery_actions": 0,
+          "simulated_seconds": 22.065,
+          "wall_seconds": 34.7224088519979,
+          "gpt_inference_seconds": 0.0,
+          "inference_seconds": 0.0,
+          "token_usage": null,
+          "api_cost_usd": null,
+          "status": "success",
+          "success": true,
+          "termination_reason": "independent_success",
+          "physics_timestep_seconds": 0.005,
+          "control_step_budget": 12000,
+          "max_model_calls": 80,
+          "max_output_tokens": 4096,
+          "reasoning_effort": "low",
+          "task_instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+          "initialization_physics_steps": 200,
+          "benchmark_eligible": false,
+          "provenance": {
+            "source_sha256": "2befb8b665c2daaac8d29b2cb383cce5cc1ba816282096d4909999096602e51a",
+            "source_files": 34,
+            "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+            "asset_files": 70
+          },
+          "scoring_mode": "engineering",
+          "decision_source": "scripted-engineering",
+          "external_decisions": 0,
+          "external_waiting_seconds": 0.0,
+          "external_operator_model": null,
+          "external_operator_provenance": null,
+          "inspect_derived_seed": 3504033698,
+          "privileged_evaluation": {
+            "scoring_version": "lab002-stability-v1",
+            "success": true,
+            "stable": true,
+            "position_excursion_m": 0.0,
+            "orientation_excursion_rad": 4.2146848510894035e-08,
+            "real_actions": true,
+            "constraints_ok": true,
+            "constraint_violation": null,
+            "object": {
+              "position": [
+                0.616761440551949,
+                0.12842368150799066,
+                0.03667909917858603
+              ],
+              "inside_destination": true,
+              "supported_height": true,
+              "support_contact": true,
+              "released": true,
+              "bilateral_grasp_observed": true,
+              "horizontal_displacement_m": 0.3065300065412106,
+              "maximum_lift_m": 0.22031736193966855
+            },
+            "control_steps": 4413,
+            "simulated_seconds": 22.065
+          },
+          "rerun_finalized": true,
+          "inspect_log": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/inspect/lab-002-object-relocation-engineering_1f0e48cf.json",
+          "run_dir": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103840Z-lab002-engineering-2002-3991ab59",
+          "report": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/report.html",
+          "result": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/result.json",
+          "events": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/events.jsonl",
+          "video": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/video.mp4"
+        },
+        "integrity": {
+          "valid": true,
+          "files": 455,
+          "events": 4866
+        },
+        "integrity_after_batch": {
+          "valid": true,
+          "files": 455,
+          "events": 4866
+        },
+        "rerun_verification": {
+          "available": true,
+          "valid": true,
+          "exit_code": 0,
+          "output": "1 file verified without error."
+        }
+      }
+    ]
+  }
+}

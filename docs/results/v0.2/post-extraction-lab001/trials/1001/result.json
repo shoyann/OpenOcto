@@ -1,0 +1,211 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "artifacts/v02-post-extraction-lab001/1001/result.json",
+    "original_file_sha256": "60026466ff6da9b86ddf97d51d180a0c9cb909d77245722927a31388fee1e954",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "kind": "engineering-scripted-RGBD-not-GPT",
+    "official_benchmark": false,
+    "seed": 1001,
+    "backend": "mujoco",
+    "backend_version": "3.3.7",
+    "asset_commit": "f3b6013629c7b94f8ee93fd977b161fa8350f9bc",
+    "model_calls": 0,
+    "actions": [
+      {
+        "operation": "pick",
+        "engineering_color": "red",
+        "selection": {
+          "bbox": [
+            0.4084507042253521,
+            0.325678496868476,
+            0.4460093896713615,
+            0.3736951983298539
+          ],
+          "point": [
+            0.4274687096191285,
+            0.3500711813372995
+          ]
+        },
+        "grounded": {
+          "position": [
+            0.35611325210144945,
+            0.11448825131519826,
+            0.07417683601379399
+          ],
+          "confidence": 0.9998888898647108,
+          "depth": 1.725823163986206,
+          "pixel": [
+            273,
+            168
+          ]
+        },
+        "feedback": {
+          "code": "grasp_detected",
+          "grasp_detected": true,
+          "aperture": 0.0351156581475,
+          "position_error": 0.004727887994220375,
+          "control_steps": 1754
+        }
+      },
+      {
+        "operation": "place",
+        "engineering_color": "red",
+        "selection": {
+          "bbox": [
+            0.6040688575899843,
+            0.6137787056367432,
+            0.7636932707355243,
+            0.826722338204593
+          ],
+          "point": [
+            0.6819909961203048,
+            0.7177291159099681
+          ]
+        },
+        "grounded": {
+          "position": [
+            0.6216415110737722,
+            -0.17186634805400486,
+            0.016000080108642623
+          ],
+          "confidence": 1.0,
+          "depth": 1.7839999198913574,
+          "pixel": [
+            436,
+            344
+          ]
+        },
+        "feedback": {
+          "code": "motion_complete",
+          "grasp_detected": false,
+          "aperture": 0.07999999993494093,
+          "position_error": 0.0038480475771745623,
+          "control_steps": 2840
+        }
+      },
+      {
+        "operation": "pick",
+        "engineering_color": "blue",
+        "selection": {
+          "bbox": [
+            0.4507042253521127,
+            0.6743215031315241,
+            0.486697965571205,
+            0.7223382045929019
+          ],
+          "point": [
+            0.468442615744404,
+            0.6972578639956839
+          ]
+        },
+        "grounded": {
+          "position": [
+            0.39785310543088964,
+            -0.1506284507160079,
+            0.07418923377990727
+          ],
+          "confidence": 0.999901756525235,
+          "depth": 1.7258107662200928,
+          "pixel": [
+            299,
+            334
+          ]
+        },
+        "feedback": {
+          "code": "grasp_detected",
+          "grasp_detected": true,
+          "aperture": 0.03512338471498949,
+          "position_error": 0.005353475535558808,
+          "control_steps": 1754
+        }
+      },
+      {
+        "operation": "place",
+        "engineering_color": "blue",
+        "selection": {
+          "bbox": [
+            0.6025039123630673,
+            0.1732776617954071,
+            0.7636932707355243,
+            0.3862212943632568
+          ],
+          "point": [
+            0.6819622024675878,
+            0.28223171286231585
+          ]
+        },
+        "grounded": {
+          "position": [
+            0.6216111905676281,
+            0.17189726819910445,
+            0.016000080108642623
+          ],
+          "confidence": 1.0,
+          "depth": 1.7839999198913574,
+          "pixel": [
+            436,
+            135
+          ]
+        },
+        "feedback": {
+          "code": "motion_complete",
+          "grasp_detected": false,
+          "aperture": 0.07999999988777505,
+          "position_error": 0.0038516593872981613,
+          "control_steps": 2845
+        }
+      }
+    ],
+    "evaluation": {
+      "scoring_version": "lab001-stability-v2",
+      "success": true,
+      "stable": true,
+      "position_excursion_m": 0.00015025965709536404,
+      "orientation_excursion_rad": 0.006257978665882342,
+      "real_actions": true,
+      "objects": [
+        {
+          "identity": "red",
+          "position": [
+            0.6232530285285799,
+            -0.1703780152806582,
+            0.0526788768578456
+          ],
+          "matching_tray": true,
+          "upright": true,
+          "linear_speed": 0.016331489840208175,
+          "angular_speed": 0.5160755152566773
+        },
+        {
+          "identity": "blue",
+          "position": [
+            0.6231859708768894,
+            0.1703011812570501,
+            0.052674690979657976
+          ],
+          "matching_tray": true,
+          "upright": true,
+          "linear_speed": 0.007288659427318579,
+          "angular_speed": 0.16606242095123872
+        }
+      ],
+      "constraints_ok": true,
+      "constraint_violation": null,
+      "control_steps": 9593,
+      "simulated_seconds": 47.965
+    },
+    "status": "success",
+    "control_steps": 9593,
+    "simulated_seconds": 47.965,
+    "wall_seconds": 6.508582535001551
+  }
+}

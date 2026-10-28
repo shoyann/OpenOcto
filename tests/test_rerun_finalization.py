@@ -15,6 +15,7 @@ from openocto.reporting import verify_run
 
 
 @pytest.mark.physics
+@pytest.mark.rendering
 def test_sequential_rerun_files_stay_sealed_after_next_init_and_process_exit(tmp_path):
     pytest.importorskip("rerun")
     code = textwrap.dedent("""

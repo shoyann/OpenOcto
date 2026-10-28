@@ -166,3 +166,150 @@ def test_external_submission_rejected_outside_active_assistant_mode(tmp_path):
     service = DashboardService(Settings(output_dir=tmp_path))
     with pytest.raises(ValueError, match="No active"):
         service.submit_action(AssistantAction(request_id="x", operation="observe", explanation="Observe"))
+
+
+def test_scenario_discovery_and_selection_do_not_expose_factories(tmp_path):
+    import json
+    service = FakeService(tmp_path)
+    with TestClient(create_app(service)) as client:
+        scenarios = client.get("/api/scenarios").json()
+        assert {scenario["id"] for scenario in scenarios} >= {"lab001", "lab002"}
+        assert "world_factory" not in json.dumps(scenarios)
+        assert "evaluator" not in json.dumps(scenarios)
+        response = client.post("/api/start", json={"mode": "engineering", "scenario_id": "lab002"})
+        assert response.status_code == 200
+        assert service.started.scenario_id == "lab002"
+        assert service.started.seed is None
+
+
+def test_start_resolves_selected_scenario_defaults_without_carrying_lab001_budget(tmp_path, monkeypatch):
+    from openocto.config import Settings
+    from openocto.scenarios import get_scenario
+    import openocto.ui.app as ui
+    service = DashboardService(Settings(output_dir=tmp_path))
+    captured = []
+    service._run = lambda settings, batch: captured.append((settings, batch))
+    monkeypatch.setattr(ui.threading, "Thread", lambda target, args=(), **kwargs:
+                        SimpleNamespace(start=lambda: target(*args), is_alive=lambda: False))
+    result = service.start(StartRequest(mode="engineering", scenario_id="lab002"))
+    settings, batch = captured[0]
+    assert settings.scenario_id == "lab002"
+    assert settings.seed == 2000
+    assert settings.control_step_budget == 12000
+    assert settings.instruction == get_scenario("lab002").instruction
+    assert result["scenario_id"] == "lab002"
+    assert result["control_step_budget"] == 12000
+    assert batch is False
+    with pytest.raises(ValueError, match="fixed by lab002"):
+        service.start(StartRequest(mode="benchmark", scenario_id="lab002", seed=1000))
+
+
+def test_preview_uses_selected_scenario_factory_and_seed(tmp_path, monkeypatch):
+    from dataclasses import replace
+    import numpy as np
+    from openocto.config import Settings
+    from openocto.scenarios import get_scenario
+    import openocto.ui.app as ui
+    calls = []
+    closed = []
+    def world_factory(settings, render=True):
+        calls.append((settings.scenario_id, settings.seed, render))
+        return SimpleNamespace(render=lambda: np.zeros((12, 16, 3), dtype=np.uint8), close=lambda: closed.append(True))
+    scenario = replace(get_scenario("lab002"), world_factory=world_factory)
+    monkeypatch.setattr(ui, "get_scenario", lambda name: scenario if name == "lab002" else get_scenario(name))
+    monkeypatch.setattr(ui.threading, "Thread", lambda target, args=(), **kwargs:
+                        SimpleNamespace(start=lambda: target(*args), is_alive=lambda: False))
+    service = DashboardService(Settings(output_dir=tmp_path))
+    status = service.reset(scenario_id="lab002", seed=2001)
+    assert calls == [("lab002", 2001, True)]
+    assert closed == [True]
+    assert status["scenario_id"] == "lab002"
+    assert status["seed"] == 2001
+    assert status["frame_version"] == 1
+    assert service.frame_png().startswith(b"\x89PNG")
+
+
+def test_custom_capability_passes_wire_validation_but_private_metadata_does_not(tmp_path):
+    from openocto.config import Settings
+    action = AssistantAction(request_id="x", operation="custom_fixture_skill", explanation="Contract fixture")
+    assert action.operation == "custom_fixture_skill"
+    with pytest.raises(ValueError):
+        AssistantAction(request_id="x", operation="bad;command", explanation="Contract fixture")
+    service = DashboardService(Settings(output_dir=tmp_path, mode="assistant"))
+    service._worker = SimpleNamespace(is_alive=lambda: True)
+    service._control = SimpleNamespace(bridge_observation=lambda: {
+        "request_id": "fixture", "awaiting_decision": True, "scenario_id": "fixture",
+        "scenario_revision": "v1", "policy_guidance": "Public guidance",
+        "capabilities": [{"name": "custom_fixture_skill", "operation": "custom_fixture_skill",
+                          "description": "Public skill", "evaluator_state": "PRIVATE_SENTINEL"}],
+    })
+    public = service.observation()
+    assert public["scenario_id"] == "fixture"
+    assert public["capabilities"][0]["operation"] == "custom_fixture_skill"
+    assert "evaluator_state" not in public["capabilities"][0]
+
+
+def test_pause_cancel_and_active_reset_guard_remain_scenario_independent(tmp_path):
+    import threading
+    from openocto.config import Settings
+    service = DashboardService(Settings(output_dir=tmp_path, scenario_id="lab002"))
+    service._worker = SimpleNamespace(is_alive=lambda: True)
+    service._control = SimpleNamespace(paused=threading.Event(), cancelled=threading.Event())
+    assert service.pause()["state"] == "paused"
+    assert service._control.paused.is_set()
+    assert service.resume()["state"] == "running"
+    assert not service._control.paused.is_set()
+    with pytest.raises(ValueError, match="Cancel"):
+        service.reset(scenario_id="lab001")
+    assert service.cancel()["state"] == "cancelling"
+    assert service._control.cancelled.is_set()
+
+
+def test_reload_config_restores_selected_preview_context_and_next_run(tmp_path, monkeypatch):
+    import numpy as np
+    from openocto.config import Settings
+    from openocto.scenarios import get_scenario
+    import openocto.ui.app as ui
+    service = DashboardService(Settings(output_dir=tmp_path))
+    captured = []
+    service._run = lambda settings, batch: captured.append(settings)
+    service._preview = lambda: service.on_frame(np.zeros((8, 8, 3), dtype=np.uint8), 0.)
+    monkeypatch.setattr(ui.threading, "Thread", lambda target, args=(), **kwargs:
+                        SimpleNamespace(start=lambda: target(*args), is_alive=lambda: False))
+    with TestClient(create_app(service)) as client:
+        assert client.get("/api/config").json()["scenario_id"] == "lab001"
+        assert client.post("/api/reset", json={"scenario_id": "lab002", "seed": 2001}).status_code == 200
+        # A page reload re-fetches this endpoint without recreating the service.
+        assert client.get("/").status_code == 200
+        config = client.get("/api/config").json()
+        status = client.get("/api/status").json()
+        assert config["scenario_id"] == status["scenario_id"] == "lab002"
+        assert config["seed"] == status["seed"] == 2001
+        assert config["control_step_budget"] == status["control_step_budget"] == 12000
+        assert config["benchmark_instruction"] == get_scenario("lab002").instruction
+        assert client.post("/api/start", json={"scenario_id": config["scenario_id"], "seed": config["seed"], "mode": "engineering"}).status_code == 200
+        assert captured[0].scenario_id == "lab002"
+        assert captured[0].seed == 2001
+
+
+def test_frame_revision_stays_monotonic_when_polling_misses_reset_gap(tmp_path, monkeypatch):
+    import numpy as np
+    from openocto.config import Settings
+    import openocto.ui.app as ui
+    service = DashboardService(Settings(output_dir=tmp_path))
+    service._preview = lambda: service.on_frame(np.zeros((8, 8, 3), dtype=np.uint8), 0.)
+    monkeypatch.setattr(ui.threading, "Thread", lambda target, args=(), **kwargs:
+                        SimpleNamespace(start=lambda: target(*args), is_alive=lambda: False))
+    first = service.reset(scenario_id="lab001", seed=1000)
+    second = service.reset(scenario_id="lab002", seed=2000)
+    assert first["has_frame"] is True
+    assert second["has_frame"] is True
+    assert second["frame_version"] > first["frame_version"]
+    # A reset that produces no frame must clear the image without recycling its revision.
+    service._preview = lambda: None
+    empty = service.reset(scenario_id="lab001", seed=1000)
+    assert empty["has_frame"] is False
+    assert empty["frame_version"] == second["frame_version"]
+    assert service.frame_png() is None
+    service.on_frame(np.ones((8, 8, 3), dtype=np.uint8), 0.)
+    assert service.status()["frame_version"] > second["frame_version"]

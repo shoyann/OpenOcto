@@ -1,0 +1,47 @@
+{
+  "kind": "read_only_publication_verification",
+  "original_run_path": "runs/v02-validation-lab001-20261028-reviewed/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2",
+  "original_artifact_sha256": {
+    "config.json": "8eca5dade55b2911efe21940e2ca921ebee9b574ccd2acb531a9b18d7c5bdb4a",
+    "result.json": "d3c00f9903e7b07bbf51522a37a591112b2e0f061b1b08a81a4f0a7c894b1bd7",
+    "manifest.json": "567cedf67aee0d7104f14761d2b19109b8b77e2f0a9cae56bb77aa4c230c0117",
+    "events.jsonl": "453cec3c5371b45493e16e547e03ab4a2d7c5da472c51e46db018ca329985c78",
+    "replay.rrd": "ae07cc08ea7f29a1792812f06258d542371ad9068cfaa6ca75be0c22951b0ff6"
+  },
+  "verify_run_at_export": {
+    "valid": true,
+    "files": 849,
+    "events": 9167
+  },
+  "recorded_verification": {
+    "batch_integrity": {
+      "valid": true,
+      "files": 849,
+      "events": 9167
+    },
+    "batch_native_rrd": {
+      "available": true,
+      "valid": true,
+      "exit_code": 0,
+      "output": "1 file verified without error."
+    },
+    "post_process_sidecar": {
+      "run_id": "20261028T103449Z-lab001-engineering-1000-5b18e0f2",
+      "seed": 1000,
+      "scenario_snapshot_recorded": true,
+      "integrity_after_process_exit": {
+        "valid": true,
+        "files": 849,
+        "events": 9167
+      },
+      "native_rerun_after_process_exit": {
+        "available": true,
+        "valid": true,
+        "exit_code": 0,
+        "output": "1 file verified without error."
+      }
+    }
+  },
+  "full_recordings": "Retained locally; events, PNG frame sequence, RRD, NPZ and videos are not copied here.",
+  "integrity_note": "SHA-256 and event-chain checks detect changes; they are not an independent cryptographic attestation."
+}

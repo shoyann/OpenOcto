@@ -1,0 +1,20 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "runs/v02-ui-validation/20261028T102126Z-lab002-engineering-2002-0507fc87/result.json",
+    "original_file_sha256": "4bd23da0f5e0d8690e9dfdea8e32c7835ea917d762095e4cdd33bd751f21016f",
+    "source_field": "provenance",
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "source_sha256": "aa7390e9c513f1d683bf6c9b2e78d7707861383fbb9f41b35326933dfaec9a8d",
+    "source_files": 34,
+    "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+    "asset_files": 70
+  }
+}

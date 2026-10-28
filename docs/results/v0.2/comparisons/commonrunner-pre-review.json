@@ -1,0 +1,50 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "artifacts/v02-commonrunner-regression-comparison.json",
+    "original_file_sha256": "f6645cd5488a6d011fde702f093f5e2a9e537d576db4fec918e00d591de45317",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "kind": "matched_configuration_common_runner_regression",
+    "baseline_source_tag": "v0.1.0",
+    "baseline_source_import_asserted": true,
+    "matched_configuration": {
+      "seed": 1000,
+      "mode": "engineering",
+      "viewer": false,
+      "render_width": 640,
+      "render_height": 480,
+      "physics_dt": 0.005
+    },
+    "baseline_run_id": "20261028T101929Z-engineering-1000-f6027746",
+    "v02_run_id": "20261028T101600Z-lab001-engineering-1000-2b4c0c8b",
+    "baseline_steps": 8318,
+    "v02_steps": 8318,
+    "all_control_step_payloads_exactly_equal": true,
+    "all_public_observation_payloads_exactly_equal": true,
+    "all_visual_tool_calls_exactly_equal": true,
+    "independent_evaluation_exactly_equal": true,
+    "recorded_frame_timestamps_exactly_equal": true,
+    "all_recorded_frame_bytes_exactly_equal": true,
+    "historical_ui_comparison": {
+      "run_id": "20261028T071947Z-engineering-1000-d27355be",
+      "viewer": true,
+      "control_steps": 8319,
+      "first_robot_joint_positions_equal": true,
+      "first_end_effector_difference_m": [
+        -4.1200426784127053e-07,
+        -9.772154523351052e-09,
+        -8.304659454005936e-07
+      ],
+      "first_image_selection_differs": true,
+      "interpretation": "Historical UI run used viewer=true and different derived initial camera/EEF observations; it is not the matched headless regression reference. Fresh tagged V0.1.0 and V0.2 headless runs match exactly."
+    }
+  }
+}

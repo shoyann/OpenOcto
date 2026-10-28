@@ -1,0 +1,71 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "runs/v02-validation-lab001-20261028/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/config.json",
+    "original_file_sha256": "608bc6d41a1afabe6adc78bb23e12c409b1d34b11457ccb4b00e2ce572c20309",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "scenario_id": "lab001",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "low",
+    "external_operator_model": null,
+    "mode": "engineering",
+    "seed": 1000,
+    "instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+    "control_step_budget": 20000,
+    "max_model_calls": 80,
+    "max_no_progress_calls": 12,
+    "api_timeout_seconds": 60.0,
+    "max_output_tokens": 4096,
+    "render_width": 640,
+    "render_height": 480,
+    "physics_dt": 0.005,
+    "viewer": false,
+    "label": "V0.2 physical validation: scripted engineering, not model autonomy",
+    "provenance": {
+      "source_sha256": "aa7390e9c513f1d683bf6c9b2e78d7707861383fbb9f41b35326933dfaec9a8d",
+      "source_files": 34,
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "asset_files": 70
+    },
+    "versions": {
+      "inspect-robots": "0.60.0",
+      "inspect-robots-agent": "0.28.0",
+      "mujoco": "3.3.7",
+      "mink": "0.0.13",
+      "numpy": "2.4.6",
+      "httpx": "0.28.1"
+    },
+    "scenario_revision": "lab001-v0.1",
+    "scoring_version": "lab001-stability-v2",
+    "benchmark_protocol": {
+      "protocol_revision": "openocto-scenario-v1",
+      "scenario_id": "lab001",
+      "scenario_revision": "lab001-v0.1",
+      "scoring_version": "lab001-stability-v2",
+      "seeds": [
+        1000,
+        1001,
+        1002,
+        1003,
+        1004,
+        1005,
+        1006,
+        1007,
+        1008,
+        1009
+      ],
+      "instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+      "control_step_budget": 20000,
+      "physics_timestep_seconds": 0.005
+    },
+    "scene_revision": "lab001-v0.1"
+  }
+}

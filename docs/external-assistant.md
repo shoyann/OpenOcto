@@ -1,7 +1,7 @@
 # External assistant experiments
 
-The `assistant` mode connects a current Codex conversation to the real LAB-001
-controller without an OpenAI API call. The external model must inspect the RGB
+The `assistant` mode connects a current Codex conversation to the selected real
+scenario's controller without an OpenAI API call. The external model must inspect the RGB
 image and choose each target itself. It supplies one high-level action at a time;
 the existing RGB-D grounding, Inspect Robots ActionChunk execution, physics step
 budget and independent evaluator remain in use.
@@ -40,7 +40,7 @@ public-only helper from the project root on Linux or WSL:
 ```bash
 cd openocto
 # Set this label only when the actual external operator is GPT-6 Astra.
-.venv/bin/python operator_tools/bridge_client.py start --seed 1000 --operator-model gpt-6-astra
+.venv/bin/python operator_tools/bridge_client.py start --scenario lab001 --seed 1000 --operator-model gpt-6-astra
 .venv/bin/python operator_tools/bridge_client.py observe --wait 30
 ```
 
@@ -56,9 +56,10 @@ For an isolated evaluation, provide the model only the task and this public
 protocol in a fresh conversation context. No object coordinates or classification
 answers should be supplied by the orchestrator.
 
-The standard instruction is fixed: “Identify the red and blue sample vials and
-place each into the tray matching its color.” Use exactly seeds 1000 through
-1009 for the external ten-seed batch. Start the next trial only after the public
+The scenario supplies its standard instruction and supported capabilities.
+LAB-001 retains “Identify the red and blue sample vials and place each into the
+tray matching its color” and seeds 1000–1009. LAB-002 uses block relocation and
+seeds 2000–2002; select it with `start --scenario lab002`. Start the next trial only after the public
 observation reports `active: false`. A separate evaluator can read scores after
 execution; scores are never returned to the operator observation endpoint.
 
@@ -69,7 +70,10 @@ left. The selected point must lie within the box. Pick a vial by its visible cap
 place by a visible flat interior point in the intended tray. This describes the
 generic geometric interface and does not choose the object, destination or order.
 
-The operations are `pick`, `place`, `observe`, `status` and `finish`. `finish`
+The two current scenarios offer `pick`, `place`, `observe`, `status` and `finish`.
+The public snapshot advertises each capability's name, operation, argument needs
+and guidance. A new conforming scenario can advertise different names without
+changing the operator helper or generic policy. `finish`
 requests a budgeted physical settling period and final independent evaluation;
 it does not declare success. After a failed action, read a fresh observation and
 choose a recovery action. The helper performs no segmentation, classification,
@@ -82,7 +86,7 @@ The server binds to `127.0.0.1:8765`. Cross-origin control requests are rejected
 | Endpoint | Contract |
 |---|---|
 | `POST /api/start` | `{"mode":"assistant","seed":1000,"viewer":false,"external_operator_model":"gpt-6-astra"}`. The helper discards the dashboard-oriented response and reads the public observation. |
-| `GET /api/observation` | `active`, `request_id`, `awaiting_decision`, phase, instruction, image dimensions/hash, public robot state and feedback, physics budget and external decision count. No score, labels, object transforms or evaluator state. |
+| `GET /api/observation` | `active`, `request_id`, `awaiting_decision`, phase, scenario ID/revision, instruction, public capabilities/guidance, image dimensions/hash, public robot state and feedback, physics budget and external decision count. No score, labels, object transforms or evaluator state. |
 | `GET observation.frame_url` | The actual PNG for the pending request. Its URL contains the request ID; stale frame requests return HTTP 409. `image.sha256` is the hash of raw RGB bytes, not of the encoded PNG. |
 | `POST /api/action` | Current `request_id`, `operation`, concise `explanation`, and `target: {bbox:[l,t,r,b], point:[x,y]}` for pick/place. Returns only `accepted` and `request_id`. |
 

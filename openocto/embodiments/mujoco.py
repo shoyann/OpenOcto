@@ -9,16 +9,18 @@ import numpy as np
 from inspect_robots import Action, ActionSemantics, Box, CameraSpec, EmbodimentBase, EmbodimentInfo, Observation, ObservationSpace, StepResult
 from inspect_robots.errors import SafetyAbort
 
-from openocto.agents.gpt import PUBLIC_FEEDBACK
-from openocto.config import BENCHMARK_INSTRUCTION, Settings
-from openocto.worlds.lab001 import LabWorld, PhysicsSafetyError
+from openocto.agents.contracts import PUBLIC_FEEDBACK
+from openocto.config import Settings
+from openocto.scenarios import get_scenario
+from openocto.worlds.panda import PhysicsSafetyError
 
 
 class MujocoEmbodiment(EmbodimentBase):
-    def __init__(self, settings: Settings, *, checkpoint: Callable[[], None] = lambda: None, on_capture: Callable | None = None, world: Any | None = None):
+    def __init__(self, settings: Settings, *, checkpoint: Callable[[], None] = lambda: None, on_capture: Callable | None = None, world: Any | None = None, scenario=None):
         self.settings = settings
         self.checkpoint = checkpoint
-        self.world = world or LabWorld(seed=settings.seed, width=settings.render_width, height=settings.render_height, timestep=settings.physics_dt)
+        self.scenario = scenario or get_scenario(settings.scenario_id)
+        self.world = world if world is not None else self.scenario.create_world(settings)
         self.initialization_steps = int(getattr(self.world, "initialization_steps", 0))
         self.on_capture = on_capture
         self.frame_interval = max(1, round(0.1 / settings.physics_dt))
@@ -30,13 +32,13 @@ class MujocoEmbodiment(EmbodimentBase):
         self.latest_evaluation: dict = {}
         self.viewer = None
         self.info = EmbodimentInfo(
-            name="openocto/mujoco-panda-lab001",
-            action_space=Box((4,), low=np.array([0.10, -0.36, 0.025, 0.0]), high=np.array([0.80, 0.36, 0.60, 1.0]), semantics=ActionSemantics("eef_abs_pose", gripper="continuous", frame="world", dim_labels=("x", "y", "z", "gripper_open"))),
+            name=f"openocto/mujoco-panda-{self.scenario.id}",
+            action_space=Box((4,), low=np.asarray(self.world.action_low), high=np.asarray(self.world.action_high), semantics=ActionSemantics("eef_abs_pose", gripper="continuous", frame="world", dim_labels=("x", "y", "z", "gripper_open"))),
             observation_space=ObservationSpace(cameras=(CameraSpec("rgb", settings.render_height, settings.render_width),), state_keys=frozenset({"eef_pos", "joint_pos", "gripper"})),
             control_hz=1 / settings.physics_dt,
             is_simulated=True,
             capabilities=frozenset({"seedable", "resettable", "auto_reset", "privileged_success", "renderable"}),
-            environment_id=f"mujoco-{mujoco.__version__}", environment_revision="lab001-v0.1",
+            environment_id=f"mujoco-{mujoco.__version__}", environment_revision=self.scenario.revision,
             docs="Downward gripper orientation; Cartesian setpoints in metres in world coordinates, gripper opening 0..1. One action is exactly one MuJoCo timestep.",
         )
 
@@ -55,8 +57,8 @@ class MujocoEmbodiment(EmbodimentBase):
 
     def reset(self, scene, *, seed=None) -> Observation:
         self.checkpoint()
-        # Core also records its derived rollout seed. LAB-001's predefined
-        # layout seed remains exactly the scene's 1000..1009 seed.
+        # Core also records its derived rollout seed. The scenario's explicit
+        # layout seed remains exactly scene.init_seed.
         self.seed = scene.init_seed if scene.init_seed is not None else (seed if seed is not None else self.settings.seed)
         self.world.reset(self.seed)
         self.initialization_steps += int(getattr(self.world, "initialization_steps", 0))
@@ -100,8 +102,8 @@ class MujocoEmbodiment(EmbodimentBase):
         if self.viewer is not None and self.steps % 4 == 0:
             self.viewer.sync()
         # Privileged evaluation is held outside observations and model tools.
-        self.latest_evaluation = self.world.evaluate()
-        scoring_enabled = self.settings.mode != "sandbox" and (self.settings.mode != "assistant" or self.settings.instruction == BENCHMARK_INSTRUCTION)
+        self.latest_evaluation = self.scenario.evaluate(self)
+        scoring_enabled = self.settings.mode != "sandbox" and (self.settings.mode != "assistant" or self.settings.instruction == self.scenario.instruction)
         success = end and bool(self.latest_evaluation.get("success")) and scoring_enabled
         finished = bool(action.meta.get("openocto_finish"))
         return StepResult(observation, terminated=success or finished, termination_reason="independent_success" if success else ("agent_finished" if finished else None), info={"evaluation": self.latest_evaluation} if end else {})

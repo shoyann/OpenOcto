@@ -1,0 +1,23 @@
+{
+  "kind": "read_only_publication_verification",
+  "original_run_path": "runs/v02-ui-validation/20261028T102126Z-lab002-engineering-2002-0507fc87",
+  "original_artifact_sha256": {
+    "config.json": "34c732a88c591c86a3430206d75a6760bc1695bb4ca4115359d44077aa841818",
+    "result.json": "4bd23da0f5e0d8690e9dfdea8e32c7835ea917d762095e4cdd33bd751f21016f",
+    "manifest.json": "d51cb8ee7bdc833e66f83300e94c680b7b5cac739b50226a382984d77283b181",
+    "events.jsonl": "d6256fbee606757965ad1617fc93014d857b6e5799dacba0b1a193ee66fd271f",
+    "replay.rrd": "4ce5acf27945abb6b51f1116dcc54cda5a730aa87d59f4063a56c97f420942de"
+  },
+  "verify_run_at_export": {
+    "valid": true,
+    "files": 17,
+    "events": 77
+  },
+  "recorded_verification": {
+    "valid": true,
+    "files": 17,
+    "events": 77
+  },
+  "full_recordings": "Retained locally; events, PNG frame sequence, RRD, NPZ and videos are not copied here.",
+  "integrity_note": "SHA-256 and event-chain checks detect changes; they are not an independent cryptographic attestation."
+}

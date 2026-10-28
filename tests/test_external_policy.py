@@ -117,6 +117,7 @@ def test_wait_is_interruptible_and_pause_does_not_execute_queued_command():
 
 
 @pytest.mark.physics
+@pytest.mark.rendering
 def test_external_real_physics_budget_and_zero_api_calls(tmp_path, monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     control = RunControl()
@@ -138,6 +139,7 @@ def test_external_real_physics_budget_and_zero_api_calls(tmp_path, monkeypatch):
 
 
 @pytest.mark.physics
+@pytest.mark.rendering
 def test_external_modified_instruction_is_exploratory(tmp_path):
     control = RunControl()
 

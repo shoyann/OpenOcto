@@ -1,4 +1,9 @@
-# LAB-001 physical implementation
+# Physical implementation
+
+V0.2 extracts the shared Panda simulation and controller into `PandaWorld`.
+LAB-001 retains its original geometry, reset sequence, controller parameters and
+`lab001-stability-v2` predicate. The LAB-001 sections below document that preserved
+implementation; their earlier engineering measurements remain V0.1 history.
 
 The active backend is MuJoCo 3.3.7. One public four-dimensional control vector
 `[x, y, z, gripper_open]` causes exactly one `mj_step` of 0.005 seconds. This
@@ -104,3 +109,26 @@ eight real-physics checks including missed grasp, wrong-color physical placement
 coordinate calibration, deterministic reset, workspace safety and rejection of
 transit or rotation in the stability window. The 70 vendored Panda files match
 the pinned upstream bytes; `panda-asset-manifest.json` records all hashes.
+
+## LAB-002: rectangular-block relocation
+
+The separate `RelocationWorld` adds a free rigid block measuring 50 × 36 × 50 mm
+with mass 80 g, and a 160 mm square destination pad 12 mm high. Its initial XY
+position is seeded around the starting region; orientation is fixed. It shares
+the Panda integration, camera, contact monitoring and actuator controller.
+Shape-specific approach, grasp and placement offsets live in its `GraspProfile`.
+They account for the block's dimensions without assigning an object pose during
+the trial, adding a weld or attaching it to the gripper.
+
+The `lab002-stability-v1` evaluator independently requires the block's entire
+projected footprint to lie inside the destination, its lower surface to be at
+the pad support height within 6 mm, actual block/pad contact, release from the
+gripper, real robot motion, recorded bilateral grasp contact, at least 50 mm of
+horizontal relocation, and no safety violation. Position and orientation must
+remain stable over 0.5 simulated seconds, using the same 2 mm / 0.05 rad excursion
+limits. It permits stable supported block orientations; it does not require an
+upright block. No success claim from a policy affects this predicate.
+
+The [V0.2 report](v0.2-execution-report.md) records all physical validation stages,
+the numerical LAB-001 regression and the three fixed-seed LAB-002 trials. These
+are scripted RGB-D engineering diagnostics, separate from model evaluations.

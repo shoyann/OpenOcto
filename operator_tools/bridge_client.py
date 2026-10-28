@@ -15,7 +15,6 @@ from urllib.request import Request, urlopen
 
 BASE = "http://127.0.0.1:8765"
 DESTINATION = Path(os.environ.get("OPENOCTO_OPERATOR_DIR", str(Path.home() / ".cache" / "openocto" / "operator"))).expanduser().resolve()
-INSTRUCTION = "Identify the red and blue sample vials and place each into the tray matching its color."
 PROHIBITED = {"success", "privileged_evaluation", "evaluation", "objects", "object_positions", "ground_truth", "reward", "identity", "matching_tray", "correct_mapping"}
 
 
@@ -70,29 +69,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     start = sub.add_parser("start")
-    start.add_argument("--seed", type=int, required=True)
+    start.add_argument("--scenario", default="lab001")
+    start.add_argument("--seed", type=int)
     start.add_argument("--operator-model", help="Declared external operator model; omitted when unspecified")
     start.add_argument("--wait", type=float, default=20)
     observation = sub.add_parser("observe")
     observation.add_argument("--wait", type=float, default=20)
     action = sub.add_parser("act")
     action.add_argument("--request-id", required=True)
-    action.add_argument("--operation", choices=["pick", "place", "observe", "status", "finish"], required=True)
+    action.add_argument("--operation", required=True, help="An operation advertised by the current observation's capabilities")
     action.add_argument("--bbox", nargs=4, type=float)
     action.add_argument("--point", nargs=2, type=float)
     action.add_argument("--explanation", required=True)
     action.add_argument("--wait", type=float, default=30)
     args = parser.parse_args()
     if args.command == "start":
-        payload = {"mode": "assistant", "seed": args.seed, "instruction": INSTRUCTION, "viewer": False}
+        payload = {"mode": "assistant", "scenario_id": args.scenario, "seed": args.seed, "viewer": False}
         if args.operator_model:
             payload["external_operator_model"] = args.operator_model
         call("/api/start", payload)
     elif args.command == "act":
         payload = {"request_id": args.request_id, "operation": args.operation, "explanation": args.explanation}
-        if args.operation in {"pick", "place"}:
+        if args.bbox is not None or args.point is not None:
             if args.bbox is None or args.point is None:
-                parser.error("pick/place require an explicit model-chosen bbox and point")
+                parser.error("A visual target requires both a model-chosen bbox and point")
             payload["target"] = {"bbox": args.bbox, "point": args.point}
         call("/api/action", payload)
     observe(args.wait)

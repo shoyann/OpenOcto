@@ -1,0 +1,20 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/result.json",
+    "original_file_sha256": "978be5815e80f0cf60c2d0c5b704b76f1ee62516f7ba8d76eacc42843cdc86a0",
+    "source_field": "provenance",
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "source_sha256": "2befb8b665c2daaac8d29b2cb383cce5cc1ba816282096d4909999096602e51a",
+    "source_files": 34,
+    "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+    "asset_files": 70
+  }
+}

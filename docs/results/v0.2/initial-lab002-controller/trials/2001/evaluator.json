@@ -1,0 +1,40 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "artifacts/v02-lab002-controller-attempt-01/2001/result.json",
+    "original_file_sha256": "fba2a1b17c5c7e8d67bf833db2b29318040d07fe8efd11e9aa331466fadb4a49",
+    "source_field": "evaluation",
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "scoring_version": "lab002-stability-v1",
+    "success": true,
+    "stable": true,
+    "position_excursion_m": 0.0,
+    "orientation_excursion_rad": 1.2287812309317772e-07,
+    "real_actions": true,
+    "constraints_ok": true,
+    "constraint_violation": null,
+    "object": {
+      "position": [
+        0.6159186310318323,
+        0.12841063489796445,
+        0.03667909917858599
+      ],
+      "inside_destination": true,
+      "supported_height": true,
+      "support_contact": true,
+      "released": true,
+      "bilateral_grasp_observed": true,
+      "horizontal_displacement_m": 0.3604367026660603,
+      "maximum_lift_m": 0.21974817023354987
+    },
+    "control_steps": 4983,
+    "simulated_seconds": 24.915
+  }
+}

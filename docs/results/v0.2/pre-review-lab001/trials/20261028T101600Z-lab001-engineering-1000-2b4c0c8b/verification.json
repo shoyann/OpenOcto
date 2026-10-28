@@ -1,0 +1,32 @@
+{
+  "kind": "read_only_publication_verification",
+  "original_run_path": "runs/v02-validation-lab001-20261028/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b",
+  "original_artifact_sha256": {
+    "config.json": "608bc6d41a1afabe6adc78bb23e12c409b1d34b11457ccb4b00e2ce572c20309",
+    "result.json": "0e1e8a96674504a5661b32cf6348a1f4cf770e2f7c63194683a6e1d6f35c375d",
+    "manifest.json": "bbe84f92d21010c2fe876a18cd9eefca5117ab656e8ae2ec227256b6b7c0b0ab",
+    "events.jsonl": "e062d8d35dc7a64eebc0e66fce4bb67b54bfc6b7ccf527283d65bcd7f113b23b",
+    "replay.rrd": "f568c87785f14a4524712e5826b3056fe57c5dfe03d5646f71a55a6626872969"
+  },
+  "verify_run_at_export": {
+    "valid": true,
+    "files": 849,
+    "events": 9167
+  },
+  "recorded_verification": {
+    "batch_integrity": {
+      "valid": true,
+      "files": 849,
+      "events": 9167
+    },
+    "batch_native_rrd": {
+      "available": true,
+      "valid": true,
+      "exit_code": 0,
+      "output": "1 file verified without error."
+    },
+    "post_process_sidecar": null
+  },
+  "full_recordings": "Retained locally; events, PNG frame sequence, RRD, NPZ and videos are not copied here.",
+  "integrity_note": "SHA-256 and event-chain checks detect changes; they are not an independent cryptographic attestation."
+}

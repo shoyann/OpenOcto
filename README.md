@@ -3,14 +3,44 @@
 **A local laboratory for testing how language models control a robot through vision.**
 
 OpenOcto gives a model camera images and a small set of manipulation tools, runs
-its choices in contact physics, and independently scores the outcome. The first
-environment, **LAB-001**, asks a Franka Panda to place red and blue sample vials
-into matching trays.
+its choices in contact physics, and independently scores the outcome. **V0.2**
+provides a scenario contract and registry, with two real Panda tasks sharing the
+same Inspect Robots runner, policy adapters, logging and replay.
 
 Built by **Rozooka Industries** on [Inspect Robots](https://github.com/robocurve/inspect-robots),
 [MuJoCo](https://mujoco.org/) and [Mink](https://github.com/kevinzakka/mink).
 
-## Watch a real trial
+## V0.2 scenarios
+
+| Scenario | Physical task | Default seeds | Physical-step budget |
+|---|---|---|---:|
+| `lab001` | Place red and blue vials into matching trays | 1000–1009 | 20,000 |
+| `lab002` | Move a rectangular block onto a destination pad | 2000–2002 | 12,000 |
+
+Select a scenario in the dashboard or use `--scenario lab002` on the CLI.
+Adding a conforming scenario requires its own implementation and registration;
+the shared runner and generic model policies do not need task-specific edits.
+See [scenario development](docs/scenarios.md) and the
+[V0.2 execution report](docs/v0.2-execution-report.md).
+
+V0.2 physical validation uses explicitly labeled **scripted engineering runs**.
+It is separate from the historical model-control result below. No paid model API
+call or new model-autonomy claim is part of this milestone.
+
+[![LAB-002 real block relocation, scripted engineering at 2x simulation speed](docs/media/v0.2/lab002-engineering-preview.gif)](docs/media/v0.2/lab002-engineering-demo.mp4)
+
+**[Watch the real LAB-002 recording](docs/media/v0.2/lab002-engineering-demo.mp4)**
+— seed 2000, 4,495 physical steps, 22.475 simulated seconds. The GIF runs at 2×;
+the MP4 follows original simulation time. [Media provenance](docs/media/v0.2/README.md).
+
+The final three LAB-002 engineering trials (seeds 2000–2002) all succeeded, with
+complete artifact and native Rerun validation. LAB-001's ten-seed numerical
+regression matched before/after migration; a fresh tagged-V0.1 common-runner
+comparison also matched every recorded action and frame. **147 automated tests
+passed** locally; the CPU selection passed 140 tests. One live-API test was not
+run. See [all V0.2 results and disclosed limits](docs/v0.2-execution-report.md).
+
+## Historical V0.1 model demonstration
 
 [![GPT-6 Astra completing the LAB-001 sorting task](docs/media/lab001-astra-preview.gif)](docs/media/lab001-astra-demo.mp4)
 
@@ -23,7 +53,7 @@ excluded from playback.
 See the [execution report](docs/execution-report.md) for the trial results,
 timing definitions and artifact audit.
 
-## Verified V0.1 result
+## Historical V0.1 result
 
 | Measurement | Recorded result |
 |---|---:|
@@ -72,8 +102,8 @@ repository. The server binds to localhost.
 |---|---|---|
 | **Engineering** | Deterministic controller diagnostic | No model or API key |
 | **Assistant** | Visual commands from an external assistant | A connected operator using the public bridge |
-| **Benchmark** | Fixed ten-seed sorting evaluation through the API adapter | API credentials and explicit paid-usage opt-in |
-| **Sandbox** | An exploratory instruction through the API adapter | API credentials and explicit paid-usage opt-in; no sorting benchmark verdict |
+| **Benchmark** | Selected scenario's fixed-seed protocol through the API adapter | API credentials and explicit paid-usage opt-in |
+| **Sandbox** | An exploratory instruction through the API adapter | API credentials and explicit paid-usage opt-in; no benchmark verdict |
 
 Start with **Engineering** to check rendering and manipulation. **Assistant**
 waits for external decisions; selecting it does not launch a model by itself.
@@ -98,7 +128,7 @@ and completed-run artifacts. An optional native MuJoCo viewer provides a 3D view
 | **Inspect Robots 0.60.0** | Task/scene contracts, evaluation lifecycle, action scheduling, budget enforcement, action bounds checks and native logs |
 | **MuJoCo 3.3.7 + Panda assets** | Contact physics, robot dynamics and RGB-D rendering |
 | **Mink 0.0.13** | Inverse kinematics for the motion controller |
-| **OpenOcto** | LAB-001, visual grounding, manipulation skills, policy adapters, task predicates, dashboard and experiment reports |
+| **OpenOcto** | Scenario registration, LAB-001/LAB-002, visual grounding, manipulation skills, policy adapters, task predicates, dashboard and experiment reports |
 
 The model does not receive object identities, exact object poses, matching-tray
 assignments or evaluator success. Objects move through contact and gravity;
@@ -114,7 +144,9 @@ require additional control work and validation.
 ```bash
 # Inspect the host and run a physical diagnostic
 uv run --frozen openocto doctor --output evidence/local-hardware.json
-uv run --frozen openocto engineering --seed 1000
+uv run --frozen openocto scenarios
+uv run --frozen openocto engineering --scenario lab001 --seed 1000
+uv run --frozen openocto engineering --scenario lab002 --seed 2000
 
 # Check and replay one of your completed runs
 uv run --frozen openocto verify runs/YOUR_RUN
@@ -123,6 +155,9 @@ uv run --frozen openocto replay runs/YOUR_RUN/replay.rrd
 # Run tests without paid API calls
 uv run --frozen pytest -m 'not live_api'
 uv run --frozen ruff check .
+
+# CPU CI selection: includes real contact dynamics without a renderer
+uv run --frozen pytest -m 'not live_api and not rendering'
 ```
 
 Each run records configuration and source/asset fingerprints, hash-chained
@@ -141,6 +176,9 @@ Token and call limits are not a dollar spending cap.
 ## Documentation
 
 - [Verified execution report](docs/execution-report.md)
+- [V0.2 execution report](docs/v0.2-execution-report.md)
+- [V0.2 physical results and validation evidence](docs/results/v0.2/README.md)
+- [Scenario contract and adding a scenario](docs/scenarios.md)
 - [Published trial results and audit records](docs/results/README.md)
 - [Architecture and information boundaries](docs/architecture.md)
 - [Inspect Robots integration](docs/inspect-contracts.md)
@@ -148,8 +186,9 @@ Token and call limits are not a dollar spending cap.
 - [Physics and manipulation](docs/PHYSICS.md)
 - [Tested environment and backend decision](docs/environment.md)
 
-V0.1 contains one tested environment and one robot. Isaac Sim and RoboCasa integration
-are future work.
+V0.2 contains two physical tasks and one supported robot family. The registry is
+an extension point, not a claim of arbitrary robot support. Automatic failure
+discovery, Isaac Sim and RoboCasa integration are future work.
 
 ## License
 

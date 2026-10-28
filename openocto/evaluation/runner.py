@@ -17,11 +17,12 @@ from inspect_robots.approver import ClampApprover
 from inspect_robots.logging.json_log import JsonLogSink
 from inspect_robots.logging.sink import NullSink
 
-from openocto.agents.engineering import EngineeringPolicy
 from openocto.agents.external import ExternalDecisionBridge, ExternalPolicy
-from openocto.agents.gpt import VisualPolicy, public_observation, redact
-from openocto.config import BENCHMARK_INSTRUCTION, BENCHMARK_SEEDS, Settings
-from openocto.evaluation.scoring import LabScorer, classify_outcome
+from openocto.agents.gpt import VisualPolicy
+from openocto.agents.contracts import public_observation, redact
+from openocto.config import Settings
+from openocto.scenarios import get_scenario
+from openocto.evaluation.scoring import classify_outcome
 from openocto.reporting import RunRecorder, aggregate_runs
 from openocto.provenance import content_fingerprints
 
@@ -89,7 +90,7 @@ class ArtifactSink(NullSink):
 
 
 def versions() -> dict:
-    names = ("inspect-robots", "inspect-robots-agent", "mujoco", "mink", "numpy", "httpx")
+    names = ("openocto", "inspect-robots", "inspect-robots-agent", "mujoco", "mink", "numpy", "httpx")
     result = {}
     for name in names:
         try:
@@ -163,20 +164,29 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
     """Run one real Inspect Robots trial, or record a truthful preflight blocker."""
     control = control or RunControl()
     started = time.monotonic()
+    scenario = get_scenario(settings.scenario_id)
+    scenario_metadata = {
+        "scenario_id": scenario.id, "scenario_revision": scenario.revision,
+        "scoring_version": scenario.scoring_version,
+        "benchmark_protocol": scenario.protocol(settings),
+    }
     package_versions = versions()
     provenance = content_fingerprints()
     config = settings.public_dict()
     config["provenance"] = provenance
     config["versions"] = package_versions
-    config["scene_revision"] = "lab001-v0.1"
+    config.update(scenario_metadata)
+    config["scene_revision"] = scenario.revision
+    config["scenario"] = scenario.public_dict()
     if settings.mode == "assistant":
         config["model"] = "codex-session/external"
         config["reasoning_effort"] = None
-    scoring_mode = "sandbox" if settings.mode == "assistant" and settings.instruction != BENCHMARK_INSTRUCTION else settings.mode
+    scoring_mode = "sandbox" if settings.mode == "assistant" and settings.instruction != scenario.instruction else settings.mode
     recorder = RunRecorder(settings.output_dir, config)
     metrics = {
-        "mode": settings.mode, "seed": settings.seed, "backend": "mujoco", "backend_version": package_versions["mujoco"],
-        "robot": "MuJoCo Menagerie Franka Panda", "model": "codex-session/external" if settings.mode == "assistant" else (redact(settings.model) if settings.mode != "engineering" else None),
+        **scenario_metadata,
+        "mode": settings.mode, "seed": settings.seed, "backend": scenario.backend, "backend_version": package_versions.get(scenario.backend, "not_recorded"),
+        "robot": scenario.robot, "model": "codex-session/external" if settings.mode == "assistant" else (redact(settings.model) if settings.mode != "engineering" else None),
         "live_model": False, "control_steps": 0, "model_calls": 0, "http_requests": 0, "successful_model_responses": 0,
         "manipulation_attempts": 0, "recovery_actions": 0, "simulated_seconds": 0.0,
         "wall_seconds": 0.0, "gpt_inference_seconds": 0.0, "inference_seconds": 0.0, "token_usage": None, "api_cost_usd": None,
@@ -220,27 +230,27 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
     inspect_sink = JsonLogSink(str(recorder.path / "inspect"))
     try:
         control.checkpoint()
-        from openocto.embodiments import MujocoEmbodiment
-        embodiment = MujocoEmbodiment(settings, checkpoint=control.checkpoint, on_capture=sink.capture)
+        embodiment = scenario.create_embodiment(settings, checkpoint=control.checkpoint, on_capture=sink.capture)
         if settings.mode == "engineering":
-            policy = EngineeringPolicy(embodiment.current_frame, embodiment.plan, emit)
+            policy = scenario.create_engineering_policy(embodiment.current_frame, embodiment.plan, emit)
         elif settings.mode == "assistant":
-            policy = ExternalPolicy(settings, frame=embodiment.current_frame, plan=embodiment.plan, bridge=control.bridge, emit=emit)
+            policy = ExternalPolicy(settings, frame=embodiment.current_frame, plan=embodiment.plan, bridge=control.bridge, emit=emit, capabilities=scenario.capabilities, policy_guidance=scenario.policy_guidance, scenario_revision=scenario.revision)
         else:
-            policy = VisualPolicy(settings, frame=embodiment.current_frame, plan=embodiment.plan, checkpoint=control.checkpoint, emit=emit)
-        scene = Scene(id=f"lab001-seed-{settings.seed}", instruction=redact(settings.instruction), init_seed=settings.seed, target=Target("lab001_sorting") if scoring_mode != "sandbox" else None)
-        task = Task(name="LAB-001 / " + settings.mode, scenes=[scene], scorer=LabScorer(scoring_mode), max_steps=settings.control_step_budget, metadata={"backend": "mujoco", "mode": settings.mode, "layout_seed_convention": "scene.init_seed is exact layout seed; Inspect separately records derived rollout seed"})
+            policy = VisualPolicy(settings, frame=embodiment.current_frame, plan=embodiment.plan, checkpoint=control.checkpoint, emit=emit, capabilities=scenario.capabilities, policy_guidance=scenario.policy_guidance)
+        scene = Scene(id=f"{scenario.id}-seed-{settings.seed}", instruction=redact(settings.instruction), init_seed=settings.seed, target=Target(scenario.id) if scoring_mode != "sandbox" else None)
+        task = Task(name=scenario.name + " / " + settings.mode, scenes=[scene], scorer=scenario.create_scorer(scoring_mode), max_steps=settings.control_step_budget, metadata={**scenario_metadata, "backend": scenario.backend, "mode": settings.mode, "layout_seed_convention": "scene.init_seed is exact layout seed; Inspect separately records derived rollout seed"})
 
         def before_scoring(record, scene):
             # Read-only. No hidden unbudgeted settling or object movement.
-            record.metadata["privileged_evaluation"] = embodiment.world.evaluate()
+            record.metadata.update(scenario_metadata)
+            record.metadata["privileged_evaluation"] = scenario.evaluate(embodiment)
             record.metadata["layout_seed"] = settings.seed
 
         sinks = [inspect_sink, sink]
         if importlib.util.find_spec("rerun") is not None:
             rerun_sink = _finalizing_rerun_sink(recorder.path / "replay.rrd")
             sinks.append(rerun_sink)
-        emit("status", {"state": "running", "mode": settings.mode, "seed": settings.seed, "backend": "mujoco"})
+        emit("status", {"state": "running", "mode": settings.mode, "seed": settings.seed, "backend": scenario.backend, "scenario_id": scenario.id})
         inspect_eval(task, policy, embodiment, log_dir=str(recorder.path / "inspect"), sinks=sinks, approver=ClampApprover(embodiment.info.action_space), store_frames=True, store_actions=True, seed=0, fail_on_error=True, before_scoring=before_scoring)
     except KeyboardInterrupt:
         terminal_override = "cancelled"
@@ -263,12 +273,12 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
             metrics["simulated_seconds"] = embodiment.steps * settings.physics_dt
             # Evaluator snapshots are artifact-only, never tool feedback.
             try:
-                metrics["privileged_evaluation"] = embodiment.world.evaluate()
+                metrics["privileged_evaluation"] = scenario.evaluate(embodiment)
             except Exception as exc:
                 metrics.update(status="technical_abort", success=None, termination_reason=f"evaluator_error:{type(exc).__name__}")
         if policy is not None:
-            metrics.update(model_calls=policy.calls, manipulation_attempts=policy.attempts, recovery_actions=policy.recovery_actions, gpt_inference_seconds=policy.inference_seconds)
-            metrics["inference_seconds"] = policy.inference_seconds
+            metrics.update(model_calls=getattr(policy, "calls", 0), manipulation_attempts=getattr(policy, "attempts", 0), recovery_actions=getattr(policy, "recovery_actions", 0), gpt_inference_seconds=getattr(policy, "inference_seconds", 0.0))
+            metrics["inference_seconds"] = getattr(policy, "inference_seconds", 0.0)
             metrics["external_decisions"] = getattr(policy, "external_decisions", 0)
             metrics["external_waiting_seconds"] = getattr(policy, "external_waiting_seconds", 0.0)
             transport = getattr(policy, "transport", None)
@@ -303,21 +313,22 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
 
 
 def run_benchmark(settings: Settings, *, control: RunControl | None = None, on_event=None, on_frame=None) -> dict:
-    """Exactly 1000..1009 in a homogeneous configuration, no sandbox contamination."""
+    """Run the selected scenario's frozen seed protocol through Inspect Robots."""
     control = control or RunControl()
+    scenario = get_scenario(settings.scenario_id)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
     output = Path(settings.output_dir) / f"benchmark-{stamp}"
     runs = []
-    for index, seed in enumerate(BENCHMARK_SEEDS):
+    for index, seed in enumerate(scenario.benchmark_seeds):
         if control.cancelled.is_set():
             break
-        config = Settings.model_validate({**settings.public_dict(), "mode": "benchmark", "seed": seed, "instruction": BENCHMARK_INSTRUCTION, "output_dir": str(output / "trials")})
+        config = Settings.model_validate({**settings.public_dict(), "mode": "benchmark", "seed": seed, "instruction": scenario.instruction, "output_dir": str(output / "trials")})
         if on_event:
-            on_event("benchmark_progress", {"trial_index": index + 1, "trial_count": 10, "seed": seed})
+            on_event("benchmark_progress", {"trial_index": index + 1, "trial_count": len(scenario.benchmark_seeds), "seed": seed, "scenario_id": scenario.id})
         result = run_episode(config, control=control, on_event=on_event, on_frame=on_frame)
         runs.append(result["run_dir"])
         # An unsafe physical fault must not silently advance to another scene.
         if result["status"] == "safety_abort" or (result["status"] == "technical_abort" and "EmbodimentFault" in result.get("termination_reason", "")):
             break
-    aggregate = aggregate_runs(runs, output)
+    aggregate = aggregate_runs(runs, output, protocol=scenario.protocol(settings))
     return {**aggregate, "run_dir": str(output.resolve()), "report": str((output / "aggregate.html").resolve()), "result": str((output / "aggregate.json").resolve())}

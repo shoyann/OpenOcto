@@ -1,0 +1,25 @@
+{
+  "kind": "read_only_publication_verification",
+  "original_run_path": "artifacts/v02-commonrunner-v01-baseline/trials/20261028T101929Z-engineering-1000-f6027746",
+  "original_artifact_sha256": {
+    "config.json": "d08df9d74e6451dbf374c0040765824fae99f639dfcf3c306d599d5279b3bca5",
+    "result.json": "f9646f105355e951443ffa4ab54947a4bee1df3a350c4724ba5d1d6333158423",
+    "manifest.json": "725f8bfdfaed5dde06db307c95261bedeebf1985446864ceefbaebfd995cf056",
+    "events.jsonl": "dc9c797e9c8966dae6abb97c3ebf1cbe2317d3933fa3f9693081a02daa6a0e39",
+    "replay.rrd": "9bbaa19887c2fe98ce85689c94b1e878b93fa032f7d3a14bc582c9ddf29ced42"
+  },
+  "verify_run_at_export": {
+    "valid": true,
+    "files": 849,
+    "events": 9167
+  },
+  "recorded_verification": {
+    "original_summary_integrity": {
+      "valid": true,
+      "files": 849,
+      "events": 9167
+    }
+  },
+  "full_recordings": "Retained locally; events, PNG frame sequence, RRD, NPZ and videos are not copied here.",
+  "integrity_note": "SHA-256 and event-chain checks detect changes; they are not an independent cryptographic attestation."
+}

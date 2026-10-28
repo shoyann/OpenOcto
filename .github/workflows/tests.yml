@@ -1,0 +1,44 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cpu:
+    name: CPU contracts and physical dynamics
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENOCTO_ALLOW_PAID_API: "false"
+      OPENOCTO_RUN_LIVE_TESTS: "0"
+      OPENAI_API_KEY: ""
+      RERUN_ANALYTICS_ENABLED: "false"
+      MUJOCO_GL: egl
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned uv and Python
+        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        with:
+          version: "0.11.21"
+          python-version: "3.11.15"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install locked dependencies
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run --frozen ruff check .
+      - name: Test contracts and CPU-only MuJoCo dynamics
+        # Includes real contact/grasp dynamics with render=False. Camera/EGL and
+        # full recording checks run separately on a rendering-capable host.
+        run: uv run --frozen pytest -m "not live_api and not rendering" -q

@@ -1,0 +1,513 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "artifacts/v02-lab001-extraction-comparison.json",
+    "original_file_sha256": "99a86baeea34252d0bd4007e4256836eccf3f35a5af267edfaae72765fc3cdaf",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "kind": "engineering_migration_regression_NOT_MODEL",
+    "seeds": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009
+    ],
+    "results": [
+      {
+        "seed": 1000,
+        "before_status": "success",
+        "after_status": "success",
+        "before_steps": 8718,
+        "after_steps": 8718,
+        "evaluation_exactly_equal": true,
+        "sampled_trajectories": {
+          "qpos": {
+            "exactly_equal": true,
+            "old_shape": [
+              415,
+              23
+            ],
+            "new_shape": [
+              415,
+              23
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "ctrl": {
+            "exactly_equal": true,
+            "old_shape": [
+              415,
+              8
+            ],
+            "new_shape": [
+              415,
+              8
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "simulated_seconds": {
+            "exactly_equal": true,
+            "old_shape": [
+              415
+            ],
+            "new_shape": [
+              415
+            ],
+            "maximum_absolute_difference": 0.0
+          }
+        },
+        "image_bytes_equal": {
+          "initial.png": true,
+          "final.png": true
+        }
+      },
+      {
+        "seed": 1001,
+        "before_status": "success",
+        "after_status": "success",
+        "before_steps": 9593,
+        "after_steps": 9593,
+        "evaluation_exactly_equal": true,
+        "sampled_trajectories": {
+          "qpos": {
+            "exactly_equal": true,
+            "old_shape": [
+              459,
+              23
+            ],
+            "new_shape": [
+              459,
+              23
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "ctrl": {
+            "exactly_equal": true,
+            "old_shape": [
+              459,
+              8
+            ],
+            "new_shape": [
+              459,
+              8
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "simulated_seconds": {
+            "exactly_equal": true,
+            "old_shape": [
+              459
+            ],
+            "new_shape": [
+              459
+            ],
+            "maximum_absolute_difference": 0.0
+          }
+        },
+        "image_bytes_equal": {
+          "initial.png": true,
+          "final.png": true
+        }
+      },
+      {
+        "seed": 1002,
+        "before_status": "success",
+        "after_status": "success",
+        "before_steps": 8742,
+        "after_steps": 8742,
+        "evaluation_exactly_equal": true,
+        "sampled_trajectories": {
+          "qpos": {
+            "exactly_equal": true,
+            "old_shape": [
+              417,
+              23
+            ],
+            "new_shape": [
+              417,
+              23
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "ctrl": {
+            "exactly_equal": true,
+            "old_shape": [
+              417,
+              8
+            ],
+            "new_shape": [
+              417,
+              8
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "simulated_seconds": {
+            "exactly_equal": true,
+            "old_shape": [
+              417
+            ],
+            "new_shape": [
+              417
+            ],
+            "maximum_absolute_difference": 0.0
+          }
+        },
+        "image_bytes_equal": {
+          "initial.png": true,
+          "final.png": true
+        }
+      },
+      {
+        "seed": 1003,
+        "before_status": "success",
+        "after_status": "success",
+        "before_steps": 8697,
+        "after_steps": 8697,
+        "evaluation_exactly_equal": true,
+        "sampled_trajectories": {
+          "qpos": {
+            "exactly_equal": true,
+            "old_shape": [
+              414,
+              23
+            ],
+            "new_shape": [
+              414,
+              23
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "ctrl": {
+            "exactly_equal": true,
+            "old_shape": [
+              414,
+              8
+            ],
+            "new_shape": [
+              414,
+              8
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "simulated_seconds": {
+            "exactly_equal": true,
+            "old_shape": [
+              414
+            ],
+            "new_shape": [
+              414
+            ],
+            "maximum_absolute_difference": 0.0
+          }
+        },
+        "image_bytes_equal": {
+          "initial.png": true,
+          "final.png": true
+        }
+      },
+      {
+        "seed": 1004,
+        "before_status": "success",
+        "after_status": "success",
+        "before_steps": 9554,
+        "after_steps": 9554,
+        "evaluation_exactly_equal": true,
+        "sampled_trajectories": {
+          "qpos": {
+            "exactly_equal": true,
+            "old_shape": [
+              457,
+              23
+            ],
+            "new_shape": [
+              457,
+              23
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "ctrl": {
+            "exactly_equal": true,
+            "old_shape": [
+              457,
+              8
+            ],
+            "new_shape": [
+              457,
+              8
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "simulated_seconds": {
+            "exactly_equal": true,
+            "old_shape": [
+              457
+            ],
+            "new_shape": [
+              457
+            ],
+            "maximum_absolute_difference": 0.0
+          }
+        },
+        "image_bytes_equal": {
+          "initial.png": true,
+          "final.png": true
+        }
+      },
+      {
+        "seed": 1005,
+        "before_status": "success",
+        "after_status": "success",
+        "before_steps": 9441,
+        "after_steps": 9441,
+        "evaluation_exactly_equal": true,
+        "sampled_trajectories": {
+          "qpos": {
+            "exactly_equal": true,
+            "old_shape": [
+              452,
+              23
+            ],
+            "new_shape": [
+              452,
+              23
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "ctrl": {
+            "exactly_equal": true,
+            "old_shape": [
+              452,
+              8
+            ],
+            "new_shape": [
+              452,
+              8
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "simulated_seconds": {
+            "exactly_equal": true,
+            "old_shape": [
+              452
+            ],
+            "new_shape": [
+              452
+            ],
+            "maximum_absolute_difference": 0.0
+          }
+        },
+        "image_bytes_equal": {
+          "initial.png": true,
+          "final.png": true
+        }
+      },
+      {
+        "seed": 1006,
+        "before_status": "success",
+        "after_status": "success",
+        "before_steps": 8703,
+        "after_steps": 8703,
+        "evaluation_exactly_equal": true,
+        "sampled_trajectories": {
+          "qpos": {
+            "exactly_equal": true,
+            "old_shape": [
+              415,
+              23
+            ],
+            "new_shape": [
+              415,
+              23
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "ctrl": {
+            "exactly_equal": true,
+            "old_shape": [
+              415,
+              8
+            ],
+            "new_shape": [
+              415,
+              8
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "simulated_seconds": {
+            "exactly_equal": true,
+            "old_shape": [
+              415
+            ],
+            "new_shape": [
+              415
+            ],
+            "maximum_absolute_difference": 0.0
+          }
+        },
+        "image_bytes_equal": {
+          "initial.png": true,
+          "final.png": true
+        }
+      },
+      {
+        "seed": 1007,
+        "before_status": "success",
+        "after_status": "success",
+        "before_steps": 9568,
+        "after_steps": 9568,
+        "evaluation_exactly_equal": true,
+        "sampled_trajectories": {
+          "qpos": {
+            "exactly_equal": true,
+            "old_shape": [
+              458,
+              23
+            ],
+            "new_shape": [
+              458,
+              23
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "ctrl": {
+            "exactly_equal": true,
+            "old_shape": [
+              458,
+              8
+            ],
+            "new_shape": [
+              458,
+              8
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "simulated_seconds": {
+            "exactly_equal": true,
+            "old_shape": [
+              458
+            ],
+            "new_shape": [
+              458
+            ],
+            "maximum_absolute_difference": 0.0
+          }
+        },
+        "image_bytes_equal": {
+          "initial.png": true,
+          "final.png": true
+        }
+      },
+      {
+        "seed": 1008,
+        "before_status": "success",
+        "after_status": "success",
+        "before_steps": 8551,
+        "after_steps": 8551,
+        "evaluation_exactly_equal": true,
+        "sampled_trajectories": {
+          "qpos": {
+            "exactly_equal": true,
+            "old_shape": [
+              407,
+              23
+            ],
+            "new_shape": [
+              407,
+              23
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "ctrl": {
+            "exactly_equal": true,
+            "old_shape": [
+              407,
+              8
+            ],
+            "new_shape": [
+              407,
+              8
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "simulated_seconds": {
+            "exactly_equal": true,
+            "old_shape": [
+              407
+            ],
+            "new_shape": [
+              407
+            ],
+            "maximum_absolute_difference": 0.0
+          }
+        },
+        "image_bytes_equal": {
+          "initial.png": true,
+          "final.png": true
+        }
+      },
+      {
+        "seed": 1009,
+        "before_status": "success",
+        "after_status": "success",
+        "before_steps": 8735,
+        "after_steps": 8735,
+        "evaluation_exactly_equal": true,
+        "sampled_trajectories": {
+          "qpos": {
+            "exactly_equal": true,
+            "old_shape": [
+              416,
+              23
+            ],
+            "new_shape": [
+              416,
+              23
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "ctrl": {
+            "exactly_equal": true,
+            "old_shape": [
+              416,
+              8
+            ],
+            "new_shape": [
+              416,
+              8
+            ],
+            "maximum_absolute_difference": 0.0
+          },
+          "simulated_seconds": {
+            "exactly_equal": true,
+            "old_shape": [
+              416
+            ],
+            "new_shape": [
+              416
+            ],
+            "maximum_absolute_difference": 0.0
+          }
+        },
+        "image_bytes_equal": {
+          "initial.png": true,
+          "final.png": true
+        }
+      }
+    ],
+    "exact_physical_regression_pass": true,
+    "note": "Compares fresh before/after engineering runs; does not overwrite or reinterpret V0.1 model evidence."
+  }
+}

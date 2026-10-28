@@ -18,6 +18,8 @@ from urllib.parse import quote
 import numpy as np
 from PIL import Image
 
+from .protocol import batch_protocol
+
 
 PUBLIC_CONFIG_KEYS = frozenset({
     "model", "mode", "seed", "instruction", "control_step_budget", "max_model_calls",
@@ -27,6 +29,8 @@ PUBLIC_CONFIG_KEYS = frozenset({
     "api_input_price_per_million", "api_output_price_per_million", "reasoning_effort",
     "max_output_tokens", "temperature", "settling_steps", "seeds",
     "versions", "scene_revision", "label", "provenance", "external_operator_model",
+    "scenario_id", "scenario_revision", "scenario_name", "scoring_version", "benchmark_protocol", "scenario",
+    "capabilities", "safety_constraints",
 })
 _SECRET_KEY = re.compile(r"(?i)(api[_-]?key|authorization|password|secret|access[_-]?token|refresh[_-]?token|credential)")
 _SECRET_TEXT = re.compile(r"(?i)(?:\bsk-[A-Za-z0-9_-]{8,}|\bBearer\s+[A-Za-z0-9._~-]+)")
@@ -102,7 +106,9 @@ class RunRecorder:
         mode = str(public_config.get("mode", "unknown"))
         seed = int(public_config.get("seed", 0))
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        self.run_id = f"{stamp}-{mode}-{seed}-{uuid4().hex[:8]}"
+        scenario = str(public_config.get("scenario_id", ""))
+        scenario_part = re.sub(r"[^A-Za-z0-9_-]", "-", scenario) + "-" if scenario else ""
+        self.run_id = f"{stamp}-{scenario_part}{mode}-{seed}-{uuid4().hex[:8]}"
         self.path = self.root_dir / self.run_id
         self.path.mkdir(parents=True, exist_ok=False)
         self.run_dir = self.path
@@ -223,7 +229,7 @@ class RunRecorder:
         elif mode == "sandbox":
             notice = "Exploratory sandbox run. The instruction has no official benchmark score."
         elif not live:
-            notice = "Live GPT execution was not verified. This run cannot establish V0.1 benchmark acceptance."
+            notice = "Live GPT execution was not verified. This run cannot establish live-model benchmark acceptance."
         else:
             notice = "Benchmark run. Success is the independent physical evaluator result."
         rows = "".join(f"<tr><th>{html.escape(str(k))}</th><td>{html.escape(json.dumps(v, ensure_ascii=False))}</td></tr>"
@@ -244,7 +250,8 @@ class RunRecorder:
                 continue
             content += f'<h3>{html.escape(event["kind"])}</h3><pre>{html.escape(json.dumps(event["payload"], ensure_ascii=False, indent=2))}</pre>'
         content += "<p><small>Notes are available tool calls and short explanations, not hidden model reasoning. Cost is unknown unless supplied from verified pricing.</small></p>"
-        (self.path / "report.html").write_text(_page("OpenOcto · LAB-001 experiment", content), encoding="utf-8")
+        title = result.get("scenario_name") or str(result.get("scenario_id", "LAB-001 (legacy)")).upper()
+        (self.path / "report.html").write_text(_page(f"OpenOcto · {title} experiment", content), encoding="utf-8")
 
 
 def verify_run(run_dir: str | Path) -> dict[str, Any]:
@@ -273,9 +280,8 @@ def verify_run(run_dir: str | Path) -> dict[str, Any]:
     return {"valid": True, "files": len(manifest["files"]), "events": count}
 
 
-def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path) -> dict[str, Any]:
-    """Summarize a homogeneous 10-seed batch without treating blockers as failure."""
-    from openocto.config import BENCHMARK_INSTRUCTION
+def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protocol: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Summarize one recorded scenario protocol without treating blockers as failure."""
 
     def asset_hash(record: dict[str, Any]) -> Any:
         provenance = record.get("provenance")
@@ -286,39 +292,43 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path) -> dict[s
         value = evaluation.get("scoring_version") if isinstance(evaluation, dict) else None
         return value if isinstance(value, str) and value.strip() else None
 
-    expected = tuple(range(1000, 1010))
     records = []
     for path in run_dirs:
         verify_run(path)
         result = json.loads((Path(path) / "result.json").read_text(encoding="utf-8"))
         records.append(result)
     benchmark = [r for r in records if r.get("mode") == "benchmark"]
+    protocol, protocol_issues, homogeneous_protocol = batch_protocol(benchmark, protocol)
+    expected = tuple(protocol["seeds"])
+    expected_count = len(expected)
+    instruction = protocol["instruction"]
     # Compare the actual fields emitted by the runner. Source fingerprints are
     # retained per trial but are not pooled: reporting-only edits can change them.
     signature_keys = ("backend", "backend_version", "model", "robot", "physics_timestep_seconds",
                       "control_step_budget", "max_output_tokens", "reasoning_effort", "temperature",
-                      "max_model_calls", "max_no_progress_calls", "api_timeout_seconds", "render_width",
-                      "render_height", "scene_revision", "instruction", "task_instruction", "decision_source")
+                      "max_model_calls", "max_no_progress_calls", "api_timeout_seconds", "viewer", "render_width",
+                      "render_height", "scene_revision", "instruction", "task_instruction", "decision_source",
+                      "scenario_id", "scenario_revision", "scoring_version", "benchmark_protocol")
     signatures = {_canonical({**{k: r.get(k) for k in signature_keys}, "asset_sha256": asset_hash(r)})
                   for r in benchmark}
     seeds = [r.get("seed") for r in benchmark]
     homogeneous_config = len(signatures) <= 1 and all(
         all(r.get(k) for k in ("backend", "backend_version", "model", "robot")) for r in benchmark)
-    complete_seeds = sorted(seeds) == list(expected)
+    complete_seeds = all(isinstance(seed, int) and not isinstance(seed, bool) for seed in seeds) and sorted(seeds) == sorted(expected)
     executed = [r for r in benchmark if r.get("live_model") is True and r.get("model_calls", 0) > 0
                 and r.get("successful_model_responses", 0) > 0 and r.get("control_steps", 0) > 0]
     scored = [r for r in executed if r.get("status") in {"success", "task_failure", "budget_exhausted"}
               and isinstance(r.get("success"), bool)]
-    issues = []
+    issues = list(protocol_issues)
     if not homogeneous_config:
-        issues.append("Actual backend, asset, timestep, task, model or execution configuration differs or is missing")
+        issues.append("Actual backend, asset, timestep, task, model or execution configuration (including viewer) differs or is missing")
     versions = {scoring_version(r) for r in executed}
     scorer_valid = not executed or (len(versions) == 1 and None not in versions)
     if not scorer_valid:
         issues.append("Executed/scored trials require one matching nonempty independent scoring version")
     for r in benchmark:
         instructions = (r.get("instruction"), r.get("task_instruction"))
-        if any(value is not None and value != BENCHMARK_INSTRUCTION for value in instructions):
+        if any(value is not None and value != instruction for value in instructions):
             issues.append("The official benchmark instruction must remain fixed")
             break
         if r.get("physics_dt") is not None and r.get("physics_timestep_seconds") is not None and r["physics_dt"] != r["physics_timestep_seconds"]:
@@ -331,7 +341,7 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path) -> dict[s
         if r.get("decision_source") != "openai-responses-api" or not str(r.get("model", "")).removeprefix("openai/").startswith("gpt-"):
             issues.append("Executed official trials require the OpenAI Responses GPT policy")
             break
-        if r.get("task_instruction") != BENCHMARK_INSTRUCTION or not r.get("control_step_budget") or not r.get("max_output_tokens"):
+        if r.get("task_instruction") != instruction or not r.get("control_step_budget") or not r.get("max_output_tokens"):
             issues.append("Executed trials require the fixed task and recorded action/model budgets")
             break
     for r in scored:
@@ -339,13 +349,13 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path) -> dict[s
         if not isinstance(truth, dict) or truth.get("success") is not r["success"] or (r["status"] == "success") != r["success"]:
             issues.append("Scored status disagrees with the independent evaluator result")
             break
-    homogeneous = homogeneous_config and scorer_valid and not issues
+    homogeneous = homogeneous_config and scorer_valid and (homogeneous_protocol or not benchmark) and not issues
     successes = sum(r.get("success") is True for r in scored)
-    eligible = homogeneous and complete_seeds and len(executed) == 10 and len(scored) == 10
+    eligible = homogeneous and complete_seeds and len(executed) == expected_count and len(scored) == expected_count
     statuses = {r.get("status") for r in benchmark}
     if eligible:
         status = "success" if successes else "task_failure"
-        reason = "ten_fixed_seed_trials_scored"
+        reason = "fixed_seed_trials_scored"
     elif "cancelled" in statuses:
         status, reason = "cancelled", "benchmark_interrupted_by_operator"
     elif "safety_abort" in statuses:
@@ -359,13 +369,18 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path) -> dict[s
     else:
         status, reason = "blocked", "fixed_seed_benchmark_not_complete"
     summary = {
-        "schema": "openocto-benchmark-summary-v1", "expected_seeds": list(expected),
+        "schema": "openocto-benchmark-summary-v1" if protocol["protocol_revision"].endswith("legacy-v0.1") else "openocto-benchmark-summary-v2",
+        "scenario_id": protocol["scenario_id"], "scenario_revision": protocol["scenario_revision"],
+        "benchmark_protocol": protocol, "expected_seeds": list(expected), "expected_trial_count": expected_count,
+        "legacy_protocol": protocol["protocol_revision"].endswith("legacy-v0.1"),
+        "homogeneous_scenario_protocol": homogeneous_protocol,
         "status": status, "termination_reason": reason,
         "success": bool(successes) if eligible else None,
         "recorded_trials": len(benchmark), "live_executed_trials": len(executed),
         "scored_trials": len(scored), "successes": successes if homogeneous else None,
         "success_rate_scored": successes / len(scored) if scored and homogeneous else None,
-        "success_rate_all_ten": successes / 10 if eligible else None,
+        "success_rate_all_seeds": successes / expected_count if eligible else None,
+        "success_rate_all_ten": successes / 10 if eligible and expected_count == 10 else None,
         "homogeneous_configuration": homogeneous, "complete_fixed_seed_set": complete_seeds,
         "scoring_versions": sorted(version for version in versions if version is not None),
         "validation_issues": issues,
@@ -373,7 +388,7 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path) -> dict[s
         "acceptance": "passed" if eligible and successes > 0 else "failed" if eligible else "blocked_or_not_verified",
         "excluded_exploratory_or_engineering": len(records) - len(benchmark),
         "excluded_nonbenchmark": len(records) - len(benchmark),
-        "trials": [{**{k: r.get(k) for k in ("run_id", "seed", "status", "success", "termination_reason", "backend", "backend_version", "model", "live_model", "control_steps", "model_calls", "wall_seconds", "simulated_seconds", "api_cost_usd")},
+        "trials": [{**{k: r.get(k) for k in ("run_id", "mode", "scenario_id", "scenario_revision", "seed", "status", "success", "termination_reason", "backend", "backend_version", "model", "live_model", "control_steps", "model_calls", "wall_seconds", "simulated_seconds", "api_cost_usd")},
                     "asset_sha256": asset_hash(r), "physics_timestep_seconds": r.get("physics_timestep_seconds"),
                     "scoring_version": scoring_version(r)} for r in records],
     }
@@ -387,5 +402,5 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path) -> dict[s
         link = quote(Path(os.path.relpath(Path(path) / "report.html", output)).as_posix(), safe="/.")
         content += "<tr>" + "".join(f"<td>{html.escape(str(r.get(k)))}</td>" for k in ("seed", "status", "success", "termination_reason", "model_calls", "control_steps")) + f'<td><a href="{link}">Trial artifacts</a></td></tr>'
     content += '</table><p><a href="aggregate.json">Machine-readable aggregate</a></p>'
-    (output / "aggregate.html").write_text(_page("OpenOcto · ten-seed benchmark", content), encoding="utf-8")
+    (output / "aggregate.html").write_text(_page(f"OpenOcto · {protocol['scenario_id'].upper()} {expected_count}-seed benchmark", content), encoding="utf-8")
     return summary
