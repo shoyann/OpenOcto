@@ -9,7 +9,7 @@ The upstream repository is not vendored or patched. Both packages are MIT.
 ## Execution and evaluation
 
 `openocto.evaluation.runner.run_episode` builds an actual `Scene`, `Target`,
-`Task` and `LabScorer`, then calls the public `inspect_robots.eval`. The framework
+`Task` and scenario-configured `ScenarioScorer`, then calls the public `inspect_robots.eval`. The framework
 owns trial lifecycle, compatibility checks, `DefaultController` chunk scheduling,
 per-action `ClampApprover`, termination, action sidecars, frame sidecars and native
 JSON evaluation logs. OpenOcto adds a recording sink and optional upstream
@@ -42,7 +42,9 @@ with validated image-space bounding boxes. OpenOcto therefore supplies the small
 `VisualPolicy(PolicyBase)` adapter and reuses the plugin's public
 `ResponsesClient`, `Provider`, `AssistantMessage` and PNG encoder.
 
-Tools are `pick`, `place`, `observe_scene`, `get_robot_status` and `finish`.
+Each registered scenario supplies public tool capabilities. Both current Panda
+tasks offer `pick`, `place`, `observe_scene`, `get_robot_status` and `finish`;
+the generic policy derives schemas and operation routing from those capabilities.
 Pick/place arguments carry a normalized bounding box, an image point and a
 brief decision explanation. Python validates coordinates, measured depth,
 calibration, geometric confidence and reachable workspace before planning.
@@ -96,7 +98,7 @@ configuration blockers and termination categories. Real Rerun smoke evidence is
 retained locally in `evidence/rerun-smoke-stats.txt`; its recording contains encoded camera images,
 Cartesian actions and robot state and passed `rerun rrd verify`.
 
-Live GPT calls and the official ten-seed GPT benchmark require an API key and
+Live GPT calls and a scenario's fixed-seed API benchmark require an API key and
 explicit spending authorization. Their implementation is not evidence that those
 acceptance checks have run.
 
@@ -110,7 +112,7 @@ submit the visual command through the local bridge.
 
 `RunControl.bridge_observation()` returns an allowlisted snapshot with a unique
 request ID, current RGB dimensions/hash, robot proprioception, public feedback,
-instruction and remaining physics budget. `RunControl.submit_action(payload)`
+instruction, scenario revision/capabilities and remaining physics budget. `RunControl.submit_action(payload)`
 accepts exactly one command for that request ID. The dashboard exposes these as
 `GET /api/observation` and `POST /api/action`; the RGB frame is served separately.
 A command contains `request_id`, `operation`, and a concise `explanation`, plus
@@ -124,8 +126,8 @@ grounding, conventional skill and Inspect-approved `ActionChunk` used by API
 mode. There is no automatic target ordering, color classifier, complete-sort
 command or engineering-policy fallback in this branch.
 
-For the unchanged LAB-001 instruction, the independent physical scorer remains
-available. Edited instructions are exploratory and receive no sorting score.
+For the selected scenario's standard instruction, its independent physical scorer
+remains available. Edited instructions are exploratory and receive no benchmark score.
 External runs have `model="codex-session/external"`, `model_calls=0`,
 `http_requests=0`, and their own `external_decisions` and
 `external_waiting_seconds`. Waiting is not labelled API inference latency. An

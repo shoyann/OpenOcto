@@ -1,0 +1,47 @@
+"""Explicit registration is the only discovery mechanism required in V0.2."""
+from .base import ScenarioSpec
+
+DEFAULT_SCENARIO_ID = "lab001"
+_SCENARIOS: dict[str, ScenarioSpec] = {}
+_loaded = False
+
+
+def _insert(scenario: ScenarioSpec) -> None:
+    if not isinstance(scenario, ScenarioSpec):
+        raise TypeError("Register a ScenarioSpec")
+    if scenario.id in _SCENARIOS:
+        raise ValueError(f"Scenario already registered: {scenario.id}")
+    _SCENARIOS[scenario.id] = scenario
+
+
+def register_scenario(scenario: ScenarioSpec) -> None:
+    _load_builtins()
+    _insert(scenario)
+
+
+def _load_builtins():
+    global _loaded
+    if not _loaded:
+        from .lab001 import SCENARIO as lab001
+        from .lab002 import SCENARIO as lab002
+        for spec in (lab001, lab002):
+            _insert(spec)
+        _loaded = True
+
+
+def get_scenario(scenario_id: str = DEFAULT_SCENARIO_ID) -> ScenarioSpec:
+    _load_builtins()
+    if not isinstance(scenario_id, str):
+        raise ValueError("Scenario ID must be a string")
+    try:
+        return _SCENARIOS[scenario_id]
+    except KeyError:
+        raise ValueError(f"Unknown scenario: {scenario_id}; available: {', '.join(sorted(_SCENARIOS))}") from None
+
+
+def list_scenarios() -> tuple[ScenarioSpec, ...]:
+    _load_builtins()
+    return tuple(_SCENARIOS[key] for key in sorted(_SCENARIOS))
+
+
+__all__ = ["ScenarioSpec", "DEFAULT_SCENARIO_ID", "get_scenario", "list_scenarios", "register_scenario"]

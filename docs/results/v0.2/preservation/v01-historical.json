@@ -1,0 +1,100 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "evidence/v02-legacy-preservation.json",
+    "original_file_sha256": "fd6dd81feacc3d86684befb66fe212fa9c21d11b1ffe4a1e24fa6f483f6a94be",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "baseline_tag": "v0.1.0",
+    "published_historical_files_unchanged": true,
+    "historical_trials": [
+      {
+        "run_id": "20261028T073946Z-assistant-1000-a2130609",
+        "verification": {
+          "valid": true,
+          "files": 853,
+          "events": 9198
+        }
+      },
+      {
+        "run_id": "20261028T074213Z-assistant-1001-c0e3d166",
+        "verification": {
+          "valid": true,
+          "files": 939,
+          "events": 10150
+        }
+      },
+      {
+        "run_id": "20261028T074505Z-assistant-1002-4fa1c2ee",
+        "verification": {
+          "valid": true,
+          "files": 855,
+          "events": 9223
+        }
+      },
+      {
+        "run_id": "20261028T074740Z-assistant-1003-56415359",
+        "verification": {
+          "valid": true,
+          "files": 851,
+          "events": 9172
+        }
+      },
+      {
+        "run_id": "20261028T075002Z-assistant-1004-38544b40",
+        "verification": {
+          "valid": true,
+          "files": 935,
+          "events": 10109
+        }
+      },
+      {
+        "run_id": "20261028T075232Z-assistant-1005-4505892f",
+        "verification": {
+          "valid": true,
+          "files": 923,
+          "events": 9977
+        }
+      },
+      {
+        "run_id": "20261028T075531Z-assistant-1006-82688f80",
+        "verification": {
+          "valid": true,
+          "files": 851,
+          "events": 9181
+        }
+      },
+      {
+        "run_id": "20261028T075816Z-assistant-1007-ba3e6672",
+        "verification": {
+          "valid": true,
+          "files": 937,
+          "events": 10122
+        }
+      },
+      {
+        "run_id": "20261028T080609Z-assistant-1008-60833850",
+        "verification": {
+          "valid": true,
+          "files": 837,
+          "events": 9016
+        }
+      },
+      {
+        "run_id": "20261028T080834Z-assistant-1009-8f2fe922",
+        "verification": {
+          "valid": true,
+          "files": 855,
+          "events": 9218
+        }
+      }
+    ]
+  }
+}

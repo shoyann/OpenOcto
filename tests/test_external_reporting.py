@@ -20,7 +20,7 @@ def _trial(root, seed, *, status="success", **overrides):
                "external_waiting_seconds": 20.0, "simulated_seconds": 40., "wall_seconds": 70.,
                "model_calls": 0, "http_requests": 0, "successful_model_responses": 0, "api_cost_usd": 0.,
                "manipulation_attempts": 4, "recovery_actions": 0, "live_model": False,
-               "provenance": {"source_sha256": f"source-{seed}", "asset_sha256": "same-assets"},
+               "provenance": {"source_sha256": "b" * 64, "asset_sha256": "a" * 64},
                "privileged_evaluation": {"scoring_version": "lab001-stability-v2"}, **overrides}
     recorder.finish(metrics)
     return recorder.path
@@ -43,7 +43,9 @@ def test_ten_external_trials_have_measured_totals_and_no_api_acceptance(tmp_path
     assert summary["integrity_reconciliations"] == []
     assert summary["homogeneous_scoring_version"] is True
     assert summary["scoring_version"] == "lab001-stability-v2"
-    assert len({r["source_sha256"] for r in summary["trials"]}) == 10
+    assert len({r["source_sha256"] for r in summary["trials"]}) == 1
+    assert summary["physics_compatibility_basis"] == "legacy_source"
+    assert summary["physics_configuration_verified"] is False
     html = (tmp_path / "summary/external-aggregate.html").read_text()
     assert "External GPT-6 Astra / Codex session" in html
     assert "excluded from the official OpenAI API benchmark" in html

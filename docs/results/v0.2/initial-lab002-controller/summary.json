@@ -1,0 +1,247 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "artifacts/v02-lab002-controller-attempt-01/aggregate.json",
+    "original_file_sha256": "5025422355ffdd3eeb83bbdad0aafcfd8e2f033b1ff7115bca586a7ab9f85e8c",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": [
+    {
+      "kind": "engineering_RGBD_NOT_MODEL",
+      "seed": 2000,
+      "actions": [
+        {
+          "operation": "pick",
+          "visual_target": {
+            "bbox": [
+              0.431924882629108,
+              0.6179540709812108,
+              0.4788732394366197,
+              0.6617954070981211
+            ],
+            "point": [
+              0.45539906103286387,
+              0.639874739039666
+            ]
+          },
+          "feedback": {
+            "code": "grasp_detected",
+            "grasp_detected": true,
+            "aperture": 0.03577030586329207,
+            "position_error": 0.005020429539511192,
+            "control_steps": 1784
+          }
+        },
+        {
+          "operation": "place",
+          "visual_target": {
+            "bbox": [
+              0.6040688575899843,
+              0.2359081419624217,
+              0.755868544600939,
+              0.4363256784968685
+            ],
+            "point": [
+              0.6799607158410161,
+              0.33610636748706046
+            ]
+          },
+          "feedback": {
+            "code": "motion_complete",
+            "grasp_detected": false,
+            "aperture": 0.07999999994254627,
+            "position_error": 0.0038414970047494132,
+            "control_steps": 2711
+          }
+        }
+      ],
+      "status": "success",
+      "evaluation": {
+        "scoring_version": "lab002-stability-v1",
+        "success": true,
+        "stable": true,
+        "position_excursion_m": 0.0,
+        "orientation_excursion_rad": 5.960464477539063e-08,
+        "real_actions": true,
+        "constraints_ok": true,
+        "constraint_violation": null,
+        "object": {
+          "position": [
+            0.616412498371379,
+            0.12841767467348497,
+            0.03667909917858603
+          ],
+          "inside_destination": true,
+          "supported_height": true,
+          "support_contact": true,
+          "released": true,
+          "bilateral_grasp_observed": true,
+          "horizontal_displacement_m": 0.3324450252361769,
+          "maximum_lift_m": 0.21978822023433434
+        },
+        "control_steps": 4895,
+        "simulated_seconds": 24.475
+      }
+    },
+    {
+      "kind": "engineering_RGBD_NOT_MODEL",
+      "seed": 2001,
+      "actions": [
+        {
+          "operation": "pick",
+          "visual_target": {
+            "bbox": [
+              0.4241001564945227,
+              0.6555323590814196,
+              0.4726134585289515,
+              0.7035490605427975
+            ],
+            "point": [
+              0.44835680751173707,
+              0.6814979123173278
+            ]
+          },
+          "feedback": {
+            "code": "grasp_detected",
+            "grasp_detected": true,
+            "aperture": 0.035770275806833715,
+            "position_error": 0.00500348481886933,
+            "control_steps": 1784
+          }
+        },
+        {
+          "operation": "place",
+          "visual_target": {
+            "bbox": [
+              0.6040688575899843,
+              0.2359081419624217,
+              0.755868544600939,
+              0.4363256784968685
+            ],
+            "point": [
+              0.6799607158410161,
+              0.33610636748706046
+            ]
+          },
+          "feedback": {
+            "code": "motion_complete",
+            "grasp_detected": false,
+            "aperture": 0.07999999995915849,
+            "position_error": 0.0038376075451044315,
+            "control_steps": 2799
+          }
+        }
+      ],
+      "status": "success",
+      "evaluation": {
+        "scoring_version": "lab002-stability-v1",
+        "success": true,
+        "stable": true,
+        "position_excursion_m": 0.0,
+        "orientation_excursion_rad": 1.2287812309317772e-07,
+        "real_actions": true,
+        "constraints_ok": true,
+        "constraint_violation": null,
+        "object": {
+          "position": [
+            0.6159186310318323,
+            0.12841063489796445,
+            0.03667909917858599
+          ],
+          "inside_destination": true,
+          "supported_height": true,
+          "support_contact": true,
+          "released": true,
+          "bilateral_grasp_observed": true,
+          "horizontal_displacement_m": 0.3604367026660603,
+          "maximum_lift_m": 0.21974817023354987
+        },
+        "control_steps": 4983,
+        "simulated_seconds": 24.915
+      }
+    },
+    {
+      "kind": "engineering_RGBD_NOT_MODEL",
+      "seed": 2002,
+      "actions": [
+        {
+          "operation": "pick",
+          "visual_target": {
+            "bbox": [
+              0.4475743348982786,
+              0.5887265135699373,
+              0.4945226917057903,
+              0.6346555323590815
+            ],
+            "point": [
+              0.47108288252370906,
+              0.6126997129818404
+            ]
+          },
+          "feedback": {
+            "code": "grasp_detected",
+            "grasp_detected": true,
+            "aperture": 0.03576996322321725,
+            "position_error": 0.005170367562845207,
+            "control_steps": 1784
+          }
+        },
+        {
+          "operation": "place",
+          "visual_target": {
+            "bbox": [
+              0.6040688575899843,
+              0.2359081419624217,
+              0.755868544600939,
+              0.4363256784968685
+            ],
+            "point": [
+              0.6799607158410161,
+              0.33610636748706046
+            ]
+          },
+          "feedback": {
+            "code": "motion_complete",
+            "grasp_detected": false,
+            "aperture": 0.079999999939461,
+            "position_error": 0.003843709009979028,
+            "control_steps": 2629
+          }
+        }
+      ],
+      "status": "success",
+      "evaluation": {
+        "scoring_version": "lab002-stability-v1",
+        "success": true,
+        "stable": true,
+        "position_excursion_m": 0.0,
+        "orientation_excursion_rad": 4.2146848510894035e-08,
+        "real_actions": true,
+        "constraints_ok": true,
+        "constraint_violation": null,
+        "object": {
+          "position": [
+            0.616761440551949,
+            0.12842368150799066,
+            0.03667909917858603
+          ],
+          "inside_destination": true,
+          "supported_height": true,
+          "support_contact": true,
+          "released": true,
+          "bilateral_grasp_observed": true,
+          "horizontal_displacement_m": 0.3065300065412106,
+          "maximum_lift_m": 0.22031736193966855
+        },
+        "control_steps": 4813,
+        "simulated_seconds": 24.065
+      }
+    }
+  ]
+}

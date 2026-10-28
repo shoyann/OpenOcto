@@ -1,0 +1,47 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "artifacts/v02-commonrunner-v01-baseline/trials/20261028T101929Z-engineering-1000-f6027746/config.json",
+    "original_file_sha256": "d08df9d74e6451dbf374c0040765824fae99f639dfcf3c306d599d5279b3bca5",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "low",
+    "external_operator_model": null,
+    "mode": "engineering",
+    "seed": 1000,
+    "instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+    "control_step_budget": 20000,
+    "max_model_calls": 80,
+    "max_no_progress_calls": 12,
+    "api_timeout_seconds": 60.0,
+    "max_output_tokens": 4096,
+    "render_width": 640,
+    "render_height": 480,
+    "physics_dt": 0.005,
+    "viewer": false,
+    "label": "",
+    "provenance": {
+      "source_sha256": "b717d322d2fe1fa698134badb85a18372a64f6f10154fc8cc16ed7d3ce016fb0",
+      "source_files": 25,
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "asset_files": 70
+    },
+    "versions": {
+      "inspect-robots": "0.60.0",
+      "inspect-robots-agent": "0.28.0",
+      "mujoco": "3.3.7",
+      "mink": "0.0.13",
+      "numpy": "2.4.6",
+      "httpx": "0.28.1"
+    },
+    "scene_revision": "lab001-v0.1"
+  }
+}

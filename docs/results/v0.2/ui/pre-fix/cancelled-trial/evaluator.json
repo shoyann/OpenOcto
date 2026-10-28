@@ -1,0 +1,40 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "runs/v02-ui-validation/20261028T102126Z-lab002-engineering-2002-0507fc87/result.json",
+    "original_file_sha256": "4bd23da0f5e0d8690e9dfdea8e32c7835ea917d762095e4cdd33bd751f21016f",
+    "source_field": "privileged_evaluation",
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "scoring_version": "lab002-stability-v1",
+    "success": false,
+    "stable": false,
+    "position_excursion_m": 1.9758025768951137e-07,
+    "orientation_excursion_rad": 0.0,
+    "real_actions": false,
+    "constraints_ok": true,
+    "constraint_violation": null,
+    "object": {
+      "position": [
+        0.39943796786757,
+        -0.08775021407275826,
+        0.024679096646495962
+      ],
+      "inside_destination": false,
+      "supported_height": false,
+      "support_contact": false,
+      "released": true,
+      "bilateral_grasp_observed": false,
+      "horizontal_displacement_m": 5.551115123125783e-17,
+      "maximum_lift_m": 2.1219368439434616e-07
+    },
+    "control_steps": 63,
+    "simulated_seconds": 0.315
+  }
+}

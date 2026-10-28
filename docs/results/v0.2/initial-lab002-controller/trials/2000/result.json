@@ -1,0 +1,91 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "artifacts/v02-lab002-controller-attempt-01/2000/result.json",
+    "original_file_sha256": "d6904f17da0cd4e36c93efaad308cb9c2e2655be335d0bd21392a2915b60ec6d",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "kind": "engineering_RGBD_NOT_MODEL",
+    "seed": 2000,
+    "actions": [
+      {
+        "operation": "pick",
+        "visual_target": {
+          "bbox": [
+            0.431924882629108,
+            0.6179540709812108,
+            0.4788732394366197,
+            0.6617954070981211
+          ],
+          "point": [
+            0.45539906103286387,
+            0.639874739039666
+          ]
+        },
+        "feedback": {
+          "code": "grasp_detected",
+          "grasp_detected": true,
+          "aperture": 0.03577030586329207,
+          "position_error": 0.005020429539511192,
+          "control_steps": 1784
+        }
+      },
+      {
+        "operation": "place",
+        "visual_target": {
+          "bbox": [
+            0.6040688575899843,
+            0.2359081419624217,
+            0.755868544600939,
+            0.4363256784968685
+          ],
+          "point": [
+            0.6799607158410161,
+            0.33610636748706046
+          ]
+        },
+        "feedback": {
+          "code": "motion_complete",
+          "grasp_detected": false,
+          "aperture": 0.07999999994254627,
+          "position_error": 0.0038414970047494132,
+          "control_steps": 2711
+        }
+      }
+    ],
+    "status": "success",
+    "evaluation": {
+      "scoring_version": "lab002-stability-v1",
+      "success": true,
+      "stable": true,
+      "position_excursion_m": 0.0,
+      "orientation_excursion_rad": 5.960464477539063e-08,
+      "real_actions": true,
+      "constraints_ok": true,
+      "constraint_violation": null,
+      "object": {
+        "position": [
+          0.616412498371379,
+          0.12841767467348497,
+          0.03667909917858603
+        ],
+        "inside_destination": true,
+        "supported_height": true,
+        "support_contact": true,
+        "released": true,
+        "bilateral_grasp_observed": true,
+        "horizontal_displacement_m": 0.3324450252361769,
+        "maximum_lift_m": 0.21978822023433434
+      },
+      "control_steps": 4895,
+      "simulated_seconds": 24.475
+    }
+  }
+}

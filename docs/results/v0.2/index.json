@@ -1,0 +1,2854 @@
+{
+  "schema": "openocto-v02-portable-evidence-index-v1",
+  "classification": "derived_exports_of_separate_engineering_validation_phases",
+  "date": "2026-10-28",
+  "new_model_autonomy_claim": false,
+  "official_api_benchmark": false,
+  "cross_phase_success_total": null,
+  "disclosure": "Stages are never pooled. All V0.2 physical trials here are scripted engineering. UI cancellations are retained and are not task failures or successful acceptance runs. Original raw recordings remain local. Exports do not rerun or rescore trials.",
+  "remote_ci": "Not included; no remote CI outcome is inferred from local checks.",
+  "phases": [
+    {
+      "id": "pre-migration-lab001",
+      "title": "LAB-001 before extraction",
+      "classification": "scripted_engineering_NOT_MODEL_AUTONOMY",
+      "summary": "pre-migration-lab001/summary.json",
+      "attempts": 10,
+      "outcome_counts": {
+        "success": 10
+      },
+      "successes": 10,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [
+        {
+          "seed": 1000,
+          "status": "success",
+          "success": true,
+          "control_steps": 8718,
+          "simulated_seconds": 43.59
+        },
+        {
+          "seed": 1001,
+          "status": "success",
+          "success": true,
+          "control_steps": 9593,
+          "simulated_seconds": 47.965
+        },
+        {
+          "seed": 1002,
+          "status": "success",
+          "success": true,
+          "control_steps": 8742,
+          "simulated_seconds": 43.71
+        },
+        {
+          "seed": 1003,
+          "status": "success",
+          "success": true,
+          "control_steps": 8697,
+          "simulated_seconds": 43.485
+        },
+        {
+          "seed": 1004,
+          "status": "success",
+          "success": true,
+          "control_steps": 9554,
+          "simulated_seconds": 47.77
+        },
+        {
+          "seed": 1005,
+          "status": "success",
+          "success": true,
+          "control_steps": 9441,
+          "simulated_seconds": 47.205
+        },
+        {
+          "seed": 1006,
+          "status": "success",
+          "success": true,
+          "control_steps": 8703,
+          "simulated_seconds": 43.515
+        },
+        {
+          "seed": 1007,
+          "status": "success",
+          "success": true,
+          "control_steps": 9568,
+          "simulated_seconds": 47.84
+        },
+        {
+          "seed": 1008,
+          "status": "success",
+          "success": true,
+          "control_steps": 8551,
+          "simulated_seconds": 42.755
+        },
+        {
+          "seed": 1009,
+          "status": "success",
+          "success": true,
+          "control_steps": 8735,
+          "simulated_seconds": 43.675000000000004
+        }
+      ],
+      "note": "Direct RGB-D engineering controller stage, separate from the common runner. Its control-step accounting is retained without adjustment."
+    },
+    {
+      "id": "post-extraction-lab001",
+      "title": "LAB-001 after extraction",
+      "classification": "scripted_engineering_NOT_MODEL_AUTONOMY",
+      "summary": "post-extraction-lab001/summary.json",
+      "attempts": 10,
+      "outcome_counts": {
+        "success": 10
+      },
+      "successes": 10,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [
+        {
+          "seed": 1000,
+          "status": "success",
+          "success": true,
+          "control_steps": 8718,
+          "simulated_seconds": 43.59
+        },
+        {
+          "seed": 1001,
+          "status": "success",
+          "success": true,
+          "control_steps": 9593,
+          "simulated_seconds": 47.965
+        },
+        {
+          "seed": 1002,
+          "status": "success",
+          "success": true,
+          "control_steps": 8742,
+          "simulated_seconds": 43.71
+        },
+        {
+          "seed": 1003,
+          "status": "success",
+          "success": true,
+          "control_steps": 8697,
+          "simulated_seconds": 43.485
+        },
+        {
+          "seed": 1004,
+          "status": "success",
+          "success": true,
+          "control_steps": 9554,
+          "simulated_seconds": 47.77
+        },
+        {
+          "seed": 1005,
+          "status": "success",
+          "success": true,
+          "control_steps": 9441,
+          "simulated_seconds": 47.205
+        },
+        {
+          "seed": 1006,
+          "status": "success",
+          "success": true,
+          "control_steps": 8703,
+          "simulated_seconds": 43.515
+        },
+        {
+          "seed": 1007,
+          "status": "success",
+          "success": true,
+          "control_steps": 9568,
+          "simulated_seconds": 47.84
+        },
+        {
+          "seed": 1008,
+          "status": "success",
+          "success": true,
+          "control_steps": 8551,
+          "simulated_seconds": 42.755
+        },
+        {
+          "seed": 1009,
+          "status": "success",
+          "success": true,
+          "control_steps": 8735,
+          "simulated_seconds": 43.675000000000004
+        }
+      ],
+      "note": "Direct RGB-D engineering controller stage, separate from the common runner. Its control-step accounting is retained without adjustment."
+    },
+    {
+      "id": "initial-lab002-controller",
+      "title": "Initial LAB-002 controller",
+      "classification": "scripted_engineering_NOT_MODEL_AUTONOMY",
+      "summary": "initial-lab002-controller/summary.json",
+      "attempts": 3,
+      "outcome_counts": {
+        "success": 3
+      },
+      "successes": 3,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [
+        {
+          "seed": 2000,
+          "status": "success",
+          "success": true,
+          "control_steps": 4895,
+          "simulated_seconds": 24.475
+        },
+        {
+          "seed": 2001,
+          "status": "success",
+          "success": true,
+          "control_steps": 4983,
+          "simulated_seconds": 24.915
+        },
+        {
+          "seed": 2002,
+          "status": "success",
+          "success": true,
+          "control_steps": 4813,
+          "simulated_seconds": 24.065
+        }
+      ],
+      "note": "Direct RGB-D engineering controller stage, separate from the common runner. Its control-step accounting is retained without adjustment."
+    },
+    {
+      "id": "pre-review-lab001",
+      "title": "Pre-Review LAB001 common-runner batch",
+      "classification": "scripted_engineering_NOT_MODEL_AUTONOMY",
+      "summary": "pre-review-lab001/summary.json",
+      "attempts": 1,
+      "outcome_counts": {
+        "success": 1
+      },
+      "successes": 1,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [
+        {
+          "seed": 1000,
+          "status": "success",
+          "success": true,
+          "control_steps": 8318,
+          "simulated_seconds": 41.59
+        }
+      ],
+      "note": "Pre-review artifacts are retained; do not treat them as a substitute for reviewed snapshots.",
+      "original_source_fingerprints": [
+        "aa7390e9c513f1d683bf6c9b2e78d7707861383fbb9f41b35326933dfaec9a8d"
+      ],
+      "source_fingerprints_note": "Actual run fingerprints retained, even if later reporting or whitespace edits changed the final source tree."
+    },
+    {
+      "id": "pre-review-lab002",
+      "title": "Pre-Review LAB002 common-runner batch",
+      "classification": "scripted_engineering_NOT_MODEL_AUTONOMY",
+      "summary": "pre-review-lab002/summary.json",
+      "attempts": 3,
+      "outcome_counts": {
+        "success": 3
+      },
+      "successes": 3,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [
+        {
+          "seed": 2000,
+          "status": "success",
+          "success": true,
+          "control_steps": 4495,
+          "simulated_seconds": 22.475
+        },
+        {
+          "seed": 2001,
+          "status": "success",
+          "success": true,
+          "control_steps": 4583,
+          "simulated_seconds": 22.915
+        },
+        {
+          "seed": 2002,
+          "status": "success",
+          "success": true,
+          "control_steps": 4413,
+          "simulated_seconds": 22.065
+        }
+      ],
+      "note": "Pre-review artifacts are retained; do not treat them as a substitute for reviewed snapshots.",
+      "original_source_fingerprints": [
+        "aa7390e9c513f1d683bf6c9b2e78d7707861383fbb9f41b35326933dfaec9a8d"
+      ],
+      "source_fingerprints_note": "Actual run fingerprints retained, even if later reporting or whitespace edits changed the final source tree."
+    },
+    {
+      "id": "reviewed-lab001",
+      "title": "Reviewed LAB001 common-runner batch",
+      "classification": "scripted_engineering_NOT_MODEL_AUTONOMY",
+      "summary": "reviewed-lab001/summary.json",
+      "attempts": 1,
+      "outcome_counts": {
+        "success": 1
+      },
+      "successes": 1,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [
+        {
+          "seed": 1000,
+          "status": "success",
+          "success": true,
+          "control_steps": 8318,
+          "simulated_seconds": 41.59
+        }
+      ],
+      "note": "Reviewed trial snapshot and final compatibility sidecar are preserved separately.",
+      "original_source_fingerprints": [
+        "085e52a240ee042285155e686d0612e55820c8fa7240def6bf75977398e9900d"
+      ],
+      "source_fingerprints_note": "Actual run fingerprints retained, even if later reporting or whitespace edits changed the final source tree."
+    },
+    {
+      "id": "reviewed-lab002",
+      "title": "Reviewed LAB002 common-runner batch",
+      "classification": "scripted_engineering_NOT_MODEL_AUTONOMY",
+      "summary": "reviewed-lab002/summary.json",
+      "attempts": 3,
+      "outcome_counts": {
+        "success": 3
+      },
+      "successes": 3,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [
+        {
+          "seed": 2000,
+          "status": "success",
+          "success": true,
+          "control_steps": 4495,
+          "simulated_seconds": 22.475
+        },
+        {
+          "seed": 2001,
+          "status": "success",
+          "success": true,
+          "control_steps": 4583,
+          "simulated_seconds": 22.915
+        },
+        {
+          "seed": 2002,
+          "status": "success",
+          "success": true,
+          "control_steps": 4413,
+          "simulated_seconds": 22.065
+        }
+      ],
+      "note": "Reviewed trial snapshot and final compatibility sidecar are preserved separately.",
+      "original_source_fingerprints": [
+        "2befb8b665c2daaac8d29b2cb383cce5cc1ba816282096d4909999096602e51a"
+      ],
+      "source_fingerprints_note": "Actual run fingerprints retained, even if later reporting or whitespace edits changed the final source tree."
+    },
+    {
+      "id": "tagged-v01-commonrunner",
+      "title": "Fresh tagged V0.1 common-runner reference",
+      "classification": "scripted_engineering_NOT_MODEL_AUTONOMY",
+      "summary": "tagged-v01-commonrunner/summary.json",
+      "attempts": 1,
+      "outcome_counts": {
+        "success": 1
+      },
+      "successes": 1,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [
+        {
+          "seed": 1000,
+          "status": "success",
+          "success": true,
+          "control_steps": 8318,
+          "simulated_seconds": 41.59
+        }
+      ],
+      "note": "Fresh v0.1.0 checkout, viewer=false. Kept separate from historical viewer=true UI evidence and all V0.2 trials."
+    },
+    {
+      "id": "comparisons/lab001-extraction",
+      "title": "comparisons/lab001-extraction",
+      "classification": "diagnostic_or_preservation_or_distribution_check",
+      "summary": "comparisons/lab001-extraction.json",
+      "attempts": 0,
+      "outcome_counts": {},
+      "successes": 0,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [],
+      "note": "",
+      "finding": {
+        "kind": "engineering_migration_regression_NOT_MODEL",
+        "seeds": [
+          1000,
+          1001,
+          1002,
+          1003,
+          1004,
+          1005,
+          1006,
+          1007,
+          1008,
+          1009
+        ],
+        "results": [
+          {
+            "seed": 1000,
+            "before_status": "success",
+            "after_status": "success",
+            "before_steps": 8718,
+            "after_steps": 8718,
+            "evaluation_exactly_equal": true,
+            "sampled_trajectories": {
+              "qpos": {
+                "exactly_equal": true,
+                "old_shape": [
+                  415,
+                  23
+                ],
+                "new_shape": [
+                  415,
+                  23
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "ctrl": {
+                "exactly_equal": true,
+                "old_shape": [
+                  415,
+                  8
+                ],
+                "new_shape": [
+                  415,
+                  8
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "simulated_seconds": {
+                "exactly_equal": true,
+                "old_shape": [
+                  415
+                ],
+                "new_shape": [
+                  415
+                ],
+                "maximum_absolute_difference": 0.0
+              }
+            },
+            "image_bytes_equal": {
+              "initial.png": true,
+              "final.png": true
+            }
+          },
+          {
+            "seed": 1001,
+            "before_status": "success",
+            "after_status": "success",
+            "before_steps": 9593,
+            "after_steps": 9593,
+            "evaluation_exactly_equal": true,
+            "sampled_trajectories": {
+              "qpos": {
+                "exactly_equal": true,
+                "old_shape": [
+                  459,
+                  23
+                ],
+                "new_shape": [
+                  459,
+                  23
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "ctrl": {
+                "exactly_equal": true,
+                "old_shape": [
+                  459,
+                  8
+                ],
+                "new_shape": [
+                  459,
+                  8
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "simulated_seconds": {
+                "exactly_equal": true,
+                "old_shape": [
+                  459
+                ],
+                "new_shape": [
+                  459
+                ],
+                "maximum_absolute_difference": 0.0
+              }
+            },
+            "image_bytes_equal": {
+              "initial.png": true,
+              "final.png": true
+            }
+          },
+          {
+            "seed": 1002,
+            "before_status": "success",
+            "after_status": "success",
+            "before_steps": 8742,
+            "after_steps": 8742,
+            "evaluation_exactly_equal": true,
+            "sampled_trajectories": {
+              "qpos": {
+                "exactly_equal": true,
+                "old_shape": [
+                  417,
+                  23
+                ],
+                "new_shape": [
+                  417,
+                  23
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "ctrl": {
+                "exactly_equal": true,
+                "old_shape": [
+                  417,
+                  8
+                ],
+                "new_shape": [
+                  417,
+                  8
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "simulated_seconds": {
+                "exactly_equal": true,
+                "old_shape": [
+                  417
+                ],
+                "new_shape": [
+                  417
+                ],
+                "maximum_absolute_difference": 0.0
+              }
+            },
+            "image_bytes_equal": {
+              "initial.png": true,
+              "final.png": true
+            }
+          },
+          {
+            "seed": 1003,
+            "before_status": "success",
+            "after_status": "success",
+            "before_steps": 8697,
+            "after_steps": 8697,
+            "evaluation_exactly_equal": true,
+            "sampled_trajectories": {
+              "qpos": {
+                "exactly_equal": true,
+                "old_shape": [
+                  414,
+                  23
+                ],
+                "new_shape": [
+                  414,
+                  23
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "ctrl": {
+                "exactly_equal": true,
+                "old_shape": [
+                  414,
+                  8
+                ],
+                "new_shape": [
+                  414,
+                  8
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "simulated_seconds": {
+                "exactly_equal": true,
+                "old_shape": [
+                  414
+                ],
+                "new_shape": [
+                  414
+                ],
+                "maximum_absolute_difference": 0.0
+              }
+            },
+            "image_bytes_equal": {
+              "initial.png": true,
+              "final.png": true
+            }
+          },
+          {
+            "seed": 1004,
+            "before_status": "success",
+            "after_status": "success",
+            "before_steps": 9554,
+            "after_steps": 9554,
+            "evaluation_exactly_equal": true,
+            "sampled_trajectories": {
+              "qpos": {
+                "exactly_equal": true,
+                "old_shape": [
+                  457,
+                  23
+                ],
+                "new_shape": [
+                  457,
+                  23
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "ctrl": {
+                "exactly_equal": true,
+                "old_shape": [
+                  457,
+                  8
+                ],
+                "new_shape": [
+                  457,
+                  8
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "simulated_seconds": {
+                "exactly_equal": true,
+                "old_shape": [
+                  457
+                ],
+                "new_shape": [
+                  457
+                ],
+                "maximum_absolute_difference": 0.0
+              }
+            },
+            "image_bytes_equal": {
+              "initial.png": true,
+              "final.png": true
+            }
+          },
+          {
+            "seed": 1005,
+            "before_status": "success",
+            "after_status": "success",
+            "before_steps": 9441,
+            "after_steps": 9441,
+            "evaluation_exactly_equal": true,
+            "sampled_trajectories": {
+              "qpos": {
+                "exactly_equal": true,
+                "old_shape": [
+                  452,
+                  23
+                ],
+                "new_shape": [
+                  452,
+                  23
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "ctrl": {
+                "exactly_equal": true,
+                "old_shape": [
+                  452,
+                  8
+                ],
+                "new_shape": [
+                  452,
+                  8
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "simulated_seconds": {
+                "exactly_equal": true,
+                "old_shape": [
+                  452
+                ],
+                "new_shape": [
+                  452
+                ],
+                "maximum_absolute_difference": 0.0
+              }
+            },
+            "image_bytes_equal": {
+              "initial.png": true,
+              "final.png": true
+            }
+          },
+          {
+            "seed": 1006,
+            "before_status": "success",
+            "after_status": "success",
+            "before_steps": 8703,
+            "after_steps": 8703,
+            "evaluation_exactly_equal": true,
+            "sampled_trajectories": {
+              "qpos": {
+                "exactly_equal": true,
+                "old_shape": [
+                  415,
+                  23
+                ],
+                "new_shape": [
+                  415,
+                  23
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "ctrl": {
+                "exactly_equal": true,
+                "old_shape": [
+                  415,
+                  8
+                ],
+                "new_shape": [
+                  415,
+                  8
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "simulated_seconds": {
+                "exactly_equal": true,
+                "old_shape": [
+                  415
+                ],
+                "new_shape": [
+                  415
+                ],
+                "maximum_absolute_difference": 0.0
+              }
+            },
+            "image_bytes_equal": {
+              "initial.png": true,
+              "final.png": true
+            }
+          },
+          {
+            "seed": 1007,
+            "before_status": "success",
+            "after_status": "success",
+            "before_steps": 9568,
+            "after_steps": 9568,
+            "evaluation_exactly_equal": true,
+            "sampled_trajectories": {
+              "qpos": {
+                "exactly_equal": true,
+                "old_shape": [
+                  458,
+                  23
+                ],
+                "new_shape": [
+                  458,
+                  23
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "ctrl": {
+                "exactly_equal": true,
+                "old_shape": [
+                  458,
+                  8
+                ],
+                "new_shape": [
+                  458,
+                  8
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "simulated_seconds": {
+                "exactly_equal": true,
+                "old_shape": [
+                  458
+                ],
+                "new_shape": [
+                  458
+                ],
+                "maximum_absolute_difference": 0.0
+              }
+            },
+            "image_bytes_equal": {
+              "initial.png": true,
+              "final.png": true
+            }
+          },
+          {
+            "seed": 1008,
+            "before_status": "success",
+            "after_status": "success",
+            "before_steps": 8551,
+            "after_steps": 8551,
+            "evaluation_exactly_equal": true,
+            "sampled_trajectories": {
+              "qpos": {
+                "exactly_equal": true,
+                "old_shape": [
+                  407,
+                  23
+                ],
+                "new_shape": [
+                  407,
+                  23
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "ctrl": {
+                "exactly_equal": true,
+                "old_shape": [
+                  407,
+                  8
+                ],
+                "new_shape": [
+                  407,
+                  8
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "simulated_seconds": {
+                "exactly_equal": true,
+                "old_shape": [
+                  407
+                ],
+                "new_shape": [
+                  407
+                ],
+                "maximum_absolute_difference": 0.0
+              }
+            },
+            "image_bytes_equal": {
+              "initial.png": true,
+              "final.png": true
+            }
+          },
+          {
+            "seed": 1009,
+            "before_status": "success",
+            "after_status": "success",
+            "before_steps": 8735,
+            "after_steps": 8735,
+            "evaluation_exactly_equal": true,
+            "sampled_trajectories": {
+              "qpos": {
+                "exactly_equal": true,
+                "old_shape": [
+                  416,
+                  23
+                ],
+                "new_shape": [
+                  416,
+                  23
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "ctrl": {
+                "exactly_equal": true,
+                "old_shape": [
+                  416,
+                  8
+                ],
+                "new_shape": [
+                  416,
+                  8
+                ],
+                "maximum_absolute_difference": 0.0
+              },
+              "simulated_seconds": {
+                "exactly_equal": true,
+                "old_shape": [
+                  416
+                ],
+                "new_shape": [
+                  416
+                ],
+                "maximum_absolute_difference": 0.0
+              }
+            },
+            "image_bytes_equal": {
+              "initial.png": true,
+              "final.png": true
+            }
+          }
+        ],
+        "exact_physical_regression_pass": true,
+        "note": "Compares fresh before/after engineering runs; does not overwrite or reinterpret V0.1 model evidence."
+      }
+    },
+    {
+      "id": "comparisons/commonrunner-pre-review",
+      "title": "comparisons/commonrunner-pre-review",
+      "classification": "diagnostic_or_preservation_or_distribution_check",
+      "summary": "comparisons/commonrunner-pre-review.json",
+      "attempts": 0,
+      "outcome_counts": {},
+      "successes": 0,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [],
+      "note": "",
+      "finding": {
+        "kind": "matched_configuration_common_runner_regression",
+        "baseline_source_tag": "v0.1.0",
+        "baseline_source_import_asserted": true,
+        "matched_configuration": {
+          "seed": 1000,
+          "mode": "engineering",
+          "viewer": false,
+          "render_width": 640,
+          "render_height": 480,
+          "physics_dt": 0.005
+        },
+        "baseline_run_id": "20261028T101929Z-engineering-1000-f6027746",
+        "v02_run_id": "20261028T101600Z-lab001-engineering-1000-2b4c0c8b",
+        "baseline_steps": 8318,
+        "v02_steps": 8318,
+        "all_control_step_payloads_exactly_equal": true,
+        "all_public_observation_payloads_exactly_equal": true,
+        "all_visual_tool_calls_exactly_equal": true,
+        "independent_evaluation_exactly_equal": true,
+        "recorded_frame_timestamps_exactly_equal": true,
+        "all_recorded_frame_bytes_exactly_equal": true,
+        "historical_ui_comparison": {
+          "run_id": "20261028T071947Z-engineering-1000-d27355be",
+          "viewer": true,
+          "control_steps": 8319,
+          "first_robot_joint_positions_equal": true,
+          "first_end_effector_difference_m": [
+            -4.1200426784127053e-07,
+            -9.772154523351052e-09,
+            -8.304659454005936e-07
+          ],
+          "first_image_selection_differs": true,
+          "interpretation": "Historical UI run used viewer=true and different derived initial camera/EEF observations; it is not the matched headless regression reference. Fresh tagged V0.1.0 and V0.2 headless runs match exactly."
+        }
+      }
+    },
+    {
+      "id": "comparisons/commonrunner-reviewed",
+      "title": "comparisons/commonrunner-reviewed",
+      "classification": "diagnostic_or_preservation_or_distribution_check",
+      "summary": "comparisons/commonrunner-reviewed.json",
+      "attempts": 0,
+      "outcome_counts": {},
+      "successes": 0,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [],
+      "note": "",
+      "finding": {
+        "kind": "matched_configuration_common_runner_regression",
+        "baseline_source_tag": "v0.1.0",
+        "baseline_source_import_asserted": true,
+        "matched_configuration": {
+          "seed": 1000,
+          "mode": "engineering",
+          "viewer": false,
+          "render_width": 640,
+          "render_height": 480,
+          "physics_dt": 0.005
+        },
+        "baseline_run_id": "20261028T101929Z-engineering-1000-f6027746",
+        "v02_run_id": "20261028T103449Z-lab001-engineering-1000-5b18e0f2",
+        "baseline_steps": 8318,
+        "v02_steps": 8318,
+        "all_control_step_payloads_exactly_equal": true,
+        "all_public_observation_payloads_exactly_equal": true,
+        "all_visual_tool_calls_exactly_equal": true,
+        "independent_evaluation_exactly_equal": true,
+        "recorded_frame_timestamps_exactly_equal": true,
+        "all_recorded_frame_bytes_exactly_equal": true,
+        "historical_ui_comparison": {
+          "run_id": "20261028T071947Z-engineering-1000-d27355be",
+          "viewer": true,
+          "control_steps": 8319,
+          "first_robot_joint_positions_equal": true,
+          "first_end_effector_difference_m": [
+            -4.1200426784127053e-07,
+            -9.772154523351052e-09,
+            -8.304659454005936e-07
+          ],
+          "first_image_selection_differs": true,
+          "interpretation": "Historical UI run used viewer=true and different derived initial camera/EEF observations; it is not the matched headless regression reference. Fresh tagged V0.1.0 and V0.2 headless runs match exactly."
+        }
+      }
+    },
+    {
+      "id": "diagnostics/viewer-derived-state",
+      "title": "diagnostics/viewer-derived-state",
+      "classification": "diagnostic_or_preservation_or_distribution_check",
+      "summary": "diagnostics/viewer-derived-state.json",
+      "attempts": 0,
+      "outcome_counts": {},
+      "successes": 0,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [],
+      "note": "",
+      "finding": {
+        "kind": "derived_state_recomputation_diagnostic_not_trial",
+        "physics_control_steps": 0,
+        "qpos_unchanged": true,
+        "before_forward": {
+          "eef_pos": [
+            0.22855352665229864,
+            -3.287638212481019e-05,
+            0.35701865505365077
+          ],
+          "selection": {
+            "bbox": [
+              0.4381846635367762,
+              0.6471816283924844,
+              0.47417840375586856,
+              0.6951983298538622
+            ],
+            "point": [
+              0.45620598591549294,
+              0.6712691992245751
+            ]
+          }
+        },
+        "after_forward": {
+          "eef_pos": [
+            0.2285531146480308,
+            -3.288615427933354e-05,
+            0.35701782458770537
+          ],
+          "selection": {
+            "bbox": [
+              0.4381846635367762,
+              0.6471816283924844,
+              0.47417840375586856,
+              0.6951983298538622
+            ],
+            "point": [
+              0.45611008291769917,
+              0.6715828726327585
+            ]
+          }
+        },
+        "after_forward_matches_historical_viewer_initial_eef": true,
+        "after_forward_matches_historical_viewer_first_target": true,
+        "interpretation": "An explicit mj_forward without an integration step reproduces the historical viewer run initial derived EEF and selection. No scoring thresholds or physics controller were changed."
+      }
+    },
+    {
+      "id": "preservation/v01-historical",
+      "title": "preservation/v01-historical",
+      "classification": "diagnostic_or_preservation_or_distribution_check",
+      "summary": "preservation/v01-historical.json",
+      "attempts": 0,
+      "outcome_counts": {},
+      "successes": 0,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [],
+      "note": "",
+      "finding": {
+        "baseline_tag": "v0.1.0",
+        "published_historical_files_unchanged": true,
+        "historical_trials": [
+          {
+            "run_id": "20261028T073946Z-assistant-1000-a2130609",
+            "verification": {
+              "valid": true,
+              "files": 853,
+              "events": 9198
+            }
+          },
+          {
+            "run_id": "20261028T074213Z-assistant-1001-c0e3d166",
+            "verification": {
+              "valid": true,
+              "files": 939,
+              "events": 10150
+            }
+          },
+          {
+            "run_id": "20261028T074505Z-assistant-1002-4fa1c2ee",
+            "verification": {
+              "valid": true,
+              "files": 855,
+              "events": 9223
+            }
+          },
+          {
+            "run_id": "20261028T074740Z-assistant-1003-56415359",
+            "verification": {
+              "valid": true,
+              "files": 851,
+              "events": 9172
+            }
+          },
+          {
+            "run_id": "20261028T075002Z-assistant-1004-38544b40",
+            "verification": {
+              "valid": true,
+              "files": 935,
+              "events": 10109
+            }
+          },
+          {
+            "run_id": "20261028T075232Z-assistant-1005-4505892f",
+            "verification": {
+              "valid": true,
+              "files": 923,
+              "events": 9977
+            }
+          },
+          {
+            "run_id": "20261028T075531Z-assistant-1006-82688f80",
+            "verification": {
+              "valid": true,
+              "files": 851,
+              "events": 9181
+            }
+          },
+          {
+            "run_id": "20261028T075816Z-assistant-1007-ba3e6672",
+            "verification": {
+              "valid": true,
+              "files": 937,
+              "events": 10122
+            }
+          },
+          {
+            "run_id": "20261028T080609Z-assistant-1008-60833850",
+            "verification": {
+              "valid": true,
+              "files": 837,
+              "events": 9016
+            }
+          },
+          {
+            "run_id": "20261028T080834Z-assistant-1009-8f2fe922",
+            "verification": {
+              "valid": true,
+              "files": 855,
+              "events": 9218
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "validation/wheel/summary",
+      "title": "validation/wheel/summary",
+      "classification": "diagnostic_or_preservation_or_distribution_check",
+      "summary": "validation/wheel/summary.json",
+      "attempts": 0,
+      "outcome_counts": {},
+      "successes": 0,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [],
+      "note": "",
+      "finding": {
+        "wheel": "dist/openocto-0.2.0-py3-none-any.whl",
+        "files": 109,
+        "asset_files": 70,
+        "passed": true,
+        "output": "lab001: bundled Panda physics step passed\nlab002: bundled Panda physics step passed"
+      }
+    },
+    {
+      "id": "ui/pre-fix",
+      "title": "Pre-Fix UI HTTP smoke",
+      "classification": "intentionally_cancelled_engineering_UI_smoke",
+      "summary": "ui/pre-fix/summary.json",
+      "attempts": 1,
+      "outcome_counts": {
+        "cancelled": 1
+      },
+      "successes": 0,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [
+        {
+          "seed": 2002,
+          "status": "cancelled",
+          "success": null,
+          "control_steps": 63,
+          "simulated_seconds": 0.315
+        }
+      ],
+      "note": "Actual HTTP checks and simulator frames. No browser DOM/screenshot verification; Windows Computer Use stopped on URL-policy detection. Excluded from task success rates."
+    },
+    {
+      "id": "ui/post-fix",
+      "title": "Post-Fix UI HTTP smoke",
+      "classification": "intentionally_cancelled_engineering_UI_smoke",
+      "summary": "ui/post-fix/summary.json",
+      "attempts": 1,
+      "outcome_counts": {
+        "cancelled": 1
+      },
+      "successes": 0,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [
+        {
+          "seed": 2002,
+          "status": "cancelled",
+          "success": null,
+          "control_steps": 30,
+          "simulated_seconds": 0.15
+        }
+      ],
+      "note": "Actual HTTP checks and simulator frames. No browser DOM/screenshot verification; Windows Computer Use stopped on URL-policy detection. Excluded from task success rates."
+    },
+    {
+      "id": "validation/full-tests",
+      "title": "Full test suite",
+      "classification": "automated_tests",
+      "summary": "validation/full-tests/summary.json",
+      "attempts": 0,
+      "outcome_counts": {},
+      "successes": 0,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [],
+      "note": "",
+      "test_results": {
+        "tests": 147,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 147,
+        "deselected": 1,
+        "pytest_reported_seconds": 38.89,
+        "junit_suite_seconds": 38.88,
+        "reproduction_command": "MUJOCO_GL=egl RERUN_ANALYTICS_ENABLED=false OPENOCTO_ALLOW_PAID_API=false OPENOCTO_RUN_LIVE_TESTS=0 uv run --frozen pytest -q -m 'not live_api' --junitxml=evidence/v02-final-reviewed-pytest.xml",
+        "warning": "Existing StarletteDeprecationWarning for httpx TestClient",
+        "deselection_note": "Deselection count and terminal duration come from the recorded command outcome; JUnit XML does not encode deselection count."
+      }
+    },
+    {
+      "id": "validation/cpu-tests",
+      "title": "CPU test suite",
+      "classification": "automated_tests",
+      "summary": "validation/cpu-tests/summary.json",
+      "attempts": 0,
+      "outcome_counts": {},
+      "successes": 0,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [],
+      "note": "",
+      "test_results": {
+        "tests": 140,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 140,
+        "deselected": 8,
+        "pytest_reported_seconds": 31.7,
+        "junit_suite_seconds": 31.692,
+        "reproduction_command": "MUJOCO_GL=egl RERUN_ANALYTICS_ENABLED=false OPENOCTO_ALLOW_PAID_API=false OPENOCTO_RUN_LIVE_TESTS=0 uv run --frozen pytest -q -m 'not live_api and not rendering' --junitxml=evidence/v02-final-cpu-pytest.xml",
+        "warning": "Existing StarletteDeprecationWarning for httpx TestClient",
+        "deselection_note": "Deselection count and terminal duration come from the recorded command outcome; JUnit XML does not encode deselection count."
+      }
+    },
+    {
+      "id": "validation/ruff",
+      "title": "Ruff check",
+      "classification": "static_analysis",
+      "summary": "validation/ruff.json",
+      "attempts": 0,
+      "outcome_counts": {},
+      "successes": 0,
+      "official_api_benchmark": false,
+      "pooled_with_other_phases": false,
+      "trials": [],
+      "note": "",
+      "exit_code": 0
+    }
+  ],
+  "source_exports": [
+    {
+      "path": "pre-migration-lab001/summary.json",
+      "sha256": "bb5036409603a8753a682b42a33254c74b200536caae0a239848cf69f2ab4d3a",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/aggregate.json",
+      "original_file_sha256": "e9c97594ebd5f8ef29e324165e0209dc9c1e02fa855ee0d6e461a2b30aaef638",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1000/result.json",
+      "sha256": "ad08bd51135f86c2d48ad7428c305576080ff3f3cada9d2e9d442723d5776c80",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1000/result.json",
+      "original_file_sha256": "82aa4c7457866cb1c3e99b213b3cab1758c9832af77512600cbe15089c2cbd8e",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1000/evaluator.json",
+      "sha256": "bf4db380187cd885f42345d569e3df985130feb8baecd6175d88430ae0a16965",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1000/result.json",
+      "original_file_sha256": "82aa4c7457866cb1c3e99b213b3cab1758c9832af77512600cbe15089c2cbd8e",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1001/result.json",
+      "sha256": "6e9043cc0453366433a6b44e82747d85aee1dd8ddd9ef38dfd6ea91b5fa368a9",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1001/result.json",
+      "original_file_sha256": "f89bb3195736f571a55de3caabff305778038170a7d313d75a1ac72d21230eeb",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1001/evaluator.json",
+      "sha256": "b989b5d276de5729987f429129126248ac3ab14c467911bab152dc2cab63fcf5",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1001/result.json",
+      "original_file_sha256": "f89bb3195736f571a55de3caabff305778038170a7d313d75a1ac72d21230eeb",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1002/result.json",
+      "sha256": "81cad1f510d2efd41906357d97a45e610c622257da1f67bd065d7d6789bb843e",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1002/result.json",
+      "original_file_sha256": "937cd90e2ce387b7b3f15cf93621eff25fc7b2c95f44df508ddaa0cfa22346a5",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1002/evaluator.json",
+      "sha256": "0823d2f4727fb57fef539bc1a91f38530f4b83c01d1a538b3c3c8dc8b0dff608",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1002/result.json",
+      "original_file_sha256": "937cd90e2ce387b7b3f15cf93621eff25fc7b2c95f44df508ddaa0cfa22346a5",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1003/result.json",
+      "sha256": "38d633ec7f6a2e29bc6a1c69b643aef36dc9d6620f7776026c1b79ecf94df944",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1003/result.json",
+      "original_file_sha256": "172405c98e84b8198d5c8c8e5bd597e43f84cdf949b084cf0bb90c5cb3d25292",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1003/evaluator.json",
+      "sha256": "684493e07c366993765f15e399112ba0347e5a29d6a5ae286c8e26ece0f32cf5",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1003/result.json",
+      "original_file_sha256": "172405c98e84b8198d5c8c8e5bd597e43f84cdf949b084cf0bb90c5cb3d25292",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1004/result.json",
+      "sha256": "6fd93bdf24b5b1989976fdd1af7269f1d7be68df93fa006d60b29b2cede534a1",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1004/result.json",
+      "original_file_sha256": "f46474f3aaa8a9c269747334068c5f198c7b73a7d595baa2725048bdd4c58f97",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1004/evaluator.json",
+      "sha256": "4122f2932048688ad1e046a1edde822d3713499755fc9edf14c303831000c06a",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1004/result.json",
+      "original_file_sha256": "f46474f3aaa8a9c269747334068c5f198c7b73a7d595baa2725048bdd4c58f97",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1005/result.json",
+      "sha256": "480e4b359b3c02af3a02e45350644150d3ca4b746c4436b94954ac41181db9bd",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1005/result.json",
+      "original_file_sha256": "950fe836256f8e9d904906382dc7f3cc3d8a3eafae22b2e3bb8cf601d6bef440",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1005/evaluator.json",
+      "sha256": "d18688fd5a4750877e319d523bf62999f9af41501caaa9eb05831ff676c82d44",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1005/result.json",
+      "original_file_sha256": "950fe836256f8e9d904906382dc7f3cc3d8a3eafae22b2e3bb8cf601d6bef440",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1006/result.json",
+      "sha256": "607d0c0535bd8958e9bbb61cc5f6301b034bc0c5cb20bb30d49bbc58b12bb2da",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1006/result.json",
+      "original_file_sha256": "7eeac2b52714841a43dfe8e0d127872a6cf5d381944d0014ec0e55a0d3b7a40c",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1006/evaluator.json",
+      "sha256": "1d1859a23cbe17683bdd2bc0c076579076c47f2c2298e97beb121bc1433da024",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1006/result.json",
+      "original_file_sha256": "7eeac2b52714841a43dfe8e0d127872a6cf5d381944d0014ec0e55a0d3b7a40c",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1007/result.json",
+      "sha256": "8e6a2f9397637b54566f1029d145ecc90762a73157e0a5629b1a7b6ebde4d5ba",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1007/result.json",
+      "original_file_sha256": "07639aee50ed89e3eccfd1da7c50fb88814044bea75060d659fd4dce918ebcfe",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1007/evaluator.json",
+      "sha256": "0de64c56e2d4a72b9d67257c187dbe46cf04544f461b72458708acdbb8bc7e64",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1007/result.json",
+      "original_file_sha256": "07639aee50ed89e3eccfd1da7c50fb88814044bea75060d659fd4dce918ebcfe",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1008/result.json",
+      "sha256": "0d6f7befeea817dca230ebbfe41a90ea3394332c636210a649971644de44da37",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1008/result.json",
+      "original_file_sha256": "8042f06401f766b238123ee4c5ec3bfc3654f9698625c7f90bb9a597c5995194",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1008/evaluator.json",
+      "sha256": "ff6febcc075862a0c82f3bb285c9932970f80de027e11a1044889bd479d55ec0",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1008/result.json",
+      "original_file_sha256": "8042f06401f766b238123ee4c5ec3bfc3654f9698625c7f90bb9a597c5995194",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1009/result.json",
+      "sha256": "0cea1b9d5c016b7b4bb025ebf5ed922775b2c37f9a51aeab373b40eaceb7b634",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1009/result.json",
+      "original_file_sha256": "b610a2e9052f0db6a13c283d2b1b12f9d62165fcf88fcd942741f17130a25626",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-migration-lab001/trials/1009/evaluator.json",
+      "sha256": "1ce5429900aaaeec07df739ca31c44754a40032ef45cd9a8a738a973894c6703",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-pre-migration-lab001/1009/result.json",
+      "original_file_sha256": "b610a2e9052f0db6a13c283d2b1b12f9d62165fcf88fcd942741f17130a25626",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/summary.json",
+      "sha256": "6c9c5028644994cc17f4277049171a84166759b21efe4bac8dd38e10270bcfa8",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/aggregate.json",
+      "original_file_sha256": "160447c5a745fbd0cbab072e9a1c269127c976680e31c295bfcf617da142ca47",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1000/result.json",
+      "sha256": "77b433e52da96b1de262100e3c51a2ae435a8b252d19f457087025c05038de25",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1000/result.json",
+      "original_file_sha256": "572100207964be69ab186cd8b1a0539a910f3f9f4d481c4ccbec4f640fee5d6d",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1000/evaluator.json",
+      "sha256": "880338f49682fd950d9f618e104fcdce409985d892f443b5bf1ab578663af96c",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1000/result.json",
+      "original_file_sha256": "572100207964be69ab186cd8b1a0539a910f3f9f4d481c4ccbec4f640fee5d6d",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1001/result.json",
+      "sha256": "446f7ba77fc73fe2cde82b3091cd9b9d9510d5115a0d0d2de219c7a604a193f5",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1001/result.json",
+      "original_file_sha256": "60026466ff6da9b86ddf97d51d180a0c9cb909d77245722927a31388fee1e954",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1001/evaluator.json",
+      "sha256": "0ec9b90ae9a5937440856c600d9c432f2eae17e264034e7f45658548fb2d44ae",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1001/result.json",
+      "original_file_sha256": "60026466ff6da9b86ddf97d51d180a0c9cb909d77245722927a31388fee1e954",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1002/result.json",
+      "sha256": "e87ffb68db72cc5b4b251d18091abaf8004979e0bb301b50cc664b708009ff0d",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1002/result.json",
+      "original_file_sha256": "3e8ed344e42523a8ce888606b82e3a2d533230fde677edb79209024988a15bac",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1002/evaluator.json",
+      "sha256": "234734c066be8cd72bdaef8de0562c5be1445a73e6aed558de1abae0d42d300f",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1002/result.json",
+      "original_file_sha256": "3e8ed344e42523a8ce888606b82e3a2d533230fde677edb79209024988a15bac",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1003/result.json",
+      "sha256": "85fde275a4b64b48df8e2c32f5689c20b57f7a7f2fb8680a460356a9667acebb",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1003/result.json",
+      "original_file_sha256": "eac74dab97c84f5c4bf8a8cfc0ee735b263ef4f7e86ba85441edc6eb0a3db224",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1003/evaluator.json",
+      "sha256": "c99319b72a27b182de3868d05b1e3b1b007ed8b92ddf186832b057052de04dcc",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1003/result.json",
+      "original_file_sha256": "eac74dab97c84f5c4bf8a8cfc0ee735b263ef4f7e86ba85441edc6eb0a3db224",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1004/result.json",
+      "sha256": "d81253c1a84a52a6dc8f68ee32bffdbbd255bb8906c255f6da502349388d6207",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1004/result.json",
+      "original_file_sha256": "fb53f66a4e292bcf2280d5c80b1c2f76691e34dc096f9538da47f076be67367d",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1004/evaluator.json",
+      "sha256": "280833cb3f570ad9f47b41167d0ec35747b44b8e1f29efdc504a6c0f1eb3cd8a",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1004/result.json",
+      "original_file_sha256": "fb53f66a4e292bcf2280d5c80b1c2f76691e34dc096f9538da47f076be67367d",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1005/result.json",
+      "sha256": "7624f4fbdacba337b6d5c530249dd29a585def03ababcb3c9fd1e7e5d366911a",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1005/result.json",
+      "original_file_sha256": "69b19e535fc3512e45993c3a084df7461ab2f753cba99668ebfffb1dca25d53a",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1005/evaluator.json",
+      "sha256": "d57f964b288c63a2930c516f2899ce7a64f3147a6c8349691257d179d861bdee",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1005/result.json",
+      "original_file_sha256": "69b19e535fc3512e45993c3a084df7461ab2f753cba99668ebfffb1dca25d53a",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1006/result.json",
+      "sha256": "a2d553d48b8c6df2f796a97484b31013e4f006d28186ef35473173e0f6cdd61d",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1006/result.json",
+      "original_file_sha256": "bb81f4843497ba1b659a9371b2aaed6354995419c71b5d592caa644067be00fa",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1006/evaluator.json",
+      "sha256": "47a7a7225e455144f45c071b8a00683718adbde9caa4d379451e058c9a185dae",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1006/result.json",
+      "original_file_sha256": "bb81f4843497ba1b659a9371b2aaed6354995419c71b5d592caa644067be00fa",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1007/result.json",
+      "sha256": "81ea32bf5976ad776c3f443b2056b722fd3efbacf11050d59699ed5df76131de",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1007/result.json",
+      "original_file_sha256": "ae725c84daf8e2595dec2f996d62fbdad91e699c2e3c4bfac7ab805d4017a8c8",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1007/evaluator.json",
+      "sha256": "d8fd644f45d46cb06ce1af71d128e9980724501e92c27f92d1947b30bb1a2c7b",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1007/result.json",
+      "original_file_sha256": "ae725c84daf8e2595dec2f996d62fbdad91e699c2e3c4bfac7ab805d4017a8c8",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1008/result.json",
+      "sha256": "462c03ae474766a7b569ebb6874ad4a85fcfb219af117aa4fed357d77191c650",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1008/result.json",
+      "original_file_sha256": "77a93b5cbdc3463468d35d9be46be4c6e50b228fb04ffe7930d6e37db94d463e",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1008/evaluator.json",
+      "sha256": "32c8e27d2bcd289aac3d17225b4824c82e86bbf71ce4ead831853ead0a497001",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1008/result.json",
+      "original_file_sha256": "77a93b5cbdc3463468d35d9be46be4c6e50b228fb04ffe7930d6e37db94d463e",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1009/result.json",
+      "sha256": "ba813da0525619b70850746d3e2ac0d43c99972e3687737ce93120726ebb55cb",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1009/result.json",
+      "original_file_sha256": "7cbdf7663d176a80e2ad1a91e03b8f0006dfdbab132a8778d6f6d2ec944de6cd",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "post-extraction-lab001/trials/1009/evaluator.json",
+      "sha256": "51875e82dcb3ad99c011a636ab3fb2a3d55c4674ab90db78b721556d35b9e676",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-post-extraction-lab001/1009/result.json",
+      "original_file_sha256": "7cbdf7663d176a80e2ad1a91e03b8f0006dfdbab132a8778d6f6d2ec944de6cd",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "initial-lab002-controller/summary.json",
+      "sha256": "dcfea1174908e4c6978109a0409ff8dca0c3f091f8e0e527b0d65096ab5a157f",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-lab002-controller-attempt-01/aggregate.json",
+      "original_file_sha256": "5025422355ffdd3eeb83bbdad0aafcfd8e2f033b1ff7115bca586a7ab9f85e8c",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "initial-lab002-controller/trials/2000/result.json",
+      "sha256": "47e16d0ce979bb5a3b94aae24705a304fa98722c89447f1034c90602c0dbb974",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-lab002-controller-attempt-01/2000/result.json",
+      "original_file_sha256": "d6904f17da0cd4e36c93efaad308cb9c2e2655be335d0bd21392a2915b60ec6d",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "initial-lab002-controller/trials/2000/evaluator.json",
+      "sha256": "388a38cea38aa3f440386b2050d257b37335c4c20387e3a1a86bfd7b3289d307",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-lab002-controller-attempt-01/2000/result.json",
+      "original_file_sha256": "d6904f17da0cd4e36c93efaad308cb9c2e2655be335d0bd21392a2915b60ec6d",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "initial-lab002-controller/trials/2001/result.json",
+      "sha256": "228611670b668b8b2cde933a773203321931324b8afe29d2f60e7017cdb7b113",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-lab002-controller-attempt-01/2001/result.json",
+      "original_file_sha256": "fba2a1b17c5c7e8d67bf833db2b29318040d07fe8efd11e9aa331466fadb4a49",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "initial-lab002-controller/trials/2001/evaluator.json",
+      "sha256": "46ac6aa3924e8c133b8130ea6ac79477b7dcf805d88d6d73bbb54dd7ba6cd21a",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-lab002-controller-attempt-01/2001/result.json",
+      "original_file_sha256": "fba2a1b17c5c7e8d67bf833db2b29318040d07fe8efd11e9aa331466fadb4a49",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "initial-lab002-controller/trials/2002/result.json",
+      "sha256": "cec00a71e44c02fcf8cb03c683b21a6dffc11234ed87c33ab2a3d4b6d16ad796",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-lab002-controller-attempt-01/2002/result.json",
+      "original_file_sha256": "887baa178e4367325099a1ddfed7e0367e4ed1301a61c1bd68ae76153fe39bb7",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "initial-lab002-controller/trials/2002/evaluator.json",
+      "sha256": "55d0beff79de32379b178de6cad69fdf353d83a546ccbb198873e4cc125232a0",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-lab002-controller-attempt-01/2002/result.json",
+      "original_file_sha256": "887baa178e4367325099a1ddfed7e0367e4ed1301a61c1bd68ae76153fe39bb7",
+      "source_field": "evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab001/summary.json",
+      "sha256": "05525adedea9e532282486e4a4890a48fd2b06f5a45ce722fa0e2b50f1b97a9f",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab001-20261028/summary.json",
+      "original_file_sha256": "f3317e3620fd193eb163d532a4dc22d6152edf488610c4517583349c915cbe9e",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab001/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/result.json",
+      "sha256": "10473b3e8dd022e425f1f1b2b7d1cd6c866f2c81eaa3fabcb0873b8d4324ae31",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab001-20261028/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/result.json",
+      "original_file_sha256": "0e1e8a96674504a5661b32cf6348a1f4cf770e2f7c63194683a6e1d6f35c375d",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab001/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/config.json",
+      "sha256": "059cd7c9ee3345901d499da25096187e756d045e448d504763a7d4936d3bce57",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab001-20261028/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/config.json",
+      "original_file_sha256": "608bc6d41a1afabe6adc78bb23e12c409b1d34b11457ccb4b00e2ce572c20309",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab001/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/evaluator.json",
+      "sha256": "e55bc9a0d30d2418cd1571a0f32087ed4ff96241d0c3b7a0b65ef0b3d3cb5a08",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab001-20261028/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/result.json",
+      "original_file_sha256": "0e1e8a96674504a5661b32cf6348a1f4cf770e2f7c63194683a6e1d6f35c375d",
+      "source_field": "privileged_evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab001/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/provenance.json",
+      "sha256": "fc95a16222c657f7bf3d714a70f3def3a3fc08e7c42c261598e2f8c1f20b06ef",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab001-20261028/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/result.json",
+      "original_file_sha256": "0e1e8a96674504a5661b32cf6348a1f4cf770e2f7c63194683a6e1d6f35c375d",
+      "source_field": "provenance",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab002/summary.json",
+      "sha256": "31ff73817f71892e3c4fec6d4d161af3c3a9f97753579dcf47ccd219d7ec3c11",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028/summary.json",
+      "original_file_sha256": "7df2dfe28616985b29e9e9de9129fa74cdeb5fabdc5a6f2eb123951d690d07f3",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab002/trials/20261028T101805Z-lab002-engineering-2000-f93891a3/result.json",
+      "sha256": "8edadf638e701ef5000435452ca76f75263808351a42f79ffba90348016ef02a",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028/trials/20261028T101805Z-lab002-engineering-2000-f93891a3/result.json",
+      "original_file_sha256": "6f520e1c72023e04c393157921ece3d7cf17d2ce3e19cf5d61b13271c7c3ca4b",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab002/trials/20261028T101805Z-lab002-engineering-2000-f93891a3/config.json",
+      "sha256": "1313f6b8fee6166986b3bf919c0344e4106bc4d80b5c7fcae6cbf10022fc5c6d",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028/trials/20261028T101805Z-lab002-engineering-2000-f93891a3/config.json",
+      "original_file_sha256": "eb5224fb63c8e0dd8898db4cf2bc1c80cee269537307349270f46d1ae719b73d",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab002/trials/20261028T101805Z-lab002-engineering-2000-f93891a3/evaluator.json",
+      "sha256": "5844e44cebc06104f4dcddd62af6fb933f0adaa091b96b857491265575d4c3ce",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028/trials/20261028T101805Z-lab002-engineering-2000-f93891a3/result.json",
+      "original_file_sha256": "6f520e1c72023e04c393157921ece3d7cf17d2ce3e19cf5d61b13271c7c3ca4b",
+      "source_field": "privileged_evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab002/trials/20261028T101805Z-lab002-engineering-2000-f93891a3/provenance.json",
+      "sha256": "6612998dc8019c96474d8870a049f910afd0938bb42b1a7df6472489a3b04ad4",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028/trials/20261028T101805Z-lab002-engineering-2000-f93891a3/result.json",
+      "original_file_sha256": "6f520e1c72023e04c393157921ece3d7cf17d2ce3e19cf5d61b13271c7c3ca4b",
+      "source_field": "provenance",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab002/trials/20261028T101843Z-lab002-engineering-2001-f3fc59d8/result.json",
+      "sha256": "58797998103169850362643192ad05319b01448ace9569aa05d746d28427de3d",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028/trials/20261028T101843Z-lab002-engineering-2001-f3fc59d8/result.json",
+      "original_file_sha256": "b378e25c10610159d67f3909e4a04f5793d693a0e42b07df034569dc672bf53e",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab002/trials/20261028T101843Z-lab002-engineering-2001-f3fc59d8/config.json",
+      "sha256": "886399d7a95a7c08d77f210aad8e997032aced3822584601789fa3e1cf62a1ff",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028/trials/20261028T101843Z-lab002-engineering-2001-f3fc59d8/config.json",
+      "original_file_sha256": "ef2f3fe1a957c86ba39b4c99f353dc04a94d919175075a3b76b7db320f2d5c4b",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab002/trials/20261028T101843Z-lab002-engineering-2001-f3fc59d8/evaluator.json",
+      "sha256": "6a1cb0909bec41a28a79142f04ff7f4e498abacf26848ec81d5f445249d508c1",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028/trials/20261028T101843Z-lab002-engineering-2001-f3fc59d8/result.json",
+      "original_file_sha256": "b378e25c10610159d67f3909e4a04f5793d693a0e42b07df034569dc672bf53e",
+      "source_field": "privileged_evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab002/trials/20261028T101843Z-lab002-engineering-2001-f3fc59d8/provenance.json",
+      "sha256": "80d4ecd50fa5cc1dbb0d46052cae904248e616453a02e4d9c5a6bd725a3b1099",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028/trials/20261028T101843Z-lab002-engineering-2001-f3fc59d8/result.json",
+      "original_file_sha256": "b378e25c10610159d67f3909e4a04f5793d693a0e42b07df034569dc672bf53e",
+      "source_field": "provenance",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab002/trials/20261028T101921Z-lab002-engineering-2002-cb43470b/result.json",
+      "sha256": "d399c879e3307539c2c651ee38d776036912d48d14346f6b25557ee2a0b8d0fc",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028/trials/20261028T101921Z-lab002-engineering-2002-cb43470b/result.json",
+      "original_file_sha256": "7f6425ea0516a59c5874c4c8c15a66dbb819b639c50fc06d032dbefce3eafcfa",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab002/trials/20261028T101921Z-lab002-engineering-2002-cb43470b/config.json",
+      "sha256": "b65acb7cb2c9b723654738e52d057dc5997ac6387a4b8fd4c0daf8e65813a6e1",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028/trials/20261028T101921Z-lab002-engineering-2002-cb43470b/config.json",
+      "original_file_sha256": "87bbc00947dda1866a71dcf3423f2991a6a6c9ee62bc4e7eb579b8367d38693b",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab002/trials/20261028T101921Z-lab002-engineering-2002-cb43470b/evaluator.json",
+      "sha256": "c19ac565df9fa9bc3799b02ef8552be74eb3f92d28d87cf7ec367a19cf3be9fd",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028/trials/20261028T101921Z-lab002-engineering-2002-cb43470b/result.json",
+      "original_file_sha256": "7f6425ea0516a59c5874c4c8c15a66dbb819b639c50fc06d032dbefce3eafcfa",
+      "source_field": "privileged_evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "pre-review-lab002/trials/20261028T101921Z-lab002-engineering-2002-cb43470b/provenance.json",
+      "sha256": "5523b7d619756981bbd2854922d2ce785c30de013009e0f25d5710ffa0344b91",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028/trials/20261028T101921Z-lab002-engineering-2002-cb43470b/result.json",
+      "original_file_sha256": "7f6425ea0516a59c5874c4c8c15a66dbb819b639c50fc06d032dbefce3eafcfa",
+      "source_field": "provenance",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab001/summary.json",
+      "sha256": "44d601f0fe6ecde6a8639c161a616f8efbcb70ddd5a440880bf37843907b4233",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab001-20261028-reviewed/summary.json",
+      "original_file_sha256": "eb2c5c5b5da8bacf17ce603da1529365578503d68312375c2fe0bfc61e21659d",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab001/compatibility-verification.json",
+      "sha256": "f552d1d3ed655e2490ed20b39cfa1a82b360355a9571e77d89082359c3ef98f6",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab001-20261028-reviewed/compatibility-verification.json",
+      "original_file_sha256": "03eebca0e0d73917c0773d12429aef223ce1c3ffd21644ce45e0cd658d22f214",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab001/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/result.json",
+      "sha256": "74bd582f8ec1344e2f6b19830c337313662159aaa08c185d653d4fc346612253",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab001-20261028-reviewed/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/result.json",
+      "original_file_sha256": "d3c00f9903e7b07bbf51522a37a591112b2e0f061b1b08a81a4f0a7c894b1bd7",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab001/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/config.json",
+      "sha256": "99048a1626d2e6a58ea4187f6d5732b138f82dda1930eabfc6033032749486f1",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab001-20261028-reviewed/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/config.json",
+      "original_file_sha256": "8eca5dade55b2911efe21940e2ca921ebee9b574ccd2acb531a9b18d7c5bdb4a",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab001/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/evaluator.json",
+      "sha256": "6105a1a269370ce897a0af39f7285385c8f893d723d17f0ae8537f1de8a8e719",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab001-20261028-reviewed/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/result.json",
+      "original_file_sha256": "d3c00f9903e7b07bbf51522a37a591112b2e0f061b1b08a81a4f0a7c894b1bd7",
+      "source_field": "privileged_evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab001/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/provenance.json",
+      "sha256": "7bbe11058659786a7706e84135e5c12a933db4c9c67ae2dbd54e16a256ea6c05",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab001-20261028-reviewed/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/result.json",
+      "original_file_sha256": "d3c00f9903e7b07bbf51522a37a591112b2e0f061b1b08a81a4f0a7c894b1bd7",
+      "source_field": "provenance",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/summary.json",
+      "sha256": "0401a983515b06615405ced2049fb230caee51566854d898f90c785acffd2d78",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/summary.json",
+      "original_file_sha256": "21477864041d1a920a7c59f7c2a2bc7617b841c5adb1ad77c35173c0e4e88a55",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/compatibility-verification.json",
+      "sha256": "2f35c6c2cf393898e11aada20342c5e4222e26e809efcd1e87fdc007d95b5367",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/compatibility-verification.json",
+      "original_file_sha256": "c81f9b5c9e6ceae6b0ec12e8e506188591ce1f7ab8b60c79665bcdc3bd20f26a",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/result.json",
+      "sha256": "22067b292d952c5b773fdbb51e6cd750fbf1946604cfbe955d81a2d768ef15b1",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/result.json",
+      "original_file_sha256": "f05753e0e518b9ad37ae9a0155ad68451cabb1b78cabbc8838e0aa10a2bce7db",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/config.json",
+      "sha256": "f6a8968f1ce7b8cf15feb67c86710ed8d902ec8999b16d15d9180938a0de148c",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/config.json",
+      "original_file_sha256": "0bdb2a71994ad0e7bce7a2756149c0d56a0cdc4db9a354c70146ce064fd4c1e4",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/evaluator.json",
+      "sha256": "8b8a8350cafc065f7a779015cc93d7f4e7ac71f5053ab8b0e90c6a20caac7120",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/result.json",
+      "original_file_sha256": "f05753e0e518b9ad37ae9a0155ad68451cabb1b78cabbc8838e0aa10a2bce7db",
+      "source_field": "privileged_evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/provenance.json",
+      "sha256": "c8c88857adbe0088b1cbb50561bcaeb323e7e358755dcc961db3c6638dcbe980",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/result.json",
+      "original_file_sha256": "f05753e0e518b9ad37ae9a0155ad68451cabb1b78cabbc8838e0aa10a2bce7db",
+      "source_field": "provenance",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/result.json",
+      "sha256": "e336d7cc40ea1277cace69bd208975803974de1e211e58180b001abc8e5c8d72",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/result.json",
+      "original_file_sha256": "4e938cd361cc11ab3618f5dc1fca8f2bad00491eca98a3380e2a3042a800dc62",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/config.json",
+      "sha256": "a256f65abbe4ff978f7ec4840c9429ec906fe462af5a806979c0712dd402023c",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/config.json",
+      "original_file_sha256": "63e94959ac7210a0ddc0b5d5a602322926347b035f7b348c11758f7f035324b5",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/evaluator.json",
+      "sha256": "e05e39c8f3523e028f35b4b6c0a06cf1d1c3b7133a680b33c129d3f1dea1bbc3",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/result.json",
+      "original_file_sha256": "4e938cd361cc11ab3618f5dc1fca8f2bad00491eca98a3380e2a3042a800dc62",
+      "source_field": "privileged_evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/provenance.json",
+      "sha256": "09ad8bbc7c649fcf4b124c47552473eb463cfeb7c69c359bf710a205c4a70c57",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/result.json",
+      "original_file_sha256": "4e938cd361cc11ab3618f5dc1fca8f2bad00491eca98a3380e2a3042a800dc62",
+      "source_field": "provenance",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/result.json",
+      "sha256": "258389f7820422bbd5b731eb7f2f5748a54dc383c26342f01ce50212c5138412",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/result.json",
+      "original_file_sha256": "978be5815e80f0cf60c2d0c5b704b76f1ee62516f7ba8d76eacc42843cdc86a0",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/config.json",
+      "sha256": "f37a79502741e918529936072564e0cd8de893c3d5331fa3877781de57df7382",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/config.json",
+      "original_file_sha256": "8db62ad5c714fc1b0a478f1b8dc6ec5ad935362562dceaec62553592e8dd0d56",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/evaluator.json",
+      "sha256": "f0d2b31d9d52ef6062c483566fcb19c54f241bdcefc02cf23e9449ee3edbdff9",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/result.json",
+      "original_file_sha256": "978be5815e80f0cf60c2d0c5b704b76f1ee62516f7ba8d76eacc42843cdc86a0",
+      "source_field": "privileged_evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "reviewed-lab002/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/provenance.json",
+      "sha256": "0dca66907076d9ddfb6c24bf9a668db4ed236db8a25917ba50b7e194b2b0e45f",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/result.json",
+      "original_file_sha256": "978be5815e80f0cf60c2d0c5b704b76f1ee62516f7ba8d76eacc42843cdc86a0",
+      "source_field": "provenance",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "tagged-v01-commonrunner/summary.json",
+      "sha256": "c50f6fddcf49f764239d5be62b716aae9540504f1bae22ef681bf2085c7c7d44",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-commonrunner-v01-baseline/summary.json",
+      "original_file_sha256": "2504993c41de8087d235d49554bc2565eaa3c840870887e1a4f5e53877dee679",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "tagged-v01-commonrunner/trial/result.json",
+      "sha256": "38c53261ad39a226312f26778701ca3a5134fc284baf0ed4216d49b1255887ad",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-commonrunner-v01-baseline/trials/20261028T101929Z-engineering-1000-f6027746/result.json",
+      "original_file_sha256": "f9646f105355e951443ffa4ab54947a4bee1df3a350c4724ba5d1d6333158423",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "tagged-v01-commonrunner/trial/config.json",
+      "sha256": "40bea62d55fe51fb62da2879baf65afc2fa78b5d37b17e5a459ba5df35525c07",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-commonrunner-v01-baseline/trials/20261028T101929Z-engineering-1000-f6027746/config.json",
+      "original_file_sha256": "d08df9d74e6451dbf374c0040765824fae99f639dfcf3c306d599d5279b3bca5",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "tagged-v01-commonrunner/trial/evaluator.json",
+      "sha256": "763415d8647df571d7f47a4f5c1a05aa3f6002037b9e1f66efbe52253338d0b6",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-commonrunner-v01-baseline/trials/20261028T101929Z-engineering-1000-f6027746/result.json",
+      "original_file_sha256": "f9646f105355e951443ffa4ab54947a4bee1df3a350c4724ba5d1d6333158423",
+      "source_field": "privileged_evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "tagged-v01-commonrunner/trial/provenance.json",
+      "sha256": "2691288d7a723ecd8535ac24ddd9f121ccf0d19cdb4a3403ee0bd3f157ad0d86",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-commonrunner-v01-baseline/trials/20261028T101929Z-engineering-1000-f6027746/result.json",
+      "original_file_sha256": "f9646f105355e951443ffa4ab54947a4bee1df3a350c4724ba5d1d6333158423",
+      "source_field": "provenance",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "comparisons/lab001-extraction.json",
+      "sha256": "3db6ee6206abef328c215693bbb0efc3a6ec8e2db1db071622f863e05efb018e",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-lab001-extraction-comparison.json",
+      "original_file_sha256": "99a86baeea34252d0bd4007e4256836eccf3f35a5af267edfaae72765fc3cdaf",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "comparisons/commonrunner-pre-review.json",
+      "sha256": "9500402b4bfdf74a7ce264943de25283d07d89c394232ddb1db041b7b3073006",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-commonrunner-regression-comparison.json",
+      "original_file_sha256": "f6645cd5488a6d011fde702f093f5e2a9e537d576db4fec918e00d591de45317",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "comparisons/commonrunner-reviewed.json",
+      "sha256": "b29d41da1aaddd18d4bcd590248cbaae12ce74cc72f1edf4ccfc65e13a09811e",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-commonrunner-regression-reviewed-comparison.json",
+      "original_file_sha256": "14be71d14250b21abf343b2c16991a2830b11ec613c8240db1cf3519d98b3893",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "diagnostics/viewer-derived-state.json",
+      "sha256": "2de7f4f7aa08abecb846d03750933a5a820e4e12281d764a61c06a406320aa99",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-viewer-derived-state-diagnostic.json",
+      "original_file_sha256": "e77b4f67564b130f68c802037cdac922f6d04f8ae5d8de05fef8e4fe597598da",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "preservation/v01-historical.json",
+      "sha256": "53e49d796b0ad4a47195d7909d0bb7c1b9f29b12753c02d40056ce6f493a182c",
+      "kind": "derived_portable_export",
+      "original_source_path": "evidence/v02-legacy-preservation.json",
+      "original_file_sha256": "fd6dd81feacc3d86684befb66fe212fa9c21d11b1ffe4a1e24fa6f483f6a94be",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "validation/wheel/summary.json",
+      "sha256": "f730a336531c1ed89920833f98a682f6ba10fe4da6703cd9ccbfd7e1f9ab569a",
+      "kind": "derived_portable_export",
+      "original_source_path": "artifacts/v02-distribution-reviewed/evidence/distribution-check.json",
+      "original_file_sha256": "d53715aa48d483ac642361b4198e2da5b76a67b7f8bf334f9d13c17223f8c992",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "ui/pre-fix/summary.json",
+      "sha256": "ec4badcc61ea2ec292b439776d09129259470417e2d7998ee4b4a434b0f9ab3a",
+      "kind": "derived_portable_export",
+      "original_source_path": "evidence/v02-ui/http-verification.json",
+      "original_file_sha256": "d7ec023298c4571d82b527205ef5664ac51694b56a4c0862214a3a042f13bff8",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "ui/pre-fix/lab001-preview.png",
+      "sha256": "3a7a41574cb9e97204147bc8a611c143bb4c9fb22e9e8d749d599ccd0d5305f5",
+      "original_source_path": "evidence/v02-ui/lab001-preview.png",
+      "original_file_sha256": "3a7a41574cb9e97204147bc8a611c143bb4c9fb22e9e8d749d599ccd0d5305f5",
+      "kind": "unchanged_actual_simulator_frame",
+      "transformation": "None; exact PNG bytes"
+    },
+    {
+      "path": "ui/pre-fix/lab002-preview.png",
+      "sha256": "20458fac05e8b14df279a1f9cc9f2e7e7f6372d30f86ab2b35863d674974ee92",
+      "original_source_path": "evidence/v02-ui/lab002-preview.png",
+      "original_file_sha256": "20458fac05e8b14df279a1f9cc9f2e7e7f6372d30f86ab2b35863d674974ee92",
+      "kind": "unchanged_actual_simulator_frame",
+      "transformation": "None; exact PNG bytes"
+    },
+    {
+      "path": "ui/pre-fix/cancelled-trial/result.json",
+      "sha256": "7b355d9ee1cf1ea5a4843688701ddc8520c22a220309c476f302fad78a1d705b",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-ui-validation/20261028T102126Z-lab002-engineering-2002-0507fc87/result.json",
+      "original_file_sha256": "4bd23da0f5e0d8690e9dfdea8e32c7835ea917d762095e4cdd33bd751f21016f",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "ui/pre-fix/cancelled-trial/config.json",
+      "sha256": "83275a55b3d7131b4c1a988ab74d29970e7c24003af759f21fce4cfb8e12fef3",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-ui-validation/20261028T102126Z-lab002-engineering-2002-0507fc87/config.json",
+      "original_file_sha256": "34c732a88c591c86a3430206d75a6760bc1695bb4ca4115359d44077aa841818",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "ui/pre-fix/cancelled-trial/evaluator.json",
+      "sha256": "e435165682737235625e4b38247c8f6c17bfd7c3f7b6941413973f5137b1c77d",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-ui-validation/20261028T102126Z-lab002-engineering-2002-0507fc87/result.json",
+      "original_file_sha256": "4bd23da0f5e0d8690e9dfdea8e32c7835ea917d762095e4cdd33bd751f21016f",
+      "source_field": "privileged_evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "ui/pre-fix/cancelled-trial/provenance.json",
+      "sha256": "e3018f16e118f8d6372f0d37a0dc10b0bdee4c6de9c7b3e05f6f495ca4447c6e",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-ui-validation/20261028T102126Z-lab002-engineering-2002-0507fc87/result.json",
+      "original_file_sha256": "4bd23da0f5e0d8690e9dfdea8e32c7835ea917d762095e4cdd33bd751f21016f",
+      "source_field": "provenance",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "ui/post-fix/summary.json",
+      "sha256": "58ac616a72d7532280c0a1cc22ea60b240f0b7dffadebdd2486801dc598097ae",
+      "kind": "derived_portable_export",
+      "original_source_path": "evidence/v02-ui/post-fix/http-verification.json",
+      "original_file_sha256": "86fe9feefa4a8a4bbb3e3a54756b6a80a19dbb58d9012b0bb275bdd641a58474",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "ui/post-fix/1-lab001-preview.png",
+      "sha256": "710cf8dd39ffd3216771758bb25782aa60dbddfd4625ad8a8f17c39e82be7d7c",
+      "original_source_path": "evidence/v02-ui/post-fix/1-lab001-preview.png",
+      "original_file_sha256": "710cf8dd39ffd3216771758bb25782aa60dbddfd4625ad8a8f17c39e82be7d7c",
+      "kind": "unchanged_actual_simulator_frame",
+      "transformation": "None; exact PNG bytes"
+    },
+    {
+      "path": "ui/post-fix/2-lab002-preview.png",
+      "sha256": "79fc518602b707831ccc2131682f25e0fe3477849e88a70c7ca07659621cc40f",
+      "original_source_path": "evidence/v02-ui/post-fix/2-lab002-preview.png",
+      "original_file_sha256": "79fc518602b707831ccc2131682f25e0fe3477849e88a70c7ca07659621cc40f",
+      "kind": "unchanged_actual_simulator_frame",
+      "transformation": "None; exact PNG bytes"
+    },
+    {
+      "path": "ui/post-fix/3-lab001-preview.png",
+      "sha256": "3a7a41574cb9e97204147bc8a611c143bb4c9fb22e9e8d749d599ccd0d5305f5",
+      "original_source_path": "evidence/v02-ui/post-fix/3-lab001-preview.png",
+      "original_file_sha256": "3a7a41574cb9e97204147bc8a611c143bb4c9fb22e9e8d749d599ccd0d5305f5",
+      "kind": "unchanged_actual_simulator_frame",
+      "transformation": "None; exact PNG bytes"
+    },
+    {
+      "path": "ui/post-fix/4-lab002-preview.png",
+      "sha256": "a59a3fabafef0f196b9cfc47e7c348fe8c201a30401dc15d3c60574a61dadc55",
+      "original_source_path": "evidence/v02-ui/post-fix/4-lab002-preview.png",
+      "original_file_sha256": "a59a3fabafef0f196b9cfc47e7c348fe8c201a30401dc15d3c60574a61dadc55",
+      "kind": "unchanged_actual_simulator_frame",
+      "transformation": "None; exact PNG bytes"
+    },
+    {
+      "path": "ui/post-fix/cancelled-trial/result.json",
+      "sha256": "1c39152c34c86e521a22ff129585a4f71ee55ab81a7e8af6e7cac9cce027af38",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-ui-validation/20261028T103051Z-lab002-engineering-2002-01e8beae/result.json",
+      "original_file_sha256": "632fde6fa8b764a3d9b64f3a065d83a277939595c4d6598470da495fbe4357bc",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "ui/post-fix/cancelled-trial/config.json",
+      "sha256": "4432f4d7d80b5252bb955afdef32fa30b6fba6676f011f79d3ef59473aa88fe2",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-ui-validation/20261028T103051Z-lab002-engineering-2002-01e8beae/config.json",
+      "original_file_sha256": "9b55989b80178d009915cef6b453c0a19bb2800845ee84feb3d2cfdaee6f640f",
+      "source_field": null,
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "ui/post-fix/cancelled-trial/evaluator.json",
+      "sha256": "c6fd4ff61d5c091056192a0856bdd24839f46f85e015f68b6c5922823dfef361",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-ui-validation/20261028T103051Z-lab002-engineering-2002-01e8beae/result.json",
+      "original_file_sha256": "632fde6fa8b764a3d9b64f3a065d83a277939595c4d6598470da495fbe4357bc",
+      "source_field": "privileged_evaluation",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "ui/post-fix/cancelled-trial/provenance.json",
+      "sha256": "d7c3818147dee96e6717854c760f3a04f758dae75623e26003e9f853b4a59c41",
+      "kind": "derived_portable_export",
+      "original_source_path": "runs/v02-ui-validation/20261028T103051Z-lab002-engineering-2002-01e8beae/result.json",
+      "original_file_sha256": "632fde6fa8b764a3d9b64f3a065d83a277939595c4d6598470da495fbe4357bc",
+      "source_field": "provenance",
+      "transformations": [
+        "JSON formatting normalized; host-local workspace path prefix removed where present",
+        "External tagged-baseline checkout path anonymized where present"
+      ],
+      "numerical_values_and_recorded_outcomes_changed": false,
+      "raw_recordings_in_repository": false
+    },
+    {
+      "path": "validation/full-tests/pytest.xml",
+      "sha256": "5ff4bc8aacaf260f9f4398ffb3ef6ddfe852f1c78a1b285997b3f3e6ca822bf8",
+      "original_source_path": "evidence/v02-final-reviewed-pytest.xml",
+      "original_file_sha256": "148225fd5890068df23e0e4a2f6ab47d4ab6d319dd2b8a7e61d1fc92f04e35be"
+    },
+    {
+      "path": "validation/cpu-tests/pytest.xml",
+      "sha256": "d68533471b23b989c77818627b6126fbc681d41279f16132578f59357779d200",
+      "original_source_path": "evidence/v02-final-cpu-pytest.xml",
+      "original_file_sha256": "ae67867a4bf7331b6b8e396c4f4ea2547e36ce67ef1aba2c145b9cbf28775cb2"
+    }
+  ]
+}

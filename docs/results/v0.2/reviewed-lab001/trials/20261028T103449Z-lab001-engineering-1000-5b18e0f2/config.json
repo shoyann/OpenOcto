@@ -1,0 +1,153 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "runs/v02-validation-lab001-20261028-reviewed/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/config.json",
+    "original_file_sha256": "8eca5dade55b2911efe21940e2ca921ebee9b574ccd2acb531a9b18d7c5bdb4a",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "scenario_id": "lab001",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "low",
+    "external_operator_model": null,
+    "mode": "engineering",
+    "seed": 1000,
+    "instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+    "control_step_budget": 20000,
+    "max_model_calls": 80,
+    "max_no_progress_calls": 12,
+    "api_timeout_seconds": 60.0,
+    "max_output_tokens": 4096,
+    "render_width": 640,
+    "render_height": 480,
+    "physics_dt": 0.005,
+    "viewer": false,
+    "label": "V0.2 physical validation: scripted engineering, not model autonomy",
+    "provenance": {
+      "source_sha256": "085e52a240ee042285155e686d0612e55820c8fa7240def6bf75977398e9900d",
+      "source_files": 34,
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "asset_files": 70
+    },
+    "versions": {
+      "openocto": "0.2.0",
+      "inspect-robots": "0.60.0",
+      "inspect-robots-agent": "0.28.0",
+      "mujoco": "3.3.7",
+      "mink": "0.0.13",
+      "numpy": "2.4.6",
+      "httpx": "0.28.1"
+    },
+    "scenario_revision": "lab001-v0.1",
+    "scoring_version": "lab001-stability-v2",
+    "benchmark_protocol": {
+      "protocol_revision": "openocto-scenario-v1",
+      "scenario_id": "lab001",
+      "scenario_revision": "lab001-v0.1",
+      "scoring_version": "lab001-stability-v2",
+      "seeds": [
+        1000,
+        1001,
+        1002,
+        1003,
+        1004,
+        1005,
+        1006,
+        1007,
+        1008,
+        1009
+      ],
+      "instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+      "control_step_budget": 20000,
+      "physics_timestep_seconds": 0.005
+    },
+    "scene_revision": "lab001-v0.1",
+    "scenario": {
+      "id": "lab001",
+      "revision": "lab001-v0.1",
+      "name": "LAB-001 / Sample Sorting",
+      "description": "Sort two opaque colored vials into their matching physical trays.",
+      "instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+      "benchmark_seeds": [
+        1000,
+        1001,
+        1002,
+        1003,
+        1004,
+        1005,
+        1006,
+        1007,
+        1008,
+        1009
+      ],
+      "control_step_budget": 20000,
+      "physics_dt": 0.005,
+      "robot": "MuJoCo Menagerie Franka Panda",
+      "backend": "mujoco",
+      "scoring_version": "lab001-stability-v2",
+      "capabilities": [
+        {
+          "name": "pick",
+          "operation": "pick",
+          "description": "Pick a visible vial. Select the centre of its top cap.",
+          "requires_target": true,
+          "manipulation": true,
+          "terminal": false
+        },
+        {
+          "name": "place",
+          "operation": "place",
+          "description": "Place the held vial. Select a flat interior point near the centre of the receiving tray.",
+          "requires_target": true,
+          "manipulation": true,
+          "terminal": false
+        },
+        {
+          "name": "observe_scene",
+          "operation": "observe",
+          "description": "Get an updated RGB camera observation.",
+          "requires_target": false,
+          "manipulation": false,
+          "terminal": false
+        },
+        {
+          "name": "get_robot_status",
+          "operation": "status",
+          "description": "Get current robot feedback and a fresh observation.",
+          "requires_target": false,
+          "manipulation": false,
+          "terminal": false
+        },
+        {
+          "name": "finish",
+          "operation": "finish",
+          "description": "Request a physical settling interval and independent evaluation; this does not declare success.",
+          "requires_target": false,
+          "manipulation": false,
+          "terminal": true
+        }
+      ],
+      "policy_guidance": "The gripper stays downward. For pick select a visible vial cap; for place select the flat interior of your chosen tray.",
+      "safety_constraints": [
+        "Cartesian workspace bounds",
+        "Joint limits and target-rate limits",
+        "Workspace object containment",
+        "Unsafe arm penetration limit",
+        "Finite state"
+      ],
+      "requirements": [
+        "Franka Panda parallel gripper",
+        "4D world XYZ and gripper command",
+        "Downward-facing grasp",
+        "Calibrated RGB-D camera",
+        "MuJoCo contact physics"
+      ]
+    }
+  }
+}

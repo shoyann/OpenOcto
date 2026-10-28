@@ -1,0 +1,245 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "runs/v02-validation-lab001-20261028-reviewed/summary.json",
+    "original_file_sha256": "eb2c5c5b5da8bacf17ce603da1529365578503d68312375c2fe0bfc61e21659d",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "schema": "openocto-physical-validation-v0.2",
+    "created_at": "2026-10-28T10:36:03.581142+00:00",
+    "classification": "scripted_engineering_NOT_MODEL_AUTONOMY",
+    "official_api_benchmark": false,
+    "model_api_calls": 0,
+    "scenario": {
+      "id": "lab001",
+      "revision": "lab001-v0.1",
+      "name": "LAB-001 / Sample Sorting",
+      "description": "Sort two opaque colored vials into their matching physical trays.",
+      "instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+      "benchmark_seeds": [
+        1000,
+        1001,
+        1002,
+        1003,
+        1004,
+        1005,
+        1006,
+        1007,
+        1008,
+        1009
+      ],
+      "control_step_budget": 20000,
+      "physics_dt": 0.005,
+      "robot": "MuJoCo Menagerie Franka Panda",
+      "backend": "mujoco",
+      "scoring_version": "lab001-stability-v2",
+      "capabilities": [
+        {
+          "name": "pick",
+          "operation": "pick",
+          "description": "Pick a visible vial. Select the centre of its top cap.",
+          "requires_target": true,
+          "manipulation": true,
+          "terminal": false
+        },
+        {
+          "name": "place",
+          "operation": "place",
+          "description": "Place the held vial. Select a flat interior point near the centre of the receiving tray.",
+          "requires_target": true,
+          "manipulation": true,
+          "terminal": false
+        },
+        {
+          "name": "observe_scene",
+          "operation": "observe",
+          "description": "Get an updated RGB camera observation.",
+          "requires_target": false,
+          "manipulation": false,
+          "terminal": false
+        },
+        {
+          "name": "get_robot_status",
+          "operation": "status",
+          "description": "Get current robot feedback and a fresh observation.",
+          "requires_target": false,
+          "manipulation": false,
+          "terminal": false
+        },
+        {
+          "name": "finish",
+          "operation": "finish",
+          "description": "Request a physical settling interval and independent evaluation; this does not declare success.",
+          "requires_target": false,
+          "manipulation": false,
+          "terminal": true
+        }
+      ],
+      "policy_guidance": "The gripper stays downward. For pick select a visible vial cap; for place select the flat interior of your chosen tray.",
+      "safety_constraints": [
+        "Cartesian workspace bounds",
+        "Joint limits and target-rate limits",
+        "Workspace object containment",
+        "Unsafe arm penetration limit",
+        "Finite state"
+      ],
+      "requirements": [
+        "Franka Panda parallel gripper",
+        "4D world XYZ and gripper command",
+        "Downward-facing grasp",
+        "Calibrated RGB-D camera",
+        "MuJoCo contact physics"
+      ]
+    },
+    "requested_seeds": [
+      1000
+    ],
+    "attempts": 1,
+    "completed_runs": 1,
+    "successes": 1,
+    "all_artifacts_valid": true,
+    "all_rerun_recordings_valid": true,
+    "results": [
+      {
+        "seed": 1000,
+        "result": {
+          "scenario_id": "lab001",
+          "scenario_revision": "lab001-v0.1",
+          "scoring_version": "lab001-stability-v2",
+          "benchmark_protocol": {
+            "protocol_revision": "openocto-scenario-v1",
+            "scenario_id": "lab001",
+            "scenario_revision": "lab001-v0.1",
+            "scoring_version": "lab001-stability-v2",
+            "seeds": [
+              1000,
+              1001,
+              1002,
+              1003,
+              1004,
+              1005,
+              1006,
+              1007,
+              1008,
+              1009
+            ],
+            "instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+            "control_step_budget": 20000,
+            "physics_timestep_seconds": 0.005
+          },
+          "mode": "engineering",
+          "seed": 1000,
+          "backend": "mujoco",
+          "backend_version": "3.3.7",
+          "robot": "MuJoCo Menagerie Franka Panda",
+          "model": null,
+          "live_model": false,
+          "control_steps": 8318,
+          "model_calls": 0,
+          "http_requests": 0,
+          "successful_model_responses": 0,
+          "manipulation_attempts": 4,
+          "recovery_actions": 0,
+          "simulated_seconds": 41.59,
+          "wall_seconds": 70.4747439799994,
+          "gpt_inference_seconds": 0.0,
+          "inference_seconds": 0.0,
+          "token_usage": null,
+          "api_cost_usd": null,
+          "status": "success",
+          "success": true,
+          "termination_reason": "independent_success",
+          "physics_timestep_seconds": 0.005,
+          "control_step_budget": 20000,
+          "max_model_calls": 80,
+          "max_output_tokens": 4096,
+          "reasoning_effort": "low",
+          "task_instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+          "initialization_physics_steps": 200,
+          "benchmark_eligible": false,
+          "provenance": {
+            "source_sha256": "085e52a240ee042285155e686d0612e55820c8fa7240def6bf75977398e9900d",
+            "source_files": 34,
+            "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+            "asset_files": 70
+          },
+          "scoring_mode": "engineering",
+          "decision_source": "scripted-engineering",
+          "external_decisions": 0,
+          "external_waiting_seconds": 0.0,
+          "external_operator_model": null,
+          "external_operator_provenance": null,
+          "inspect_derived_seed": 1439426914,
+          "privileged_evaluation": {
+            "scoring_version": "lab001-stability-v2",
+            "success": true,
+            "stable": true,
+            "position_excursion_m": 0.0004356724509428922,
+            "orientation_excursion_rad": 0.015366088780249995,
+            "real_actions": true,
+            "objects": [
+              {
+                "identity": "red",
+                "position": [
+                  0.6217270048589674,
+                  -0.17026123242060826,
+                  0.05267298133675974
+                ],
+                "matching_tray": true,
+                "upright": true,
+                "linear_speed": 0.0016630177918304713,
+                "angular_speed": 0.05718341979432285
+              },
+              {
+                "identity": "blue",
+                "position": [
+                  0.622285393974827,
+                  0.1705213353285246,
+                  0.05271958794899751
+                ],
+                "matching_tray": true,
+                "upright": true,
+                "linear_speed": 0.011934388094985636,
+                "angular_speed": 0.406587344584472
+              }
+            ],
+            "constraints_ok": true,
+            "constraint_violation": null,
+            "control_steps": 8318,
+            "simulated_seconds": 41.59
+          },
+          "rerun_finalized": true,
+          "inspect_log": "runs/v02-validation-lab001-20261028-reviewed/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/inspect/lab-001-sample-sorting-engineering_5c8da450.json",
+          "run_dir": "runs/v02-validation-lab001-20261028-reviewed/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2",
+          "report": "runs/v02-validation-lab001-20261028-reviewed/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/report.html",
+          "result": "runs/v02-validation-lab001-20261028-reviewed/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/result.json",
+          "events": "runs/v02-validation-lab001-20261028-reviewed/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/events.jsonl",
+          "video": "runs/v02-validation-lab001-20261028-reviewed/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/video.mp4"
+        },
+        "integrity": {
+          "valid": true,
+          "files": 849,
+          "events": 9167
+        },
+        "integrity_after_batch": {
+          "valid": true,
+          "files": 849,
+          "events": 9167
+        },
+        "rerun_verification": {
+          "available": true,
+          "valid": true,
+          "exit_code": 0,
+          "output": "1 file verified without error."
+        }
+      }
+    ]
+  }
+}

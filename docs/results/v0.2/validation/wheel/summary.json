@@ -1,0 +1,21 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "artifacts/v02-distribution-reviewed/evidence/distribution-check.json",
+    "original_file_sha256": "d53715aa48d483ac642361b4198e2da5b76a67b7f8bf334f9d13c17223f8c992",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "wheel": "dist/openocto-0.2.0-py3-none-any.whl",
+    "files": 109,
+    "asset_files": 70,
+    "passed": true,
+    "output": "lab001: bundled Panda physics step passed\nlab002: bundled Panda physics step passed"
+  }
+}

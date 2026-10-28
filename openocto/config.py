@@ -7,14 +7,16 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-BENCHMARK_SEEDS = tuple(range(1000, 1010))
-BENCHMARK_INSTRUCTION = (
-    "Identify the red and blue sample vials and place each into the tray matching its color."
-)
+from openocto.scenarios import DEFAULT_SCENARIO_ID, get_scenario
+
+# Compatibility aliases for V0.1 callers. New execution uses the selected spec.
+BENCHMARK_SEEDS = get_scenario().benchmark_seeds
+BENCHMARK_INSTRUCTION = get_scenario().instruction
 
 
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    scenario_id: str = DEFAULT_SCENARIO_ID
     model: str = Field(default="gpt-6.1-sol", min_length=1, max_length=160)
     reasoning_effort: Literal["low", "medium", "high", "xhigh", "max"] | None = "low"
     external_operator_model: str | None = Field(default=None, max_length=160)
@@ -34,19 +36,34 @@ class Settings(BaseModel):
     viewer: bool = False
     label: str = Field(default="", max_length=160)
 
+    @model_validator(mode="before")
+    @classmethod
+    def scenario_defaults(cls, values):
+        if not isinstance(values, dict):
+            return values
+        values = dict(values)
+        spec = get_scenario(values.get("scenario_id", DEFAULT_SCENARIO_ID))
+        for key, default in (("seed", spec.benchmark_seeds[0]), ("instruction", spec.instruction),
+                             ("control_step_budget", spec.control_step_budget), ("physics_dt", spec.physics_dt)):
+            if values.get(key) is None:
+                values[key] = default
+        return values
+
     @model_validator(mode="after")
     def fixed_benchmark(self) -> Settings:
+        spec = get_scenario(self.scenario_id)
         if self.mode == "benchmark":
-            if self.instruction != BENCHMARK_INSTRUCTION:
+            if self.instruction != spec.instruction:
                 raise ValueError("Benchmark instruction is fixed; use sandbox for edited tasks")
-            if self.seed not in BENCHMARK_SEEDS:
-                raise ValueError("Benchmark seeds are exactly 1000 through 1009")
+            if self.seed not in spec.benchmark_seeds:
+                raise ValueError(f"Benchmark seeds for {spec.id} are {spec.benchmark_seeds}")
         return self
 
     @classmethod
     def from_env(cls, **overrides: object) -> Settings:
         values: dict[str, object] = {}
         mapping = {
+            "OPENOCTO_SCENARIO": "scenario_id",
             "OPENOCTO_MODEL": "model", "OPENOCTO_OUTPUT_DIR": "output_dir",
             "OPENOCTO_REASONING_EFFORT": "reasoning_effort",
             "OPENOCTO_CONTROL_STEP_BUDGET": "control_step_budget",

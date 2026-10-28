@@ -16,12 +16,19 @@ with tempfile.TemporaryDirectory(prefix="openocto-wheel-") as folder:
     code = """
 import sys
 sys.path.insert(0, sys.argv[1])
-from openocto.worlds.lab001 import LabWorld
-with LabWorld(seed=1000, render=False) as world:
-    for action in world.plan_skill('observe'):
-        world.step(action)
-    assert world.control_steps == 1
-print('Bundled Panda physics step passed')
+from pathlib import Path
+import openocto
+from openocto.config import Settings
+from openocto.scenarios import list_scenarios
+assert Path(openocto.__file__).is_relative_to(Path(sys.argv[1]))
+for scenario in list_scenarios():
+    settings = Settings(scenario_id=scenario.id, mode='engineering')
+    with scenario.create_world(settings, render=False) as world:
+        for action in world.plan_skill('observe'):
+            world.step(action)
+        assert world.control_steps == 1
+        assert world.evaluate()['scoring_version'] == scenario.scoring_version
+    print(scenario.id + ': bundled Panda physics step passed')
 """
     result = subprocess.run([sys.executable, "-c", code, folder], text=True, capture_output=True, check=True)
 result_data = {"wheel": str(wheel), "files": len(names), "asset_files": sum("/assets/" in name for name in names), "passed": True, "output": result.stdout.strip()}

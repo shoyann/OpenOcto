@@ -22,13 +22,16 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from openocto.reporting.recorder import PUBLIC_CONFIG_KEYS, sanitize
+from openocto.reporting.protocol import LEGACY_SEEDS
 from openocto.perception import VisualTarget
+from openocto.scenarios import DEFAULT_SCENARIO_ID, get_scenario, list_scenarios
 
 
 class StartRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     mode: Literal["benchmark", "sandbox", "engineering", "assistant"] = "engineering"
-    seed: int = Field(default=1000, ge=0, le=2**31 - 1)
+    scenario_id: str | None = Field(default=None, min_length=1, max_length=80)
+    seed: int | None = Field(default=None, ge=0, le=2**32 - 1)
     instruction: str = Field(default="", max_length=8000)
     model: str | None = Field(default=None, max_length=120)
     external_operator_model: str | None = Field(default=None, max_length=120)
@@ -36,19 +39,26 @@ class StartRequest(BaseModel):
     viewer: bool = False
 
 
+class PreviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    scenario_id: str | None = Field(default=None, min_length=1, max_length=80)
+    seed: int | None = Field(default=None, ge=0, le=2**32 - 1)
+
+
 class AssistantAction(BaseModel):
     """One image-grounded external decision, tied to the observed request."""
 
     model_config = ConfigDict(extra="forbid")
     request_id: str = Field(min_length=1, max_length=160)
-    operation: Literal["pick", "place", "observe", "status", "observe_scene", "get_robot_status", "finish"]
+    operation: str = Field(min_length=1, max_length=64, pattern=r"^[a-z][a-z0-9_]*$")
     target: VisualTarget | None = None
     explanation: str = Field(min_length=1, max_length=500)
 
 
 _BRIDGE_KEYS = frozenset({"request_id", "awaiting_decision", "state", "instruction", "coordinate_convention",
                          "image", "robot", "feedback", "control_steps", "control_step_budget",
-                         "remaining_control_steps", "external_decisions", "last_error"})
+                         "remaining_control_steps", "external_decisions", "last_error",
+                         "scenario_id", "scenario_revision", "capabilities", "policy_guidance"})
 _BRIDGE_ROBOT_KEYS = frozenset({"joint_pos", "eef_pos", "gripper"})
 _BRIDGE_FEEDBACK_KEYS = frozenset({"code", "grasp_detected", "aperture", "position_error", "operation", "message"})
 
@@ -60,6 +70,8 @@ class DashboardService:
         from openocto.config import Settings
 
         self.settings = settings or Settings.from_env()
+        self._selected_settings = self.settings
+        scenario = get_scenario(self.settings.scenario_id)
         self.output_dir = Path(self.settings.output_dir).resolve()
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
@@ -68,7 +80,8 @@ class DashboardService:
         self._frame: bytes | None = None
         self._notes: deque[dict[str, Any]] = deque(maxlen=160)
         self._state: dict[str, Any] = {
-            "state": "idle", "backend": "MuJoCo", "seed": self.settings.seed,
+            "state": "idle", "backend": scenario.backend, "seed": self.settings.seed,
+            "scenario_id": scenario.id, "scenario_revision": scenario.revision, "scenario_name": scenario.name,
             "model": self.settings.model, "mode": self.settings.mode,
             "control_steps": 0, "model_calls": 0, "simulated_seconds": 0,
             "wall_seconds": 0, "inference_seconds": 0, "frame_version": 0,
@@ -82,6 +95,7 @@ class DashboardService:
             state = dict(self._state)
             state["active"] = bool(self._worker and self._worker.is_alive())
             state["controllable"] = state["active"] and self._control is not None
+            state["has_frame"] = self._frame is not None
             if state["active"] and self._started:
                 state["wall_seconds"] = time.monotonic() - self._started
             state["notes"] = list(self._notes)
@@ -93,6 +107,14 @@ class DashboardService:
             # value through the otherwise strict key-name redaction rule.
             safe["api_key_configured"] = key_configured
             return safe
+
+    def public_config(self) -> dict[str, Any]:
+        """Reload restores the selected context, rather than startup defaults."""
+        with self._lock:
+            values = self._selected_settings.model_dump(mode="json")
+        scenario = get_scenario(values["scenario_id"])
+        return {**{key: value for key, value in values.items() if key in PUBLIC_CONFIG_KEYS},
+                "scenario_id": scenario.id, "benchmark_instruction": scenario.instruction}
 
     def on_event(self, kind: str, payload: dict[str, Any]) -> None:
         safe = sanitize(payload, tuple(filter(None, [os.environ.get("OPENAI_API_KEY")])))
@@ -147,6 +169,9 @@ class DashboardService:
         public["robot"] = {k: v for k, v in snapshot.get("robot", {}).items() if k in _BRIDGE_ROBOT_KEYS}
         public["feedback"] = {k: v for k, v in snapshot.get("feedback", {}).items() if k in _BRIDGE_FEEDBACK_KEYS}
         public["image"] = {k: v for k, v in snapshot.get("image", {}).items() if k in {"width", "height", "sha256"}}
+        public["capabilities"] = [{k: v for k, v in capability.items()
+                                   if k in {"name", "operation", "description", "requires_target", "manipulation", "terminal"}}
+                                  for capability in snapshot.get("capabilities", []) if isinstance(capability, dict)]
         public.update(active=True, frame_version=frame_version,
                       frame_url=f"/api/frame.png?request_id={snapshot.get('request_id', '')}")
         return sanitize(public, tuple(filter(None, [os.environ.get("OPENAI_API_KEY")])))
@@ -164,30 +189,37 @@ class DashboardService:
         return bool(self._worker and self._worker.is_alive())
 
     def start(self, request: StartRequest) -> dict[str, Any]:
-        from openocto.config import BENCHMARK_INSTRUCTION
         from openocto.evaluation.runner import RunControl
 
         with self._lock:
             if self._active():
                 raise ValueError("An experiment or scene reset is already active")
             if request.batch and request.mode != "benchmark":
-                raise ValueError("The fixed ten-seed batch is available only in benchmark mode")
-            if request.mode == "benchmark" and request.seed not in range(1000, 1010):
-                raise ValueError("Benchmark seeds are fixed at 1000–1009")
-            instruction = BENCHMARK_INSTRUCTION if request.mode in {"benchmark", "engineering", "assistant"} else request.instruction.strip()
+                raise ValueError("The fixed-seed batch is available only in benchmark mode")
+            scenario = get_scenario(request.scenario_id or self._selected_settings.scenario_id)
+            seed = request.seed if request.seed is not None else scenario.benchmark_seeds[0]
+            if request.mode == "benchmark" and seed not in scenario.benchmark_seeds:
+                raise ValueError(f"Benchmark seeds are fixed by {scenario.id}: {list(scenario.benchmark_seeds)}")
+            instruction = scenario.instruction if request.mode in {"benchmark", "engineering", "assistant"} else request.instruction.strip()
             if request.mode == "sandbox" and not instruction:
                 raise ValueError("Sandbox requires a nonempty instruction")
-            values = {"mode": request.mode, "seed": request.seed, "instruction": instruction,
+            use_configured_defaults = scenario.id == self.settings.scenario_id
+            values = {"mode": request.mode, "scenario_id": scenario.id, "seed": seed, "instruction": instruction,
+                      "control_step_budget": self.settings.control_step_budget if use_configured_defaults else scenario.control_step_budget,
+                      "physics_dt": self.settings.physics_dt if use_configured_defaults else scenario.physics_dt,
                       "viewer": request.viewer, "output_dir": self.output_dir}
             if request.model:
                 values["model"] = request.model.strip()
             if request.external_operator_model:
                 values["external_operator_model"] = request.external_operator_model.strip()
             settings = type(self.settings).model_validate({**self.settings.model_dump(), **values})
+            self._selected_settings = settings
             self._control = RunControl()
             self._notes.clear()
             self._started = time.monotonic()
-            self._state.update(state="starting", seed=request.seed, mode=request.mode,
+            self._state.update(state="starting", seed=settings.seed, mode=request.mode,
+                               scenario_id=scenario.id, scenario_revision=scenario.revision, scenario_name=scenario.name,
+                               backend=scenario.backend, control_step_budget=settings.control_step_budget,
                                model=settings.model, control_steps=0, model_calls=0,
                                simulated_seconds=0, inference_seconds=0, wall_seconds=0,
                                termination_reason=None, success=None, result=None, batch=request.batch, external_decisions=0,
@@ -244,17 +276,29 @@ class DashboardService:
             self._state["state"] = "cancelling"
         return self.status()
 
-    def reset(self) -> dict[str, Any]:
+    def reset(self, *, scenario_id: str | None = None, seed: int | None = None) -> dict[str, Any]:
         with self._lock:
             if self._active():
                 raise ValueError("Cancel the running experiment before resetting")
+            scenario = get_scenario(scenario_id or self._selected_settings.scenario_id)
+            switched = scenario.id != self._selected_settings.scenario_id
+            values = {**self._selected_settings.model_dump(), "scenario_id": scenario.id,
+                      "seed": seed if seed is not None else scenario.benchmark_seeds[0] if switched else self._selected_settings.seed,
+                      "instruction": scenario.instruction, "mode": "engineering"}
+            if switched:
+                values.update(control_step_budget=scenario.control_step_budget, physics_dt=scenario.physics_dt)
+            self._selected_settings = type(self.settings).model_validate(values)
             self._state.update(state="resetting", control_steps=0, model_calls=0, simulated_seconds=0,
+                               scenario_id=scenario.id, scenario_revision=scenario.revision, scenario_name=scenario.name,
+                               seed=self._selected_settings.seed, backend=scenario.backend,
+                               control_step_budget=self._selected_settings.control_step_budget,
                                wall_seconds=0, inference_seconds=0, success=None,
                                termination_reason=None, result=None, batch=False, trial_index=None,
                                trial_count=None, manipulation_attempts=0, recovery_actions=0, token_usage=None)
             self._notes.clear()
             self._frame = None
-            self._state["frame_version"] = 0
+            # Keep the revision monotonic: a polling client may miss the empty
+            # reset interval and must still notice the next scenario's frame.
             self._control = None
             self._started = 0.0
             self._worker = threading.Thread(target=self._preview, name="openocto-scene-preview", daemon=True)
@@ -264,10 +308,8 @@ class DashboardService:
     def _preview(self) -> None:
         world = None
         try:
-            from openocto.worlds.lab001 import LabWorld
-            world = LabWorld(seed=self._state["seed"], width=self.settings.render_width,
-                             height=self.settings.render_height, timestep=self.settings.physics_dt,
-                             render=True)
+            settings = self._selected_settings
+            world = get_scenario(settings.scenario_id).create_world(settings, render=True)
             self.on_frame(world.render(), 0.0)
         except Exception as exc:
             self.on_event("preview_error", {"error": f"{type(exc).__name__}: {exc}"})
@@ -295,6 +337,7 @@ class DashboardService:
                 else:
                     operator = f"OpenAI API / {result.get('model') or 'unspecified model'}"
                 items.append({"run_id": path.parent.name, "mode": result.get("mode"),
+                              "scenario_id": result.get("scenario_id", "lab001 (legacy)"),
                               "seed": result.get("seed"), "status": result.get("status"),
                               "success": result.get("success"), "live_model": result.get("live_model"),
                               "operator": operator,
@@ -302,12 +345,12 @@ class DashboardService:
                               "video_url": f"/artifacts/{relative}/video.mp4" if result.get("video") else None,
                               "rerun_url": f"/artifacts/{relative}/replay.rrd" if (path.parent / "replay.rrd").is_file() else None})
                 if is_batch:
-                    items[-1].update(mode="benchmark batch", seed="1000–1009", status=result.get("acceptance"),
+                    items[-1].update(mode="benchmark batch", seed=", ".join(map(str, result.get("expected_seeds", LEGACY_SEEDS))), status=result.get("acceptance"),
                                      success=result.get("successes"))
                 elif is_external_batch:
                     scored = result.get("scored_trials", 0)
                     successes = result.get("successes")
-                    items[-1].update(mode="external assistant batch", seed="1000–1009", status=result.get("status"),
+                    items[-1].update(mode="external assistant batch", seed=", ".join(map(str, result.get("expected_seeds", LEGACY_SEEDS))), status=result.get("status"),
                                      operator=result.get("title", "External assistant (Codex)"),
                                      success=f"{successes}/{scored} scored" if successes is not None else "not scored")
             except (ValueError, OSError):
@@ -329,7 +372,7 @@ def create_app(service: DashboardService | None = None) -> FastAPI:
             # close the physics/viewer resources before the server exits.
             await asyncio.to_thread(service._worker.join, service.settings.api_timeout_seconds + 15)
 
-    app = FastAPI(title="OpenOcto LAB-001", docs_url="/api/docs", redoc_url=None, lifespan=lifespan)
+    app = FastAPI(title="OpenOcto scenarios", docs_url="/api/docs", redoc_url=None, lifespan=lifespan)
     app.state.service = service
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver"])
 
@@ -351,10 +394,16 @@ def create_app(service: DashboardService | None = None) -> FastAPI:
 
     @app.get("/api/config")
     def config():
-        from openocto.config import BENCHMARK_INSTRUCTION
+        if isinstance(service, DashboardService):
+            return service.public_config()
         result = service.settings.model_dump(mode="json")
+        scenario = get_scenario(result.get("scenario_id", DEFAULT_SCENARIO_ID))
         return {**{k: v for k, v in result.items() if k in PUBLIC_CONFIG_KEYS},
-                "benchmark_instruction": BENCHMARK_INSTRUCTION}
+                "scenario_id": scenario.id, "benchmark_instruction": scenario.instruction}
+
+    @app.get("/api/scenarios")
+    def scenarios():
+        return [scenario.public_dict() for scenario in list_scenarios()]
 
     @app.get("/api/frame.png")
     def frame(request_id: str | None = None):
@@ -387,8 +436,15 @@ def create_app(service: DashboardService | None = None) -> FastAPI:
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from exc
 
+    @app.post("/api/reset")
+    def reset(payload: PreviewRequest | None = None):
+        try:
+            return service.reset(**payload.model_dump(exclude_none=True)) if payload else service.reset()
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
     @app.post("/api/{operation}")
-    def control(operation: Literal["pause", "resume", "cancel", "reset"]):
+    def control(operation: Literal["pause", "resume", "cancel"]):
         try:
             return getattr(service, operation)()
         except ValueError as exc:

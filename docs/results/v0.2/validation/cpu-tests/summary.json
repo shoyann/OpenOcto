@@ -1,0 +1,24 @@
+{
+  "publication": {
+    "kind": "derived_validation_summary",
+    "original_source_path": "evidence/v02-final-cpu-pytest.xml",
+    "original_file_sha256": "ae67867a4bf7331b6b8e396c4f4ea2547e36ce67ef1aba2c145b9cbf28775cb2",
+    "portable_xml_sha256": "d68533471b23b989c77818627b6126fbc681d41279f16132578f59357779d200",
+    "transformations": [
+      "Removed JUnit hostname; normalized any host-local workspace prefixes"
+    ]
+  },
+  "record": {
+    "tests": 140,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 140,
+    "deselected": 8,
+    "pytest_reported_seconds": 31.7,
+    "junit_suite_seconds": 31.692,
+    "reproduction_command": "MUJOCO_GL=egl RERUN_ANALYTICS_ENABLED=false OPENOCTO_ALLOW_PAID_API=false OPENOCTO_RUN_LIVE_TESTS=0 uv run --frozen pytest -q -m 'not live_api and not rendering' --junitxml=evidence/v02-final-cpu-pytest.xml",
+    "warning": "Existing StarletteDeprecationWarning for httpx TestClient",
+    "deselection_note": "Deselection count and terminal duration come from the recorded command outcome; JUnit XML does not encode deselection count."
+  }
+}

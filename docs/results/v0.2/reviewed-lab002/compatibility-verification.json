@@ -1,0 +1,83 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/compatibility-verification.json",
+    "original_file_sha256": "c81f9b5c9e6ceae6b0ec12e8e506188591ce1f7ab8b60c79665bcdc3bd20f26a",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "kind": "read_only_final_record_compatibility_verification",
+    "compatibility": {
+      "schema": "openocto-engineering-compatibility-v1",
+      "recorded_trials": 3,
+      "homogeneous_configuration": true,
+      "homogeneous_scenario_protocol": true,
+      "recorded_viewer_settings": [
+        false
+      ],
+      "successes": 3,
+      "validation_issues": []
+    },
+    "source_fingerprints": [
+      "2befb8b665c2daaac8d29b2cb383cce5cc1ba816282096d4909999096602e51a"
+    ],
+    "homogeneous_source_fingerprint": true,
+    "checks": [
+      {
+        "run_id": "20261028T103723Z-lab002-engineering-2000-7fae44a8",
+        "seed": 2000,
+        "scenario_snapshot_recorded": true,
+        "integrity_after_process_exit": {
+          "valid": true,
+          "files": 463,
+          "events": 4956
+        },
+        "native_rerun_after_process_exit": {
+          "available": true,
+          "valid": true,
+          "exit_code": 0,
+          "output": "1 file verified without error."
+        }
+      },
+      {
+        "run_id": "20261028T103801Z-lab002-engineering-2001-b2ac08cc",
+        "seed": 2001,
+        "scenario_snapshot_recorded": true,
+        "integrity_after_process_exit": {
+          "valid": true,
+          "files": 473,
+          "events": 5054
+        },
+        "native_rerun_after_process_exit": {
+          "available": true,
+          "valid": true,
+          "exit_code": 0,
+          "output": "1 file verified without error."
+        }
+      },
+      {
+        "run_id": "20261028T103840Z-lab002-engineering-2002-3991ab59",
+        "seed": 2002,
+        "scenario_snapshot_recorded": true,
+        "integrity_after_process_exit": {
+          "valid": true,
+          "files": 455,
+          "events": 4866
+        },
+        "native_rerun_after_process_exit": {
+          "available": true,
+          "valid": true,
+          "exit_code": 0,
+          "output": "1 file verified without error."
+        }
+      }
+    ],
+    "note": "Original trial artifacts and batch summary were not rewritten. This sidecar uses the final compatibility gate on finalized result.json records."
+  }
+}

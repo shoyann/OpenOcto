@@ -58,10 +58,10 @@ def _record(tmp_path, seed, *, backend="mujoco", mode="benchmark", live=True, st
     success = status == "success" if status in {"success", "task_failure", "budget_exhausted"} else None
     recorder.finish({"status": status, "success": success, "live_model": live,
                      "model_calls": 4 if live else 0, "successful_model_responses": 4 if live else 0,
-                     "control_steps": 1000, "control_step_budget": 20000, "max_output_tokens": 4096,
+                     "control_steps": 0 if status == "blocked" else 1000, "control_step_budget": 20000, "max_output_tokens": 4096,
                      "backend": backend, "backend_version": "1.0", "robot": "panda",
                      "task_instruction": BENCHMARK_INSTRUCTION, "decision_source": "openai-responses-api",
-                     "physics_timestep_seconds": .005, "provenance": {"asset_sha256": "same-assets"},
+                     "physics_timestep_seconds": .005, "provenance": {"asset_sha256": "a" * 64, "source_sha256": "b" * 64},
                      "privileged_evaluation": {"success": success, "scoring_version": "lab001-stability-v2"},
                      **overrides})
     return recorder.path

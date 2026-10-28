@@ -1,0 +1,139 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "runs/v02-validation-lab002-20261028-reviewed/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/config.json",
+    "original_file_sha256": "0bdb2a71994ad0e7bce7a2756149c0d56a0cdc4db9a354c70146ce064fd4c1e4",
+    "source_field": null,
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "scenario_id": "lab002",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "low",
+    "external_operator_model": null,
+    "mode": "engineering",
+    "seed": 2000,
+    "instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+    "control_step_budget": 12000,
+    "max_model_calls": 80,
+    "max_no_progress_calls": 12,
+    "api_timeout_seconds": 60.0,
+    "max_output_tokens": 4096,
+    "render_width": 640,
+    "render_height": 480,
+    "physics_dt": 0.005,
+    "viewer": false,
+    "label": "V0.2 physical validation: scripted engineering, not model autonomy",
+    "provenance": {
+      "source_sha256": "2befb8b665c2daaac8d29b2cb383cce5cc1ba816282096d4909999096602e51a",
+      "source_files": 34,
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "asset_files": 70
+    },
+    "versions": {
+      "openocto": "0.2.0",
+      "inspect-robots": "0.60.0",
+      "inspect-robots-agent": "0.28.0",
+      "mujoco": "3.3.7",
+      "mink": "0.0.13",
+      "numpy": "2.4.6",
+      "httpx": "0.28.1"
+    },
+    "scenario_revision": "lab002-v0.2",
+    "scoring_version": "lab002-stability-v1",
+    "benchmark_protocol": {
+      "protocol_revision": "openocto-scenario-v1",
+      "scenario_id": "lab002",
+      "scenario_revision": "lab002-v0.2",
+      "scoring_version": "lab002-stability-v1",
+      "seeds": [
+        2000,
+        2001,
+        2002
+      ],
+      "instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+      "control_step_budget": 12000,
+      "physics_timestep_seconds": 0.005
+    },
+    "scene_revision": "lab002-v0.2",
+    "scenario": {
+      "id": "lab002",
+      "revision": "lab002-v0.2",
+      "name": "LAB-002 / Object Relocation",
+      "description": "Move a rectangular block from its initial region onto a destination pad.",
+      "instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+      "benchmark_seeds": [
+        2000,
+        2001,
+        2002
+      ],
+      "control_step_budget": 12000,
+      "physics_dt": 0.005,
+      "robot": "MuJoCo Menagerie Franka Panda",
+      "backend": "mujoco",
+      "scoring_version": "lab002-stability-v1",
+      "capabilities": [
+        {
+          "name": "pick",
+          "operation": "pick",
+          "description": "Pick the visible rectangular block. Select the centre of its flat top surface.",
+          "requires_target": true,
+          "manipulation": true,
+          "terminal": false
+        },
+        {
+          "name": "place",
+          "operation": "place",
+          "description": "Place the held block. Select a flat interior point near the centre of the destination pad.",
+          "requires_target": true,
+          "manipulation": true,
+          "terminal": false
+        },
+        {
+          "name": "observe_scene",
+          "operation": "observe",
+          "description": "Get an updated RGB camera observation.",
+          "requires_target": false,
+          "manipulation": false,
+          "terminal": false
+        },
+        {
+          "name": "get_robot_status",
+          "operation": "status",
+          "description": "Get current robot feedback and a fresh observation.",
+          "requires_target": false,
+          "manipulation": false,
+          "terminal": false
+        },
+        {
+          "name": "finish",
+          "operation": "finish",
+          "description": "Request a physical settling interval and independent evaluation; this does not declare success.",
+          "requires_target": false,
+          "manipulation": false,
+          "terminal": true
+        }
+      ],
+      "policy_guidance": "The gripper stays downward. Select the block's flat top for pick and the visible interior of the destination pad for place.",
+      "safety_constraints": [
+        "Cartesian workspace bounds",
+        "Joint limits and target-rate limits",
+        "Workspace object containment",
+        "Unsafe arm penetration limit",
+        "Finite state"
+      ],
+      "requirements": [
+        "Franka Panda parallel gripper",
+        "4D world XYZ and gripper command",
+        "Downward-facing grasp",
+        "Calibrated RGB-D camera",
+        "MuJoCo contact physics"
+      ]
+    }
+  }
+}

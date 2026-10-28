@@ -1,16 +1,27 @@
-# OpenOcto V0.1 architecture
+# OpenOcto V0.2 architecture
+
+Scenario definitions and the developer extension contract are documented in
+[scenarios.md](scenarios.md). The [pre-change assessment](v0.2-architecture-assessment.md)
+records the V0.1 coupling and the migration baseline.
 
 ## Execution ownership
 
 `openocto.evaluation.runner.run_episode` composes the actual pinned Inspect Robots
 `Task`, `Scene`, `PolicyBase`, `EmbodimentBase`, `ActionChunk`, `ClampApprover`,
 scorer and `eval()` loop. It does not implement a replacement benchmark scheduler.
-`run_benchmark` creates exactly ten homogeneous trials, seeds 1000–1009, using the
-same fixed instruction, model, budgets, scene revision and backend configuration.
-Mixed-backend/model batches are rejected by reporting.
+`Settings.scenario_id` selects an explicitly registered `ScenarioSpec`. The spec
+provides construction hooks, the independent evaluator, public capabilities and
+the benchmark protocol. The runner has no LAB-specific imports or branches.
+`run_benchmark` uses the selected spec's seed set, fixed instruction and resolved
+budget: LAB-001 keeps 1000–1009/20,000 steps; LAB-002 uses 2000–2002/12,000 steps.
+Mixed scenarios, revisions, modes, models, scorers or protocols cannot contribute
+to one pooled success rate. Each record retains its resolved protocol snapshot;
+aggregation never consults today's registry to reinterpret historical results.
 
-Each row of a skill trajectory is an Inspect Robots `Action` containing absolute
-Cartesian `[x,y,z,gripper_open]`. Orientation stays downward. The framework's
+For the two Panda scenarios, each row of a skill trajectory is an Inspect Robots
+`Action` containing absolute Cartesian `[x,y,z,gripper_open]`. Orientation stays
+downward. Generic policies validate the plan against the bound action-space shape,
+not a hardcoded four-dimensional array. The framework's
 default controller schedules each action, retains approval events and writes
 actions/observations into its JSON and binary replay files. Each executed action
 causes exactly one `mujoco.mj_step`. High-level actions cost their full trajectory
@@ -33,10 +44,13 @@ produce a world-space surface point. Workspace validation and the conventional
 controller apply reachability constraints. Vial dimensions are generic priors;
 no object identity or exact pose is consulted by that path.
 
-`LabWorld.evaluate()` is privileged and independent. It checks the matching tray
+The scenario's evaluator hook is privileged and independent. LAB-001 checks the matching tray
 for each physical vial, support height, upright orientation, a trailing 0.5-second
 stability window, actual arm motion and safety constraints. Its data can appear
 in evaluator artifacts after execution, never in prompts or tool feedback.
+LAB-002 separately requires the entire block footprint inside the destination,
+support height and actual pad contact, release, observed bilateral grasp,
+real relocation and the same temporal stability window.
 Automatic verified success ends the trial; GPT's `finish` only requests settling
 and evaluation and does not assert a successful score.
 
@@ -46,7 +60,11 @@ Inspect Robots agent 0.28.0 exports `ResponsesClient`, `Provider`, image encodin
 and message types. Its built-in `LLMAgentPolicy` exposes joint/Cartesian tools and
 has no public custom-tool injection point for validated visual selections. A
 small `VisualPolicy` therefore reuses the client while replacing the tool surface
-with `pick`, `place`, `observe_scene`, `get_robot_status`, and `finish`.
+with capabilities supplied by the selected scenario. The two current scenarios
+advertise `pick`, `place`, `observe_scene`, `get_robot_status`, and `finish`, with
+different object/placement guidance. Neither generic policy receives factories
+or evaluator state. Public allowlisting and credential redaction live in a shared
+policy-contract module rather than the OpenAI transport implementation.
 
 A bounded transport extension uses only `https://api.openai.com/v1/responses`;
 it applies documented strict tool schemas, one tool at a time and an output-token
@@ -58,7 +76,9 @@ transcript. Key values and authorization headers never enter configuration/logs.
 
 ## Physics and control
 
-`LabWorld` builds on the pinned Menagerie Panda asset. Mink operates a separate
+The shared concrete `PandaWorld` builds on the pinned Menagerie Panda asset.
+`LabWorld` and `RelocationWorld` supply scene geometry, object reset, known-shape
+grasp parameters and independent predicates. Mink operates a separate
 kinematic configuration to obtain joint targets; MuJoCo actuators move the real
 simulated arm. No simulator free-body pose is changed after reset, and no weld,
 attachment or kinematic shortcut carries vials. Grasp feedback uses two fingers
@@ -106,7 +126,12 @@ runs from official API scoring. External assistant experiments have a separate
 aggregate that checks operator identity, physical configuration, asset hashes and
 independent scorer version before pooling outcomes.
 
-New scenes can implement the same world/skill/embodiment/scorer interfaces. RSI,
+New scenarios register their construction/evaluation hooks and public skills.
+They reuse Inspect Robots' existing embodiment and policy interfaces. A third,
+explicitly nonphysical test fixture demonstrates custom capabilities and a 2D
+action space through the unchanged runner. That fixture is not robotics evidence.
+The current concrete physical backend still supports only the Panda tabletop
+family; new robots and action representations require compatible adapters. RSI,
 failure search, learned policies, fluid simulation and a general-language benchmark
 generator are deferred. Isaac Sim is a documented future backend, not an empty
 adapter advertised as a working feature.

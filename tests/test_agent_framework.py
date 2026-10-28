@@ -182,6 +182,7 @@ def test_preflight_and_cancel_are_non_paid_and_non_scored(tmp_path, monkeypatch)
 
 
 @pytest.mark.physics
+@pytest.mark.rendering
 def test_actual_physics_budget_and_inspect_actions(tmp_path):
     result = run_episode(Settings(mode="engineering", output_dir=tmp_path, control_step_budget=17, render_width=320, render_height=240))
     assert result["status"] == "budget_exhausted", result
@@ -196,6 +197,7 @@ def test_actual_physics_budget_and_inspect_actions(tmp_path):
 
 
 @pytest.mark.physics
+@pytest.mark.rendering
 def test_instruction_secret_cannot_leak_through_native_inspect_log(tmp_path, monkeypatch):
     secret = "sk-test-NATIVE_LOG_SECRET_3498234"
     monkeypatch.setenv("OPENAI_API_KEY", secret)
@@ -216,7 +218,9 @@ def test_post_step_fault_still_counts_consumed_physics():
     from openocto.worlds.lab001 import PhysicsSafetyError
     from inspect_robots import Action
     from inspect_robots.errors import SafetyAbort
-    world = SimpleNamespace(initialization_steps=0, control_steps=0)
+    world = SimpleNamespace(initialization_steps=0, control_steps=0,
+                            action_low=(.10, -.36, .025, 0.),
+                            action_high=(.80, .36, .60, 1.))
 
     def step(_):
         world.control_steps += 1

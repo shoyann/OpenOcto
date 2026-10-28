@@ -17,7 +17,7 @@ from typing import Any, Callable
 import numpy as np
 from inspect_robots import Action, ActionChunk, Observation, PolicyBase, PolicyConfig, PolicyInfo
 
-from openocto.agents.gpt import TechnicalAbort, public_observation, redact
+from openocto.agents.contracts import TechnicalAbort, public_observation, redact, resolve_capability, validate_plan
 from openocto.config import Settings
 from openocto.perception import RGBDFrame, VisualTarget, ground_target
 
@@ -92,8 +92,16 @@ class ExternalPolicy(PolicyBase):
 
     config = PolicyConfig()
 
-    def __init__(self, settings: Settings, *, frame: Callable[[], RGBDFrame], plan: Callable[[str, Any], np.ndarray], bridge: ExternalDecisionBridge, emit: Callable[[str, dict], None] = lambda *_: None):
+    def __init__(self, settings: Settings, *, frame: Callable[[], RGBDFrame], plan: Callable[[str, Any], np.ndarray], bridge: ExternalDecisionBridge, emit: Callable[[str, dict], None] = lambda *_: None, capabilities=None, policy_guidance: str | None = None, scenario_revision: str | None = None):
         self.settings, self.frame, self.plan = settings, frame, plan
+        if capabilities is None or policy_guidance is None or scenario_revision is None:
+            from openocto.scenarios import get_scenario
+            spec = get_scenario(settings.scenario_id)
+            capabilities = spec.capabilities if capabilities is None else capabilities
+            policy_guidance = spec.policy_guidance if policy_guidance is None else policy_guidance
+            scenario_revision = spec.revision if scenario_revision is None else scenario_revision
+        self.capabilities, self.policy_guidance = tuple(capabilities), policy_guidance
+        self.scenario_revision = scenario_revision
         self.bridge, self.emit = bridge, emit
         self.calls = 0  # HTTP/model API calls; deliberately never external decisions.
         self.successful_responses = 0
@@ -136,6 +144,9 @@ class ExternalPolicy(PolicyBase):
             raise TechnicalAbort("camera_unavailable")
         public = {
             **public_observation(observation), "instruction": self.instruction,
+            "scenario_id": self.settings.scenario_id, "scenario_revision": self.scenario_revision,
+            "capabilities": [c.public_dict() for c in self.capabilities],
+            "policy_guidance": self.policy_guidance,
             "coordinate_convention": "normalized [0,1], top-left origin; bbox=[left,top,right,bottom], point=[x,y]",
             "image": {"width": rgb.shape[1], "height": rgb.shape[0], "sha256": hashlib.sha256(rgb.tobytes()).hexdigest()},
             "control_step_budget": self.settings.control_step_budget,
@@ -157,11 +168,8 @@ class ExternalPolicy(PolicyBase):
             self.external_decisions += 1
             self.messages.append({"role": "assistant", "source": "external_visual_session", "content": redact(payload)})
             try:
-                operation = payload.get("operation")
-                aliases = {"observe_scene": "observe", "get_robot_status": "status"}
-                operation = aliases.get(operation, operation)
-                if operation not in {"pick", "place", "observe", "status", "finish"}:
-                    raise ValueError("Unsupported visual operation")
+                capability = resolve_capability(self.capabilities, payload.get("operation"))
+                operation = capability.operation
                 explanation = payload.get("explanation")
                 if not isinstance(explanation, str) or not 1 <= len(explanation) <= 500:
                     raise ValueError("Provide a concise explanation of 1 to 500 characters")
@@ -169,7 +177,7 @@ class ExternalPolicy(PolicyBase):
                 if set(payload) - allowed:
                     raise ValueError("Unexpected command fields; only visual targets are accepted")
                 position = None
-                if operation in {"pick", "place"}:
+                if capability.requires_target:
                     target = VisualTarget.model_validate(payload.get("target"))
                     rgbd = self.frame()
                     grounded = ground_target(rgbd, target)
@@ -180,9 +188,7 @@ class ExternalPolicy(PolicyBase):
                     self.emit("visual_grounding", {"source": "external_visual_session", "control_steps": public["control_steps"], "target": target.model_dump(mode="json"), "measured_depth_metres": grounded.depth, "pixel": grounded.pixel, "confidence": grounded.confidence, "estimated_world_position": grounded.position, "camera": {"width": cal.width, "height": cal.height, "fx": cal.fx, "fy": cal.fy, "cx": cal.cx, "cy": cal.cy, "world_from_camera": cal.world_from_camera.tolist()}})
                 elif payload.get("target") is not None:
                     raise ValueError("This operation does not accept a target")
-                controls = np.asarray(self.plan(operation, position), dtype=np.float64)
-                if controls.ndim != 2 or controls.shape[1] != 4 or len(controls) < 1 or not np.isfinite(controls).all():
-                    raise TechnicalAbort("invalid_controller_plan")
+                controls = validate_plan(self.plan(operation, position), self.info.action_space)
             except TechnicalAbort:
                 raise
             except (ValueError, KeyError, TypeError) as exc:
@@ -192,14 +198,14 @@ class ExternalPolicy(PolicyBase):
                 self.no_progress_commands += 1
                 continue
             self.emit("tool_call", {"source": "external_visual_session", "operation": operation, "arguments": redact(payload), "planned_control_steps": len(controls), "external_decisions": self.external_decisions, "external_waiting_seconds": self.external_waiting_seconds})
-            if operation in {"pick", "place"}:
+            if capability.manipulation:
                 self.attempts += 1
                 self.no_progress_commands = 0
                 if public["feedback"].get("code") in {"failed", "grasp_failed", "empty_gripper", "unreachable", "position_not_reached"}:
                     self.recovery_actions += 1
             else:
                 self.no_progress_commands += 1
-            actions = [Action(row, {"operation": operation, "skill_end": i == len(controls) - 1, "openocto_finish": operation == "finish" and i == len(controls) - 1}) for i, row in enumerate(controls)]
+            actions = [Action(row, {"operation": operation, "skill_end": i == len(controls) - 1, "openocto_finish": capability.terminal and i == len(controls) - 1}) for i, row in enumerate(controls)]
             self._pending = operation
             self.emit("status", {"state": "executing", "external_decisions": self.external_decisions, "external_waiting_seconds": self.external_waiting_seconds, "manipulation_attempts": self.attempts})
             # Human/session transport wait is NOT GPT API inference latency.

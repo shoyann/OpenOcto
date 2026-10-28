@@ -33,6 +33,7 @@ def test_deterministic_nonoverlapping_resets():
             assert world.control_steps == 0
 
 
+@pytest.mark.rendering
 def test_real_camera_depth_calibration_round_trip():
     with LabWorld() as world:
         frame = world.observe_rgbd()

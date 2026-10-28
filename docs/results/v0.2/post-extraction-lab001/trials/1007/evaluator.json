@@ -1,0 +1,52 @@
+{
+  "publication": {
+    "kind": "derived_portable_export",
+    "original_source_path": "artifacts/v02-post-extraction-lab001/1007/result.json",
+    "original_file_sha256": "ae725c84daf8e2595dec2f996d62fbdad91e699c2e3c4bfac7ab805d4017a8c8",
+    "source_field": "evaluation",
+    "transformations": [
+      "JSON formatting normalized; host-local workspace path prefix removed where present",
+      "External tagged-baseline checkout path anonymized where present"
+    ],
+    "numerical_values_and_recorded_outcomes_changed": false,
+    "raw_recordings_in_repository": false
+  },
+  "record": {
+    "scoring_version": "lab001-stability-v2",
+    "success": true,
+    "stable": true,
+    "position_excursion_m": 0.0002080505883110817,
+    "orientation_excursion_rad": 0.006513940268069243,
+    "real_actions": true,
+    "objects": [
+      {
+        "identity": "red",
+        "position": [
+          0.6232227301118727,
+          -0.17025428565853273,
+          0.052685749770415014
+        ],
+        "matching_tray": true,
+        "upright": true,
+        "linear_speed": 0.009313003968859262,
+        "angular_speed": 0.3234689413511998
+      },
+      {
+        "identity": "blue",
+        "position": [
+          0.6229303823346785,
+          0.17042252208794212,
+          0.05267463466974967
+        ],
+        "matching_tray": true,
+        "upright": true,
+        "linear_speed": 0.007285857363193096,
+        "angular_speed": 0.1660368112508284
+      }
+    ],
+    "constraints_ok": true,
+    "constraint_violation": null,
+    "control_steps": 9568,
+    "simulated_seconds": 47.84
+  }
+}
