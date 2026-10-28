@@ -1,0 +1,66 @@
+{
+  "schema": "openocto-published-demo-v1",
+  "source_run_id": "20261028T073946Z-assistant-1000-a2130609",
+  "seed": 1000,
+  "operator": "gpt-6-astra",
+  "decision_channel": "codex-session/external",
+  "task_success": true,
+  "external_decisions": 4,
+  "physics_steps": 8327,
+  "simulated_seconds": 41.635,
+  "wall_seconds": 131.9900878060007,
+  "external_waiting_seconds": 51.32535803300016,
+  "source_video_sha256": "6bfb581c52807799d6c183f2ab67a9a56fefe27a2ba17dc0378d32d2c70fc24c",
+  "source_first_frame_sha256": "3a7a41574cb9e97204147bc8a611c143bb4c9fb22e9e8d749d599ccd0d5305f5",
+  "source_manifest_hashes_verified": true,
+  "decoded_source_export_equal": true,
+  "decoded_video_hash": "SHA256=a5b560ba1c0157a3effb546e7cdad233177e8ae6d7535a9b9d01bed41f6485b9",
+  "mp4_top_level_atoms": [
+    "ftyp",
+    "moov",
+    "free",
+    "mdat"
+  ],
+  "mp4": {
+    "duration_seconds": 41.7,
+    "frames": 834,
+    "size": [
+      640,
+      480
+    ],
+    "fps": 20.0,
+    "codec": "h264",
+    "pixel_format": "yuv420p(progressive)",
+    "playback": "simulation time at original speed; model/operator waiting omitted"
+  },
+  "gif": {
+    "duration_seconds": 20.9,
+    "frames": 209,
+    "size": [
+      480,
+      360
+    ],
+    "fps": 10,
+    "playback": "2x simulation-time preview; 128-color palette"
+  },
+  "files": {
+    "lab001-astra-demo.mp4": {
+      "bytes": 1325174,
+      "sha256": "bef2f223e46ff19d443d98529a3c3f81b1e3ce7c5ad98caf11e16750afa0b585"
+    },
+    "lab001-astra-final.png": {
+      "bytes": 105183,
+      "sha256": "cc434e15083f25bc8772e41540913e48f8ed7a1bf6ddcf2b0eb3678f97d75d66"
+    },
+    "lab001-astra-poster.png": {
+      "bytes": 101025,
+      "sha256": "3a7a41574cb9e97204147bc8a611c143bb4c9fb22e9e8d749d599ccd0d5305f5"
+    },
+    "lab001-astra-preview.gif": {
+      "bytes": 5522835,
+      "sha256": "21baa8888e8560111116592315b2d380a0261da9fb14c46fbae26b9ffcc30484"
+    }
+  },
+  "validation": "Source manifest digests verified; MP4 fully decoded and decoded pixels match original video; moov precedes mdat; all GIF frames decoded; source first/final images visually inspected. GIF final decoded frame visually inspected.",
+  "source_final_frame_sha256": "cc434e15083f25bc8772e41540913e48f8ed7a1bf6ddcf2b0eb3678f97d75d66"
+}

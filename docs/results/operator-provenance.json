@@ -1,0 +1,17 @@
+{
+  "schema": "openocto-external-operator-provenance-v1",
+  "date": "2026-10-28",
+  "user_authorization": "Use a GPT-6 Astra agent with no inherited conversation context instead of a separately paid API",
+  "tool": "collaboration.spawn_agent",
+  "task_name": "/root/isolated_astra_operator",
+  "model_override": "gpt-6-astra",
+  "fork_turns": "none",
+  "initial_inputs": ["LAB-001 user task instruction", "public observation/action protocol", "normalized coordinate convention", "allowed public helper path"],
+  "prohibited_inputs": ["prior conversation", "simulator truth", "source/tests/assets", "previous engineering outcomes", "private dashboard/status/report endpoints", "other agents' conversations"],
+  "target_selection": "Model inspects a fresh real PNG before every pick or place; no programmed color classifier or precomputed target coordinates",
+  "trial_seeds": [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009],
+  "context_scope": "Initially isolated single operator session; its own history may persist across episodes",
+  "api_response_model_attestation": false,
+  "official_api_benchmark": false,
+  "scoring": "Independent privileged evaluator, not available to the operator"
+}

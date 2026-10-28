@@ -1,0 +1,19 @@
+{
+  "date": "2026-10-28",
+  "kind": "publication_validation",
+  "environment": "Fresh directory containing only Git-index files; independent venv; same WSL/GPU host",
+  "dependency_install": "uv sync --frozen --python 3.11 passed",
+  "pytest": {
+    "tests": "92",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "time": "20.192"
+  },
+  "paid_api_tests_deselected": 1,
+  "ruff": "All checks passed",
+  "source_pytest_xml_sha256": "92b48e97ffee700be5f22405f181a5986fef42b5fcf7a7766130b9ce2779a0a3",
+  "documentation_links": "All project-authored relative Markdown file links resolve",
+  "upstream_documentation_note": "The unmodified vendored Panda README references an upstream CHANGELOG outside the selected asset snapshot.",
+  "media": "See docs/media/provenance.json for decoded-pixel and hash verification"
+}

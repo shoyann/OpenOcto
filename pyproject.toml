@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openocto"
+version = "0.1.0"
+description = "A real, action-budgeted embodied AI laboratory by Rozooka Industries"
+requires-python = ">=3.11,<3.13"
+license = "MIT"
+readme = "README.md"
+authors = [{name = "Rozooka Industries"}]
+dependencies = [
+  "inspect-robots==0.60.0",
+  "inspect-robots-agent==0.28.0",
+  "mujoco==3.3.7",
+  "mink==0.0.13",
+  "numpy==2.4.6",
+  "scipy==1.17.1",
+  "pydantic==2.14.1",
+  "fastapi==0.162.0",
+  "uvicorn==0.54.0",
+  "pillow==13.0.0",
+  "imageio==2.38.1",
+  "imageio-ffmpeg==0.6.0",
+  "httpx==0.28.1",
+  "rerun-sdk==0.40.0",
+]
+
+[project.scripts]
+openocto = "openocto.cli:main"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "ruff==0.17.3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["openocto"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "physics: real MuJoCo integration (no API fees)",
+  "live_api: requires explicit paid API authorization and OPENAI_API_KEY",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

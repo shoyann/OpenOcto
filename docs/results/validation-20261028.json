@@ -1,0 +1,19 @@
+{
+  "kind": "derived_validation_summary",
+  "source_pytest_xml_sha256": "550564c71f99267ba87d862207105cd841f9d011ebbac759cc0fc390fc590f5c",
+  "tests": 92,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 17.703,
+  "paid_api_test_deselected": 1,
+  "ruff_output": "All checks passed!",
+  "distribution": {
+    "wheel": "dist/openocto-0.1.0-py3-none-any.whl",
+    "files": 100,
+    "asset_files": 70,
+    "passed": true,
+    "output": "Bundled Panda physics step passed"
+  },
+  "note": "Historical validation recorded before publication-only edits; host identity and local filesystem paths omitted."
+}

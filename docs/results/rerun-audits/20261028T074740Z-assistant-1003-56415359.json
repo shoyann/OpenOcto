@@ -1,0 +1,25 @@
+{
+  "run_dir": "runs/20261028T074740Z-assistant-1003-56415359",
+  "original_manifest_sha256": "ac1843165e1e4ebdcb17e20f793c37b052ef76d66fe44808a524087def23fe63",
+  "original_artifact_count": 849,
+  "original_event_chain_valid": true,
+  "event_count": 9172,
+  "mismatches": [
+    {
+      "file": "replay.rrd",
+      "original_sha256": "df4cd60a9086771b211c2b31fb0aed136d085e1dc979f620dafd77a6df822c4d",
+      "final_sha256": "d8b06e42314102b1d4f99368080726858aba7567792c581f121980a8fd40f030"
+    }
+  ],
+  "native_rrd_verify_exit_code": 0,
+  "native_rrd_verify_output": "1 file verified without error.",
+  "timestamp_utc": "2026-10-28T08:21:46.495462+00:00",
+  "reason": "Pinned Inspect Rerun sink flushed but retained its global file stream; stream closure after original manifest creation changed only replay.rrd. Stream lifecycle fixed and sequential real-run regression verified separately.",
+  "experiment_data_modified": false,
+  "preserved_original_manifest": "manifest.original-before-rerun-finalization.json",
+  "publication": {
+    "kind": "derived_portable_audit",
+    "source_audit_sha256": "3fa38c10bcd2164f9d79baa91bced8000de25177a9a05cddab2730fff519f4f9",
+    "transformation": "Replaced the host-local absolute run_dir with a repository-relative path; audit findings and artifact hashes unchanged."
+  }
+}

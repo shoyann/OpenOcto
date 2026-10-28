@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OpenOcto · LAB-001</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#d9e4eb;background:#101820;font-size:14px;color-scheme:dark}
+    *{box-sizing:border-box}body{margin:0}header{display:flex;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid #34434e;background:#17232d}
+    h1{margin:0;font-size:24px;letter-spacing:-.7px}h1 small{font-size:13px;letter-spacing:.12em;color:#8aa7b9;margin-left:15px}h2{font-size:16px;margin:0 0 18px}p{line-height:1.55}button,input,textarea,select{font:inherit}button{border:1px solid #496271;background:#253b49;color:#ecf3f7;border-radius:5px;padding:10px 14px;cursor:pointer}button:hover:not(:disabled){background:#345469}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#287f7e;border-color:#46a9a3}.danger{border-color:#99605a;color:#ffbcb1}main{display:grid;grid-template-columns:minmax(420px,1fr) 390px;gap:20px;padding:24px;max-width:1700px;margin:auto}.panel{background:#17232d;border:1px solid #34434e;border-radius:7px;padding:20px}.view{position:relative;min-height:320px;background:#0c1116;display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;border-radius:4px}.view img{width:100%;height:100%;object-fit:contain}.view .empty{color:#8099a9;text-align:center;padding:40px}.bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 16px}.badge{display:inline-block;border:1px solid #496271;color:#99bdca;padding:4px 9px;border-radius:4px;font-size:12px}.status{font-family:ui-monospace,monospace;color:#a9d8cd}.hint{color:#8da8b9;font-size:12px;line-height:1.5}.form-row{margin-bottom:16px}label{display:block;color:#adbeca;margin-bottom:7px;font-size:12px}input,select,textarea{width:100%;padding:10px 11px;background:#0e1922;border:1px solid #3c5363;border-radius:4px;color:#e2edf2}textarea{min-height:110px;resize:vertical;line-height:1.5}input[type=checkbox]{width:auto;vertical-align:middle;margin-right:7px}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{flex:1}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.metric{padding:13px;background:#0e1922;border-radius:4px}.metric span{display:block;color:#88a1b2;font-size:11px;margin-bottom:7px}.metric strong{font-size:18px;font-weight:500;font-family:ui-monospace,monospace}.notes{height:290px;overflow:auto;background:#0e1922;border-radius:4px;padding:12px}.note{padding:10px 0;border-bottom:1px solid #273b49}.note:first-child{padding-top:0}.note b{font-size:12px;color:#8bc2cd}.note pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,monospace;margin:6px 0;color:#c8d9e2}.full{grid-column:1/-1}table{width:100%;border-collapse:collapse}th,td{font-size:12px;padding:12px;border-bottom:1px solid #34434e;text-align:left}th{color:#8da8b9;font-weight:500}a{color:#87d8d4}.notice{background:#3a3020;border:1px solid #695335;border-radius:4px;padding:10px 12px;color:#e8cd98;line-height:1.5;margin:14px 0;font-size:12px}#error{display:none;background:#4b2829;border:1px solid #905259;color:#ffd3d3;padding:12px;margin-bottom:16px;border-radius:4px}.budget{height:5px;background:#30424e;border-radius:3px;margin-top:10px;overflow:hidden}.budget div{height:100%;width:0;background:#63aea8}footer{padding:0 28px 24px;color:#748e9f;font-size:11px}.results{margin-top:15px;color:#b7d2dc;overflow-wrap:anywhere}.count{font-size:12px;color:#8da8b9}@media(max-width:1000px){main{grid-template-columns:1fr}.full{grid-column:auto}.metrics{grid-template-columns:repeat(3,1fr)}header{padding:18px}h1 small{display:block;margin:6px 0 0}.view{min-height:240px}.table-scroll{overflow-x:auto}}
+  </style>
+</head>
+<body>
+<header><h1>OpenOcto <small>ROZOOKA INDUSTRIES</small></h1><div><span class="badge">LAB-001 / Sample sorting</span></div></header>
+<main>
+  <section class="panel">
+    <div class="bar"><h2 style="margin:0">Simulation camera</h2><span class="status" id="state" aria-live="polite">Connecting…</span></div>
+    <p class="hint" id="trial-progress">Seed 1000 · Current trial measurements</p>
+    <p class="hint" id="external-progress" hidden></p>
+    <div class="view"><div class="empty" id="empty">No simulator frame recorded yet.<br><span class="hint">Start an engineering test or a live experiment.</span></div><img id="frame" alt="Current RGB observation from the physical simulator" hidden></div>
+    <p class="hint">Real MuJoCo camera frames. Enable the native 3D viewer to orbit and inspect the running scene. Simulation can pause while GPT responds.</p>
+    <div class="metrics">
+      <div class="metric"><span>CONTROL STEPS</span><strong id="steps">0</strong></div>
+      <div class="metric"><span>GPT API CALLS</span><strong id="calls">0</strong></div>
+      <div class="metric"><span>SIMULATION TIME</span><strong id="sim">0.0 s</strong></div>
+      <div class="metric"><span>WALL TIME</span><strong id="wall">0.0 s</strong></div>
+      <div class="metric"><span>GPT API LATENCY · TOTAL</span><strong id="latency">0.0 s</strong></div>
+      <div class="metric"><span>BACKEND</span><strong id="backend">MuJoCo</strong></div>
+    </div>
+    <div class="budget" title="Measured physics control-step budget consumed"><div id="budget"></div></div>
+    <p class="hint" id="budget-label">Physics step budget</p>
+    <div class="results" id="result" aria-live="polite"></div>
+  </section>
+  <aside class="panel">
+    <h2>Experiment controls</h2>
+    <div id="error" role="alert"></div>
+    <div class="form-row"><label for="mode">Run type</label><select id="mode"><option value="engineering">Engineering · deterministic controller</option><option value="assistant">External assistant (Codex) · current chat</option><option value="benchmark">Benchmark · live GPT sorting</option><option value="sandbox">Sandbox · exploratory instruction</option></select></div>
+    <div class="split"><div class="form-row"><label for="seed">Seed</label><input id="seed" type="number" value="1000" min="0" step="1"></div><div class="form-row"><label for="model" id="model-label">GPT API model</label><input id="model" type="text" placeholder="OPENOCTO_MODEL"></div></div>
+    <div class="form-row"><label for="instruction">Task instruction</label><textarea id="instruction" readonly>Identify the red and blue sample vials and place each into the tray matching its color.</textarea></div>
+    <div class="form-row"><label><input type="checkbox" id="viewer">Open native MuJoCo 3D viewer (desktop required)</label></div>
+    <div class="notice" id="mode-notice">Engineering tests validate physics and control. They do not count as GPT autonomy or benchmark results.</div>
+    <p class="hint" id="api-status">Checking API configuration…</p>
+    <div class="actions"><button class="primary" id="start">Start trial</button><button id="batch" disabled>Run 10 seeds</button></div>
+    <div class="actions" style="margin-top:8px"><button id="pause" disabled>Pause</button><button class="danger" id="cancel" disabled>Cancel</button><button id="reset">Reset</button></div>
+    <p class="hint">Pause and cancel stop control at a runtime checkpoint. An in-flight GPT request may take up to the configured API timeout to return. Credentials are loaded only from the local environment.</p>
+    <h2 style="margin-top:26px">Action notes &amp; tools</h2>
+    <div class="notes" id="notes"><p class="hint">No actions yet.</p></div>
+    <p class="hint">Only available short explanations and tool calls appear here.</p>
+  </aside>
+  <section class="panel full">
+    <div class="bar"><h2 style="margin:0">Experiment records</h2><span class="count" id="record-count">Loading…</span></div>
+    <div class="table-scroll"><table><thead><tr><th>Run</th><th>Mode</th><th>Decision source</th><th>Seed</th><th>Status</th><th>Success</th><th>Artifacts</th></tr></thead><tbody id="records"></tbody></table></div>
+  </section>
+</main>
+<footer>OpenOcto V0.1 · Local embodied AI laboratory · No results are inferred from GPT self-reports.</footer>
+<script>
+  const $=id=>document.getElementById(id);
+  let benchmarkInstruction=$('instruction').value, lastFrame=-1, current={}, noteSignature='', polling=false;
+  const showError=message=>{$('error').textContent=message;$('error').style.display=message?'block':'none'};
+  async function api(path,options={}){const response=await fetch(path,{...options,headers:{'Content-Type':'application/json',...options.headers}});let value;try{value=await response.json()}catch{value={detail:response.statusText}}if(!response.ok)throw Error(typeof value.detail==='string'?value.detail:JSON.stringify(value.detail));return value}
+  function changeMode(){const mode=$('mode').value;$('instruction').readOnly=mode!=='sandbox';if(mode!=='sandbox')$('instruction').value=benchmarkInstruction;$('model-label').textContent=mode==='assistant'?'API model (unused in Assistant)':'GPT API model';$('model').disabled=mode==='assistant'||current.active;$('batch').disabled=mode!=='benchmark'||current.active;$('mode-notice').textContent=mode==='engineering'?'Engineering tests validate physics and control. They do not count as GPT autonomy or benchmark results.':mode==='assistant'?'External assistant (Codex). The current chat chooses image targets and sends one action at a time. No OpenAI API calls. Independently scored, outside the official API benchmark.':mode==='sandbox'?'Exploratory run. A modified instruction has no official benchmark score.':'Fixed LAB-001 benchmark. Ten-seed batches use exactly seeds 1000–1009 and one model/backend configuration.'}
+  $('mode').onchange=changeMode;
+  async function start(batch){showError('');try{await api('/api/start',{method:'POST',body:JSON.stringify({mode:$('mode').value,seed:Number($('seed').value),instruction:$('instruction').value,model:$('model').value||null,batch,viewer:$('viewer').checked})});await poll()}catch(error){showError(error.message)}}
+  $('start').onclick=()=>start(false);$('batch').onclick=()=>start(true);
+  for(const op of ['cancel','reset'])$(op).onclick=async()=>{showError('');try{await api('/api/'+op,{method:'POST'});await poll()}catch(error){showError(error.message)}};
+  $('pause').onclick=async()=>{showError('');try{await api('/api/'+(current.state==='paused'?'resume':'pause'),{method:'POST'});await poll()}catch(error){showError(error.message)}};
+  const seconds=value=>(Number(value)||0).toFixed(1)+' s';
+  async function poll(){if(polling)return;polling=true;try{const s=await api('/api/status');current=s;if(s.active&&$('mode').value!==s.mode){$('mode').value=s.mode;changeMode()}$('state').textContent=s.state==='waiting_for_operator'?'waiting for external assistant':s.state.replaceAll('_',' ');$('steps').textContent=(s.control_steps||0).toLocaleString();$('calls').textContent=s.model_calls||0;$('sim').textContent=seconds(s.simulated_seconds);$('wall').textContent=seconds(s.wall_seconds);$('latency').textContent=seconds(s.inference_seconds);$('backend').textContent=s.backend||'MuJoCo';$('budget').style.width=Math.min(100,100*(s.control_steps||0)/(s.control_step_budget||1))+'%';$('budget-label').textContent=`${s.control_steps||0} / ${s.control_step_budget||0} physics steps consumed`;
+    $('start').disabled=s.active;$('batch').disabled=s.active||$('mode').value!=='benchmark';$('pause').disabled=!s.controllable||s.state==='cancelling';$('cancel').disabled=!s.controllable||s.state==='cancelling';$('reset').disabled=s.active;$('pause').textContent=s.state==='paused'?'Resume':'Pause';for(const id of ['mode','seed','instruction','viewer'])$(id).disabled=s.active;$('model').disabled=s.active||$('mode').value==='assistant';
+    $('api-status').textContent=`API key: ${s.api_key_configured?'configured':'not configured'} · Paid execution: ${s.paid_api_enabled?'enabled':'disabled'}`;
+    $('trial-progress').textContent=(s.batch&&s.trial_index?`Trial ${s.trial_index} / ${s.trial_count} · `:'')+`Seed ${s.seed} · Current trial measurements`;
+    $('external-progress').hidden=s.mode!=='assistant';$('external-progress').textContent=`External assistant (Codex)${s.external_operator_model?' · '+s.external_operator_model:''} · ${s.external_decisions||0} submitted decisions · ${seconds(s.external_waiting_seconds)} recorded waiting · No API calls`;
+    if(s.frame_version>0&&s.frame_version!==lastFrame){lastFrame=s.frame_version;$('frame').src='/api/frame.png?v='+s.frame_version;$('frame').hidden=false;$('empty').hidden=true}else if(!s.frame_version){lastFrame=-1;$('frame').hidden=true;$('empty').hidden=false}
+    const signature=JSON.stringify(s.notes);if(signature!==noteSignature){noteSignature=signature;$('notes').replaceChildren();for(const n of s.notes){const div=document.createElement('div');div.className='note';const name=document.createElement('b');name.textContent=n.kind;const pre=document.createElement('pre');pre.textContent=JSON.stringify(n.payload,null,2);div.append(name,pre);$('notes').append(div)}if(!s.notes.length){const p=document.createElement('p');p.className='hint';p.textContent='No actions yet.';$('notes').append(p)}$('notes').scrollTop=$('notes').scrollHeight}
+    $('result').textContent=s.termination_reason?`Termination: ${s.termination_reason}. Independent success: ${s.success===null||s.success===undefined?'not scored':s.success?'yes':'no'}.`:'';
+  }catch(error){$('state').textContent='Connection unavailable';showError(error.message)}finally{polling=false}}
+  async function records(){try{const entries=await api('/api/artifacts');$('record-count').textContent=entries.length+' recent records';$('records').replaceChildren();for(const entry of entries){const tr=document.createElement('tr');for(const key of ['run_id','mode','operator','seed','status','success']){const td=document.createElement('td');td.textContent=entry[key]===null?'not scored':String(entry[key]);tr.append(td)}const td=document.createElement('td');const report=document.createElement('a');report.href=entry.report_url;report.target='_blank';report.rel='noopener';report.textContent='Report / JSON';td.append(report);for(const [url,label] of [[entry.video_url,'Video'],[entry.rerun_url,'Rerun']]){if(url){td.append(document.createTextNode(' · '));const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent=label;td.append(link)}}tr.append(td);$('records').append(tr)}if(!entries.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=7;td.textContent='No finalized experiments recorded. Start a trial to create genuine artifacts.';tr.append(td);$('records').append(tr)}}catch(error){$('record-count').textContent='Records unavailable'}}
+  api('/api/config').then(c=>{$('model').value=c.model||'';$('seed').value=c.seed||1000;benchmarkInstruction=c.benchmark_instruction;$('instruction').value=benchmarkInstruction;changeMode()}).catch(error=>showError(error.message));
+  poll();records();setInterval(poll,700);setInterval(records,5000);
+</script>
+</body></html>
