@@ -138,10 +138,17 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path, 
                 and _number(r.get("control_steps")) and r["control_steps"] > 0]
     scored = [(path, r) for path, r in executed
               if r.get("status") in SCORABLE_STATUSES and isinstance(r.get("success"), bool)]
-    inconsistent_scores = [r.get("run_id") for _, r in scored
-                           if (r["status"] == "success") != r["success"]]
-    if inconsistent_scores:
-        issues.append("A trial status disagrees with its recorded independent success result")
+    for _, record in external:
+        status, success = record.get("status"), record.get("success")
+        if status in SCORABLE_STATUSES:
+            truth = record.get("privileged_evaluation")
+            if (not isinstance(success, bool) or (status == "success") is not success
+                    or not isinstance(truth, dict) or truth.get("success") is not success):
+                issues.append("Scored status disagrees with the independent evaluator result")
+                break
+        elif success is not None:
+            issues.append("Unscored outcomes must not claim a task success or failure")
+            break
     compatible = homogeneous and identity_valid and zero_api_calls and not issues
     successes = sum(r["success"] is True for _, r in scored)
     completed = compatible and complete_seed_set and len(scored) == expected_count

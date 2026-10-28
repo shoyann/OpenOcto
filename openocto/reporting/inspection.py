@@ -41,6 +41,18 @@ def engineering_compatibility(records: list[dict]) -> dict:
         issues.append("Only engineering records may contribute to the engineering summary")
     if len(signatures) > 1:
         issues.append("Recorded engineering configuration (including viewer) differs; successes cannot be pooled")
+    scored_statuses = {"success", "task_failure", "budget_exhausted"}
+    for record in records:
+        status, success = record.get("status"), record.get("success")
+        if status in scored_statuses:
+            truth = record.get("privileged_evaluation")
+            if (not isinstance(success, bool) or (status == "success") is not success
+                    or not isinstance(truth, dict) or truth.get("success") is not success):
+                issues.append("Scored status disagrees with the independent evaluator result")
+                break
+        elif success is not None:
+            issues.append("Unscored outcomes must not claim a task success or failure")
+            break
     compatible = bool(records) and homogeneous_protocol and len(signatures) == 1 and not issues
     return {
         **physics,
@@ -48,7 +60,8 @@ def engineering_compatibility(records: list[dict]) -> dict:
         "recorded_trials": len(records), "homogeneous_configuration": compatible,
         "homogeneous_scenario_protocol": homogeneous_protocol,
         "recorded_viewer_settings": [json.loads(value) for value in sorted({json.dumps(record.get("viewer")) for record in records})],
-        "successes": sum(record.get("success") is True for record in records) if compatible else None,
+        "successes": sum(record.get("status") in scored_statuses and record.get("success") is True
+                         for record in records) if compatible else None,
         "validation_issues": issues,
     }
 

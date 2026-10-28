@@ -173,6 +173,49 @@ def test_mixed_modes_and_invalid_records_keep_columns_without_pooling(tmp_path):
     assert "verification" in " ".join(compare_runs(tmp_path, [p.name for p in paths])["validation_issues"])
 
 
+@pytest.mark.parametrize("mode", ["assistant", "engineering"])
+@pytest.mark.parametrize("fault", ["status_conflict", "evaluator_conflict", "evaluator_missing",
+                                 "missing_scored_success", "unscored_true", "unscored_false"])
+def test_manifest_valid_contradictory_outcomes_cannot_contribute_successes(tmp_path, mode, fault):
+    def contradict(record):
+        if fault == "status_conflict":
+            record["status"] = "task_failure"
+        elif fault == "evaluator_conflict":
+            record["privileged_evaluation"]["success"] = False
+        elif fault == "evaluator_missing":
+            record["privileged_evaluation"].pop("success")
+        elif fault == "missing_scored_success":
+            record["success"] = None
+        else:
+            record.update(status="cancelled", success=fault == "unscored_true")
+
+    paths = [recorded_fixture(tmp_path, "lab002", 2000, mode=mode),
+             recorded_fixture(tmp_path, "lab002", 2001, mode=mode, change=contradict)]
+    before = hashes(tmp_path)
+    result = compare_runs(tmp_path, [path.name for path in paths])
+    assert all(row["verification"]["valid"] for row in result["runs"])
+    assert not result["pooling_allowed"]
+    assert result["summary"]["successes"] is None
+    assert any("evaluator result" in issue or "Unscored outcomes" in issue
+               for issue in result["validation_issues"])
+    assert hashes(tmp_path) == before
+
+
+@pytest.mark.parametrize("mode", ["assistant", "engineering"])
+@pytest.mark.parametrize("status", ["cancelled", "safety_abort", "technical_abort"])
+def test_unscored_outcome_may_retain_incomplete_physical_evaluation(tmp_path, mode, status):
+    def interrupt(record):
+        record.update(status=status, success=None)
+        record["privileged_evaluation"]["success"] = False
+
+    paths = [recorded_fixture(tmp_path, "lab002", 2000, mode=mode),
+             recorded_fixture(tmp_path, "lab002", 2001, mode=mode, change=interrupt)]
+    result = compare_runs(tmp_path, [path.name for path in paths])
+    assert result["pooling_allowed"]
+    assert result["summary"]["successes"] == 1
+    assert result["runs"][1]["outcome_type"] == "unscored_" + status
+
+
 def test_historical_lab001_is_readable_without_backfilled_fingerprint(tmp_path):
     paths = [recorded_fixture(tmp_path, "lab001", seed, legacy=True) for seed in (1000, 1001)]
     before = hashes(tmp_path)

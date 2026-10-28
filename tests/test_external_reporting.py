@@ -21,7 +21,8 @@ def _trial(root, seed, *, status="success", **overrides):
                "model_calls": 0, "http_requests": 0, "successful_model_responses": 0, "api_cost_usd": 0.,
                "manipulation_attempts": 4, "recovery_actions": 0, "live_model": False,
                "provenance": {"source_sha256": "b" * 64, "asset_sha256": "a" * 64},
-               "privileged_evaluation": {"scoring_version": "lab001-stability-v2"}, **overrides}
+               "privileged_evaluation": {"scoring_version": "lab001-stability-v2",
+                                         "success": status == "success"}, **overrides}
     recorder.finish(metrics)
     return recorder.path
 
