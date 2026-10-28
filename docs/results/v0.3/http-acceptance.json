@@ -1,0 +1,38 @@
+{
+  "schema": "openocto-http-acceptance-v0.3",
+  "server": "installed wheel on loopback",
+  "scenario_ids": [
+    "external-relocation",
+    "lab001",
+    "lab002",
+    "lab003"
+  ],
+  "verified_engineering_runs": 7,
+  "compatible_lab003_selection": {
+    "physics_compatibility_basis": "recorded_physics",
+    "physics_configuration_verified": true,
+    "homogeneous_physics_configuration": true,
+    "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+    "physics_validation_issues": [],
+    "schema": "openocto-engineering-compatibility-v1",
+    "recorded_trials": 4,
+    "homogeneous_configuration": true,
+    "homogeneous_scenario_protocol": true,
+    "recorded_viewer_settings": [
+      false
+    ],
+    "successes": 4,
+    "validation_issues": []
+  },
+  "incompatible_lab001_lab002_issues": [
+    "Scenario, protocol, seed set or budgets differ; legacy and scenario-aware records cannot be pooled",
+    "Recorded physics/scenario configurations differ; incompatible physics cannot be pooled",
+    "Recorded engineering configuration (including viewer) differs; successes cannot be pooled"
+  ],
+  "security_rejections": {
+    "traversal": 404,
+    "cross_origin_compare": 403
+  },
+  "original_files_unchanged": 56,
+  "browser_interactions": "recorded separately; this file is HTTP evidence only"
+}

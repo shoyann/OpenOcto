@@ -17,53 +17,13 @@ import sys
 from openocto.config import Settings
 from openocto.evaluation.runner import run_episode
 from openocto.reporting import verify_run
-from openocto.reporting.protocol import batch_protocol, physics_compatibility
+from openocto.reporting.inspection import engineering_compatibility
 from openocto.scenarios import get_scenario, list_scenarios
 
 
 def write_new(path: Path, payload: dict) -> None:
     with path.open("x", encoding="utf-8") as handle:
         handle.write(json.dumps(payload, indent=2) + "\n")
-
-
-def engineering_compatibility(records: list[dict]) -> dict:
-    """Read-only gate for finalized result.json records, including viewer state.
-
-    Missing historical viewer settings stay unknown; they are not inferred as
-    False or pooled with either explicitly recorded viewer setting.
-    """
-    _, issues, homogeneous_protocol = batch_protocol(records)
-    physics = physics_compatibility(records)
-    issues.extend(physics["physics_validation_issues"])
-    keys = (
-        "mode", "backend", "backend_version", "robot", "model", "decision_source",
-        "scenario_id", "scenario_revision", "scoring_version", "benchmark_protocol",
-        "scene_revision", "instruction", "task_instruction", "physics_dt",
-        "physics_timestep_seconds", "control_step_budget", "viewer", "render_width", "render_height",
-    )
-    signatures = {
-        json.dumps({**{key: record.get(key) for key in keys},
-                    "asset_sha256": (record.get("provenance") or {}).get("asset_sha256"),
-                    "evaluator_version": (record.get("privileged_evaluation") or {}).get("scoring_version")},
-                   sort_keys=True, separators=(",", ":"))
-        for record in records
-    }
-    if not records:
-        issues.append("No finalized engineering records were supplied")
-    if any(record.get("mode") != "engineering" for record in records):
-        issues.append("Only engineering records may contribute to the engineering summary")
-    if len(signatures) > 1:
-        issues.append("Recorded engineering configuration (including viewer) differs; successes cannot be pooled")
-    compatible = bool(records) and homogeneous_protocol and len(signatures) == 1 and not issues
-    return {
-        **physics,
-        "schema": "openocto-engineering-compatibility-v1",
-        "recorded_trials": len(records), "homogeneous_configuration": compatible,
-        "homogeneous_scenario_protocol": homogeneous_protocol,
-        "recorded_viewer_settings": [json.loads(value) for value in sorted({json.dumps(record.get("viewer")) for record in records})],
-        "successes": sum(record.get("success") is True for record in records) if compatible else None,
-        "validation_issues": issues,
-    }
 
 
 def verify_recording(run_dir: Path) -> dict:

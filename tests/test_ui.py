@@ -313,3 +313,33 @@ def test_frame_revision_stays_monotonic_when_polling_misses_reset_gap(tmp_path, 
     assert service.frame_png() is None
     service.on_frame(np.ones((8, 8, 3), dtype=np.uint8), 0.)
     assert service.status()["frame_version"] > second["frame_version"]
+
+
+def test_reset_and_restart_clear_previous_operator_measurements(tmp_path, monkeypatch):
+    from openocto.config import Settings
+    import openocto.ui.app as ui
+    service = DashboardService(Settings(output_dir=tmp_path, scenario_id="lab003"))
+    service._preview = lambda: None
+    service._run = lambda *args: None
+    monkeypatch.setattr(ui.threading, "Thread", lambda target, args=(), **kwargs:
+                        SimpleNamespace(start=lambda: target(*args), is_alive=lambda: False))
+    stale = dict(mode="assistant", external_decisions=4, external_waiting_seconds=70.,
+                 external_operator_model="previous operator", high_level_attempts=7,
+                 manipulation_attempts=4, recovery_actions=2, token_usage={"total_tokens":100},
+                 backend_version="old backend", trial_index=3, trial_count=4)
+    service._state.update(stale)
+    reset = service.reset(scenario_id="lab002")
+    assert reset["mode"] == "engineering"
+    assert reset["external_operator_model"] is None
+    for key in ("external_decisions", "external_waiting_seconds", "high_level_attempts",
+                "manipulation_attempts", "recovery_actions"):
+        assert reset[key] == 0
+    for key in ("backend_version", "token_usage", "trial_index", "trial_count"):
+        assert reset[key] is None
+    service._state.update(stale)
+    started = service.start(StartRequest(mode="engineering", scenario_id="lab002"))
+    for key in ("external_decisions", "external_waiting_seconds", "high_level_attempts",
+                "manipulation_attempts", "recovery_actions"):
+        assert started[key] == 0
+    for key in ("backend_version", "token_usage", "trial_index", "trial_count"):
+        assert started[key] is None

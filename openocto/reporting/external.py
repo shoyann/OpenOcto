@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
+from .outcomes import SCORABLE_STATUSES, validate_outcome
 from .recorder import _canonical, _page, _write_json, sanitize, verify_run
 from .protocol import batch_protocol, physics_compatibility
 
@@ -21,7 +22,6 @@ CONFIG_KEYS = (
     "max_no_progress_calls", "viewer", "render_width", "render_height",
     "scenario_id", "scenario_revision", "scoring_version", "benchmark_protocol",
 )
-SCORABLE_STATUSES = frozenset({"success", "task_failure", "budget_exhausted"})
 TOTAL_KEYS = (
     "control_steps", "external_decisions", "external_waiting_seconds", "simulated_seconds",
     "wall_seconds", "manipulation_attempts", "recovery_actions", "model_calls", "http_requests",
@@ -138,10 +138,11 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path, 
                 and _number(r.get("control_steps")) and r["control_steps"] > 0]
     scored = [(path, r) for path, r in executed
               if r.get("status") in SCORABLE_STATUSES and isinstance(r.get("success"), bool)]
-    inconsistent_scores = [r.get("run_id") for _, r in scored
-                           if (r["status"] == "success") != r["success"]]
-    if inconsistent_scores:
-        issues.append("A trial status disagrees with its recorded independent success result")
+    for _, record in external:
+        outcome = validate_outcome(record)
+        if not outcome["valid"]:
+            issues.extend(outcome["issues"])
+            break
     compatible = homogeneous and identity_valid and zero_api_calls and not issues
     successes = sum(r["success"] is True for _, r in scored)
     completed = compatible and complete_seed_set and len(scored) == expected_count

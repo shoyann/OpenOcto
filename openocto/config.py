@@ -61,6 +61,8 @@ class Settings(BaseModel):
 
     @classmethod
     def from_env(cls, **overrides: object) -> Settings:
+        from openocto.scenarios.plugins import environment_plugin_selectors, load_scenario_plugins
+        load_scenario_plugins(environment_plugin_selectors())
         values: dict[str, object] = {}
         mapping = {
             "OPENOCTO_SCENARIO": "scenario_id",

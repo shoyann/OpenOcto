@@ -1,0 +1,907 @@
+{
+  "schema": "openocto-v0.3-validation-v1",
+  "tested_runtime_commit": "6cb6cd1586798f16326be1b7d8e05337fa7ed357",
+  "test_suites": [
+    {
+      "name": "offline_full",
+      "passed": 292,
+      "failures": 0,
+      "errors": 0,
+      "deselected": 1,
+      "seconds": 284.551,
+      "junit_source": "evidence/v03-review-final-pytest.xml",
+      "junit_sha256": "5d608bae93e09dfa6203cbe690d5f286dba365d398ffcb1eeaafecf9dba0b590"
+    },
+    {
+      "name": "cpu_ci_selection",
+      "passed": 281,
+      "failures": 0,
+      "errors": 0,
+      "deselected": 12,
+      "seconds": 71.418,
+      "junit_source": "evidence/v03-review-cpu-pytest.xml",
+      "junit_sha256": "e99883e9317aedc8b2250aece9b95e0dc28ebbcdf06f336c494846529d3b3f4f"
+    },
+    {
+      "name": "ui_followup",
+      "passed": 57,
+      "failures": 0,
+      "errors": 0,
+      "deselected": 0,
+      "seconds": 0.853,
+      "junit_source": "evidence/v03-ui-followup-pytest.xml",
+      "junit_sha256": "52d35214d65528cb5a79449d3207714cdc5b3f1cde9f545b767b2ccc10202dcf"
+    }
+  ],
+  "ruff": "All checks passed!",
+  "historical_published_files": {
+    "baseline": "18eb334",
+    "historical_files": 164,
+    "all_unchanged": true,
+    "files": [
+      {
+        "path": "docs/execution-report.md",
+        "sha256": "9104897ee2e0d661ba92d70663fb3bcb8de46701347e5ccd837c810f1553ca13",
+        "unchanged": true
+      },
+      {
+        "path": "docs/media/README.md",
+        "sha256": "db0af58e796556b16004065c6d5263da09ca1eb8293743a41281e922dde0fde7",
+        "unchanged": true
+      },
+      {
+        "path": "docs/media/lab001-astra-demo.mp4",
+        "sha256": "bef2f223e46ff19d443d98529a3c3f81b1e3ce7c5ad98caf11e16750afa0b585",
+        "unchanged": true
+      },
+      {
+        "path": "docs/media/lab001-astra-final.png",
+        "sha256": "cc434e15083f25bc8772e41540913e48f8ed7a1bf6ddcf2b0eb3678f97d75d66",
+        "unchanged": true
+      },
+      {
+        "path": "docs/media/lab001-astra-poster.png",
+        "sha256": "3a7a41574cb9e97204147bc8a611c143bb4c9fb22e9e8d749d599ccd0d5305f5",
+        "unchanged": true
+      },
+      {
+        "path": "docs/media/lab001-astra-preview.gif",
+        "sha256": "21baa8888e8560111116592315b2d380a0261da9fb14c46fbae26b9ffcc30484",
+        "unchanged": true
+      },
+      {
+        "path": "docs/media/provenance.json",
+        "sha256": "882e00b41c997567df0545f358546a004994d73b2e1716b324eb7ae6181a0ded",
+        "unchanged": true
+      },
+      {
+        "path": "docs/media/v0.2/README.md",
+        "sha256": "406145d52eba98ee882361809a3003747a01d8accbb5945c091e2eb72ee4e969",
+        "unchanged": true
+      },
+      {
+        "path": "docs/media/v0.2/lab002-engineering-demo.mp4",
+        "sha256": "5c6c482edcc7a95118bb0c0f3b4767368685a12bd1f87afab52d6bd06cc2f7ad",
+        "unchanged": true
+      },
+      {
+        "path": "docs/media/v0.2/lab002-engineering-final.png",
+        "sha256": "44c24c648d65312ab44b21ce07351e492fc745c1c6db49789b0def4e6242291c",
+        "unchanged": true
+      },
+      {
+        "path": "docs/media/v0.2/lab002-engineering-initial.png",
+        "sha256": "20458fac05e8b14df279a1f9cc9f2e7e7f6372d30f86ab2b35863d674974ee92",
+        "unchanged": true
+      },
+      {
+        "path": "docs/media/v0.2/lab002-engineering-preview.gif",
+        "sha256": "11edda8871a80c5ddcc2aad872d2c44eb07e4d0dced5c4ce6331501335912228",
+        "unchanged": true
+      },
+      {
+        "path": "docs/media/v0.2/provenance.json",
+        "sha256": "29f5bd01c344fcba64c33c15f28b268a3d1add1916b848a6b3424ddfeaa28e82",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/README.md",
+        "sha256": "9eaca9497f86d059645e9d8fe99f92deba97795c7e224bc496f50f1f4fed3a94",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/astra-20261028.json",
+        "sha256": "1fc4b37f15153ef8f4dd25fb7dff1aa7b6f943fa5fe890f3fb0308c961e0d51c",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/operator-provenance.json",
+        "sha256": "295a52655596c88c1f9931da5f6b956e3bd2455acfa458e2649749924d7a4ef1",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/pr1-physics-compatibility.json",
+        "sha256": "8f56903f3069cae04d506897846308e8def87e7e92b7b3035bb871282ba448f6",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/release-validation.json",
+        "sha256": "d2d40c33f5b3fc0ff107312d85463362fdbbb801889d17588924cd028a38f7fd",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/rerun-audits/20261028T073946Z-assistant-1000-a2130609.json",
+        "sha256": "9c3c186d60ee09378465dd177bb26129dba4bbb261e72c4aaf8ffb7407b3119c",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/rerun-audits/20261028T074213Z-assistant-1001-c0e3d166.json",
+        "sha256": "938e32ce834ffbb6eb08e994d13041cf3ce187678ef494c0922a42aa1908b15b",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/rerun-audits/20261028T074505Z-assistant-1002-4fa1c2ee.json",
+        "sha256": "2497f6776db941042406e5a8cd3ee23053402ef702b3f51c02e00ecfc6da984e",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/rerun-audits/20261028T074740Z-assistant-1003-56415359.json",
+        "sha256": "d7aaccb056caa6f54d973c908508ce21d9e02791590fc1fe75d51f74638b9f13",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/rerun-audits/20261028T075002Z-assistant-1004-38544b40.json",
+        "sha256": "a4b5a555b96c8c3179792631d4af7bd2526c161e655997129b7e995d9068917d",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/rerun-audits/20261028T075232Z-assistant-1005-4505892f.json",
+        "sha256": "daa64aa395c2e4d88e03d44fe399428dcfdb8cf3d64e25e1d7caad7b8e0438b0",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/rerun-audits/20261028T075531Z-assistant-1006-82688f80.json",
+        "sha256": "7a4cc9727fada1aa7823877ad90dc98b72defd9d3b758087b32df28728be2045",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/rerun-audits/20261028T075816Z-assistant-1007-ba3e6672.json",
+        "sha256": "253aa9bcf66adb22ae8d36e7c535c627864b3e02d143802f43ef08eb9e30ee1f",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/rerun-audits/20261028T080609Z-assistant-1008-60833850.json",
+        "sha256": "b2eab6655221db793377a5ffad0d30eec6bf78e84da9b406236f9658757f4d73",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/rerun-audits/20261028T080834Z-assistant-1009-8f2fe922.json",
+        "sha256": "465f37a799bbeb24a5049c6ba19456a872c1f334695257337b97b2a0869ec968",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/README.md",
+        "sha256": "f826a8c38cb9607089f2723ba4e85b485fb249b0d2b1eb82f6ba6a4df9a25b72",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/comparisons/commonrunner-pre-review.json",
+        "sha256": "9500402b4bfdf74a7ce264943de25283d07d89c394232ddb1db041b7b3073006",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/comparisons/commonrunner-reviewed.json",
+        "sha256": "b29d41da1aaddd18d4bcd590248cbaae12ce74cc72f1edf4ccfc65e13a09811e",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/comparisons/lab001-extraction.json",
+        "sha256": "3db6ee6206abef328c215693bbb0efc3a6ec8e2db1db071622f863e05efb018e",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/diagnostics/viewer-derived-state.json",
+        "sha256": "2de7f4f7aa08abecb846d03750933a5a820e4e12281d764a61c06a406320aa99",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/export-manifest.json",
+        "sha256": "a494e8835ed04af6744fd13fbcdddd7b3a84696d825cea00f0403f8fc5b5cfb7",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/export_evidence.py",
+        "sha256": "e20679573eef949b20397887d15f6a07d781cbab9b6454da1243238c5ea62a4d",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/index.json",
+        "sha256": "037dab0940edaad6c3e185776e34d96b53a0a3935f8c7e0003afd8647e72f7b5",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/initial-lab002-controller/summary.json",
+        "sha256": "dcfea1174908e4c6978109a0409ff8dca0c3f091f8e0e527b0d65096ab5a157f",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/initial-lab002-controller/trials/2000/evaluator.json",
+        "sha256": "388a38cea38aa3f440386b2050d257b37335c4c20387e3a1a86bfd7b3289d307",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/initial-lab002-controller/trials/2000/result.json",
+        "sha256": "47e16d0ce979bb5a3b94aae24705a304fa98722c89447f1034c90602c0dbb974",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/initial-lab002-controller/trials/2001/evaluator.json",
+        "sha256": "46ac6aa3924e8c133b8130ea6ac79477b7dcf805d88d6d73bbb54dd7ba6cd21a",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/initial-lab002-controller/trials/2001/result.json",
+        "sha256": "228611670b668b8b2cde933a773203321931324b8afe29d2f60e7017cdb7b113",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/initial-lab002-controller/trials/2002/evaluator.json",
+        "sha256": "55d0beff79de32379b178de6cad69fdf353d83a546ccbb198873e4cc125232a0",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/initial-lab002-controller/trials/2002/result.json",
+        "sha256": "cec00a71e44c02fcf8cb03c683b21a6dffc11234ed87c33ab2a3d4b6d16ad796",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/summary.json",
+        "sha256": "6c9c5028644994cc17f4277049171a84166759b21efe4bac8dd38e10270bcfa8",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1000/evaluator.json",
+        "sha256": "880338f49682fd950d9f618e104fcdce409985d892f443b5bf1ab578663af96c",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1000/result.json",
+        "sha256": "77b433e52da96b1de262100e3c51a2ae435a8b252d19f457087025c05038de25",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1001/evaluator.json",
+        "sha256": "0ec9b90ae9a5937440856c600d9c432f2eae17e264034e7f45658548fb2d44ae",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1001/result.json",
+        "sha256": "446f7ba77fc73fe2cde82b3091cd9b9d9510d5115a0d0d2de219c7a604a193f5",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1002/evaluator.json",
+        "sha256": "234734c066be8cd72bdaef8de0562c5be1445a73e6aed558de1abae0d42d300f",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1002/result.json",
+        "sha256": "e87ffb68db72cc5b4b251d18091abaf8004979e0bb301b50cc664b708009ff0d",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1003/evaluator.json",
+        "sha256": "c99319b72a27b182de3868d05b1e3b1b007ed8b92ddf186832b057052de04dcc",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1003/result.json",
+        "sha256": "85fde275a4b64b48df8e2c32f5689c20b57f7a7f2fb8680a460356a9667acebb",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1004/evaluator.json",
+        "sha256": "280833cb3f570ad9f47b41167d0ec35747b44b8e1f29efdc504a6c0f1eb3cd8a",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1004/result.json",
+        "sha256": "d81253c1a84a52a6dc8f68ee32bffdbbd255bb8906c255f6da502349388d6207",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1005/evaluator.json",
+        "sha256": "d57f964b288c63a2930c516f2899ce7a64f3147a6c8349691257d179d861bdee",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1005/result.json",
+        "sha256": "7624f4fbdacba337b6d5c530249dd29a585def03ababcb3c9fd1e7e5d366911a",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1006/evaluator.json",
+        "sha256": "47a7a7225e455144f45c071b8a00683718adbde9caa4d379451e058c9a185dae",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1006/result.json",
+        "sha256": "a2d553d48b8c6df2f796a97484b31013e4f006d28186ef35473173e0f6cdd61d",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1007/evaluator.json",
+        "sha256": "d8fd644f45d46cb06ce1af71d128e9980724501e92c27f92d1947b30bb1a2c7b",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1007/result.json",
+        "sha256": "81ea32bf5976ad776c3f443b2056b722fd3efbacf11050d59699ed5df76131de",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1008/evaluator.json",
+        "sha256": "32c8e27d2bcd289aac3d17225b4824c82e86bbf71ce4ead831853ead0a497001",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1008/result.json",
+        "sha256": "462c03ae474766a7b569ebb6874ad4a85fcfb219af117aa4fed357d77191c650",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1009/evaluator.json",
+        "sha256": "51875e82dcb3ad99c011a636ab3fb2a3d55c4674ab90db78b721556d35b9e676",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/post-extraction-lab001/trials/1009/result.json",
+        "sha256": "ba813da0525619b70850746d3e2ac0d43c99972e3687737ce93120726ebb55cb",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/summary.json",
+        "sha256": "bb5036409603a8753a682b42a33254c74b200536caae0a239848cf69f2ab4d3a",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1000/evaluator.json",
+        "sha256": "bf4db380187cd885f42345d569e3df985130feb8baecd6175d88430ae0a16965",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1000/result.json",
+        "sha256": "ad08bd51135f86c2d48ad7428c305576080ff3f3cada9d2e9d442723d5776c80",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1001/evaluator.json",
+        "sha256": "b989b5d276de5729987f429129126248ac3ab14c467911bab152dc2cab63fcf5",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1001/result.json",
+        "sha256": "6e9043cc0453366433a6b44e82747d85aee1dd8ddd9ef38dfd6ea91b5fa368a9",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1002/evaluator.json",
+        "sha256": "0823d2f4727fb57fef539bc1a91f38530f4b83c01d1a538b3c3c8dc8b0dff608",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1002/result.json",
+        "sha256": "81cad1f510d2efd41906357d97a45e610c622257da1f67bd065d7d6789bb843e",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1003/evaluator.json",
+        "sha256": "684493e07c366993765f15e399112ba0347e5a29d6a5ae286c8e26ece0f32cf5",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1003/result.json",
+        "sha256": "38d633ec7f6a2e29bc6a1c69b643aef36dc9d6620f7776026c1b79ecf94df944",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1004/evaluator.json",
+        "sha256": "4122f2932048688ad1e046a1edde822d3713499755fc9edf14c303831000c06a",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1004/result.json",
+        "sha256": "6fd93bdf24b5b1989976fdd1af7269f1d7be68df93fa006d60b29b2cede534a1",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1005/evaluator.json",
+        "sha256": "d18688fd5a4750877e319d523bf62999f9af41501caaa9eb05831ff676c82d44",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1005/result.json",
+        "sha256": "480e4b359b3c02af3a02e45350644150d3ca4b746c4436b94954ac41181db9bd",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1006/evaluator.json",
+        "sha256": "1d1859a23cbe17683bdd2bc0c076579076c47f2c2298e97beb121bc1433da024",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1006/result.json",
+        "sha256": "607d0c0535bd8958e9bbb61cc5f6301b034bc0c5cb20bb30d49bbc58b12bb2da",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1007/evaluator.json",
+        "sha256": "0de64c56e2d4a72b9d67257c187dbe46cf04544f461b72458708acdbb8bc7e64",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1007/result.json",
+        "sha256": "8e6a2f9397637b54566f1029d145ecc90762a73157e0a5629b1a7b6ebde4d5ba",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1008/evaluator.json",
+        "sha256": "ff6febcc075862a0c82f3bb285c9932970f80de027e11a1044889bd479d55ec0",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1008/result.json",
+        "sha256": "0d6f7befeea817dca230ebbfe41a90ea3394332c636210a649971644de44da37",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1009/evaluator.json",
+        "sha256": "1ce5429900aaaeec07df739ca31c44754a40032ef45cd9a8a738a973894c6703",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-migration-lab001/trials/1009/result.json",
+        "sha256": "0cea1b9d5c016b7b4bb025ebf5ed922775b2c37f9a51aeab373b40eaceb7b634",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab001/summary.json",
+        "sha256": "05525adedea9e532282486e4a4890a48fd2b06f5a45ce722fa0e2b50f1b97a9f",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab001/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/config.json",
+        "sha256": "059cd7c9ee3345901d499da25096187e756d045e448d504763a7d4936d3bce57",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab001/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/evaluator.json",
+        "sha256": "e55bc9a0d30d2418cd1571a0f32087ed4ff96241d0c3b7a0b65ef0b3d3cb5a08",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab001/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/provenance.json",
+        "sha256": "fc95a16222c657f7bf3d714a70f3def3a3fc08e7c42c261598e2f8c1f20b06ef",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab001/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/result.json",
+        "sha256": "10473b3e8dd022e425f1f1b2b7d1cd6c866f2c81eaa3fabcb0873b8d4324ae31",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab001/trials/20261028T101600Z-lab001-engineering-1000-2b4c0c8b/verification.json",
+        "sha256": "fdc0335e731e28d1a0254c81d6ab8f80d509a2c5d7e0759d85fe40c900ef88cc",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/summary.json",
+        "sha256": "31ff73817f71892e3c4fec6d4d161af3c3a9f97753579dcf47ccd219d7ec3c11",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101805Z-lab002-engineering-2000-f93891a3/config.json",
+        "sha256": "1313f6b8fee6166986b3bf919c0344e4106bc4d80b5c7fcae6cbf10022fc5c6d",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101805Z-lab002-engineering-2000-f93891a3/evaluator.json",
+        "sha256": "5844e44cebc06104f4dcddd62af6fb933f0adaa091b96b857491265575d4c3ce",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101805Z-lab002-engineering-2000-f93891a3/provenance.json",
+        "sha256": "6612998dc8019c96474d8870a049f910afd0938bb42b1a7df6472489a3b04ad4",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101805Z-lab002-engineering-2000-f93891a3/result.json",
+        "sha256": "8edadf638e701ef5000435452ca76f75263808351a42f79ffba90348016ef02a",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101805Z-lab002-engineering-2000-f93891a3/verification.json",
+        "sha256": "14aab4c43b8160ed78217218db7f8a0283f55c60503920d0411b8e7e96b07509",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101843Z-lab002-engineering-2001-f3fc59d8/config.json",
+        "sha256": "886399d7a95a7c08d77f210aad8e997032aced3822584601789fa3e1cf62a1ff",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101843Z-lab002-engineering-2001-f3fc59d8/evaluator.json",
+        "sha256": "6a1cb0909bec41a28a79142f04ff7f4e498abacf26848ec81d5f445249d508c1",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101843Z-lab002-engineering-2001-f3fc59d8/provenance.json",
+        "sha256": "80d4ecd50fa5cc1dbb0d46052cae904248e616453a02e4d9c5a6bd725a3b1099",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101843Z-lab002-engineering-2001-f3fc59d8/result.json",
+        "sha256": "58797998103169850362643192ad05319b01448ace9569aa05d746d28427de3d",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101843Z-lab002-engineering-2001-f3fc59d8/verification.json",
+        "sha256": "aba4a8915f82507571f867b7467ea1afe55c142bdba3982688af6948c19db090",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101921Z-lab002-engineering-2002-cb43470b/config.json",
+        "sha256": "b65acb7cb2c9b723654738e52d057dc5997ac6387a4b8fd4c0daf8e65813a6e1",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101921Z-lab002-engineering-2002-cb43470b/evaluator.json",
+        "sha256": "c19ac565df9fa9bc3799b02ef8552be74eb3f92d28d87cf7ec367a19cf3be9fd",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101921Z-lab002-engineering-2002-cb43470b/provenance.json",
+        "sha256": "5523b7d619756981bbd2854922d2ce785c30de013009e0f25d5710ffa0344b91",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101921Z-lab002-engineering-2002-cb43470b/result.json",
+        "sha256": "d399c879e3307539c2c651ee38d776036912d48d14346f6b25557ee2a0b8d0fc",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/pre-review-lab002/trials/20261028T101921Z-lab002-engineering-2002-cb43470b/verification.json",
+        "sha256": "8c182cfb1d37b985b222503e217fc35d346a7ae400cc8a06acc15f8b8b34d9b6",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/preservation/v01-historical.json",
+        "sha256": "53e49d796b0ad4a47195d7909d0bb7c1b9f29b12753c02d40056ce6f493a182c",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab001/compatibility-verification.json",
+        "sha256": "f552d1d3ed655e2490ed20b39cfa1a82b360355a9571e77d89082359c3ef98f6",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab001/summary.json",
+        "sha256": "44d601f0fe6ecde6a8639c161a616f8efbcb70ddd5a440880bf37843907b4233",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab001/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/config.json",
+        "sha256": "99048a1626d2e6a58ea4187f6d5732b138f82dda1930eabfc6033032749486f1",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab001/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/evaluator.json",
+        "sha256": "6105a1a269370ce897a0af39f7285385c8f893d723d17f0ae8537f1de8a8e719",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab001/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/provenance.json",
+        "sha256": "7bbe11058659786a7706e84135e5c12a933db4c9c67ae2dbd54e16a256ea6c05",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab001/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/result.json",
+        "sha256": "74bd582f8ec1344e2f6b19830c337313662159aaa08c185d653d4fc346612253",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab001/trials/20261028T103449Z-lab001-engineering-1000-5b18e0f2/verification.json",
+        "sha256": "65c44941e3a7e2ad64717f64647670f67b7082ac3d48fd8a1bbce6fa42c38d98",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/compatibility-verification.json",
+        "sha256": "2f35c6c2cf393898e11aada20342c5e4222e26e809efcd1e87fdc007d95b5367",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/summary.json",
+        "sha256": "0401a983515b06615405ced2049fb230caee51566854d898f90c785acffd2d78",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/config.json",
+        "sha256": "f6a8968f1ce7b8cf15feb67c86710ed8d902ec8999b16d15d9180938a0de148c",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/evaluator.json",
+        "sha256": "8b8a8350cafc065f7a779015cc93d7f4e7ac71f5053ab8b0e90c6a20caac7120",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/provenance.json",
+        "sha256": "c8c88857adbe0088b1cbb50561bcaeb323e7e358755dcc961db3c6638dcbe980",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/result.json",
+        "sha256": "22067b292d952c5b773fdbb51e6cd750fbf1946604cfbe955d81a2d768ef15b1",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103723Z-lab002-engineering-2000-7fae44a8/verification.json",
+        "sha256": "e60c0c9a6dcd7ee23ccefa4c55822818073fa11d0f75b71370fa6dc0fe9f7655",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/config.json",
+        "sha256": "a256f65abbe4ff978f7ec4840c9429ec906fe462af5a806979c0712dd402023c",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/evaluator.json",
+        "sha256": "e05e39c8f3523e028f35b4b6c0a06cf1d1c3b7133a680b33c129d3f1dea1bbc3",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/provenance.json",
+        "sha256": "09ad8bbc7c649fcf4b124c47552473eb463cfeb7c69c359bf710a205c4a70c57",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/result.json",
+        "sha256": "e336d7cc40ea1277cace69bd208975803974de1e211e58180b001abc8e5c8d72",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103801Z-lab002-engineering-2001-b2ac08cc/verification.json",
+        "sha256": "3f12934a7353cc52d6e2e08d5dcb04cd0cf7ea7102431a28db56b35e5f0362d6",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/config.json",
+        "sha256": "f37a79502741e918529936072564e0cd8de893c3d5331fa3877781de57df7382",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/evaluator.json",
+        "sha256": "f0d2b31d9d52ef6062c483566fcb19c54f241bdcefc02cf23e9449ee3edbdff9",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/provenance.json",
+        "sha256": "0dca66907076d9ddfb6c24bf9a668db4ed236db8a25917ba50b7e194b2b0e45f",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/result.json",
+        "sha256": "258389f7820422bbd5b731eb7f2f5748a54dc383c26342f01ce50212c5138412",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/reviewed-lab002/trials/20261028T103840Z-lab002-engineering-2002-3991ab59/verification.json",
+        "sha256": "7e0639c41ec78d00d24638d62b7da0b257cfc74ee8369900250c2c1297821d42",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/tagged-v01-commonrunner/summary.json",
+        "sha256": "c50f6fddcf49f764239d5be62b716aae9540504f1bae22ef681bf2085c7c7d44",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/tagged-v01-commonrunner/trial/config.json",
+        "sha256": "40bea62d55fe51fb62da2879baf65afc2fa78b5d37b17e5a459ba5df35525c07",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/tagged-v01-commonrunner/trial/evaluator.json",
+        "sha256": "763415d8647df571d7f47a4f5c1a05aa3f6002037b9e1f66efbe52253338d0b6",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/tagged-v01-commonrunner/trial/provenance.json",
+        "sha256": "2691288d7a723ecd8535ac24ddd9f121ccf0d19cdb4a3403ee0bd3f157ad0d86",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/tagged-v01-commonrunner/trial/result.json",
+        "sha256": "38c53261ad39a226312f26778701ca3a5134fc284baf0ed4216d49b1255887ad",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/tagged-v01-commonrunner/trial/verification.json",
+        "sha256": "5f20538f41e24db1e18ca02e6c77773eb99548d1791ad5d38be922631f937605",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/post-fix/1-lab001-preview.png",
+        "sha256": "710cf8dd39ffd3216771758bb25782aa60dbddfd4625ad8a8f17c39e82be7d7c",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/post-fix/2-lab002-preview.png",
+        "sha256": "79fc518602b707831ccc2131682f25e0fe3477849e88a70c7ca07659621cc40f",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/post-fix/3-lab001-preview.png",
+        "sha256": "3a7a41574cb9e97204147bc8a611c143bb4c9fb22e9e8d749d599ccd0d5305f5",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/post-fix/4-lab002-preview.png",
+        "sha256": "a59a3fabafef0f196b9cfc47e7c348fe8c201a30401dc15d3c60574a61dadc55",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/post-fix/cancelled-trial/config.json",
+        "sha256": "4432f4d7d80b5252bb955afdef32fa30b6fba6676f011f79d3ef59473aa88fe2",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/post-fix/cancelled-trial/evaluator.json",
+        "sha256": "c6fd4ff61d5c091056192a0856bdd24839f46f85e015f68b6c5922823dfef361",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/post-fix/cancelled-trial/provenance.json",
+        "sha256": "d7c3818147dee96e6717854c760f3a04f758dae75623e26003e9f853b4a59c41",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/post-fix/cancelled-trial/result.json",
+        "sha256": "1c39152c34c86e521a22ff129585a4f71ee55ab81a7e8af6e7cac9cce027af38",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/post-fix/cancelled-trial/verification.json",
+        "sha256": "d5e1155a42dc9bfa52984c0b70da0e0e2301de7eb84989a9a726cfb0ed4ee645",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/post-fix/summary.json",
+        "sha256": "58ac616a72d7532280c0a1cc22ea60b240f0b7dffadebdd2486801dc598097ae",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/pre-fix/cancelled-trial/config.json",
+        "sha256": "83275a55b3d7131b4c1a988ab74d29970e7c24003af759f21fce4cfb8e12fef3",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/pre-fix/cancelled-trial/evaluator.json",
+        "sha256": "e435165682737235625e4b38247c8f6c17bfd7c3f7b6941413973f5137b1c77d",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/pre-fix/cancelled-trial/provenance.json",
+        "sha256": "e3018f16e118f8d6372f0d37a0dc10b0bdee4c6de9c7b3e05f6f495ca4447c6e",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/pre-fix/cancelled-trial/result.json",
+        "sha256": "7b355d9ee1cf1ea5a4843688701ddc8520c22a220309c476f302fad78a1d705b",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/pre-fix/cancelled-trial/verification.json",
+        "sha256": "f800c33fc2c9d35c454264f15da1f86f4b9079fb1c6e1aad3f7a2f736643ff0c",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/pre-fix/lab001-preview.png",
+        "sha256": "3a7a41574cb9e97204147bc8a611c143bb4c9fb22e9e8d749d599ccd0d5305f5",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/pre-fix/lab002-preview.png",
+        "sha256": "20458fac05e8b14df279a1f9cc9f2e7e7f6372d30f86ab2b35863d674974ee92",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/ui/pre-fix/summary.json",
+        "sha256": "ec4badcc61ea2ec292b439776d09129259470417e2d7998ee4b4a434b0f9ab3a",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/validation/cpu-tests/pytest.xml",
+        "sha256": "d68533471b23b989c77818627b6126fbc681d41279f16132578f59357779d200",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/validation/cpu-tests/summary.json",
+        "sha256": "d0159d439e32384a55b783674f92a49eb705083c07aa6eb3545c7666ec7e67da",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/validation/full-tests/pytest.xml",
+        "sha256": "5ff4bc8aacaf260f9f4398ffb3ef6ddfe852f1c78a1b285997b3f3e6ca822bf8",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/validation/full-tests/summary.json",
+        "sha256": "74d77314a05135b470ea86ebf26e138bc381f1d01241eb07d0dd703b92ba3896",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/validation/ruff.json",
+        "sha256": "0a7a296925425d27977a55dcc4fb5d8f894eb6d8235d8c380c96e79a808966ef",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/v0.2/validation/wheel/summary.json",
+        "sha256": "f730a336531c1ed89920833f98a682f6ba10fe4da6703cd9ccbfd7e1f9ab569a",
+        "unchanged": true
+      },
+      {
+        "path": "docs/results/validation-20261028.json",
+        "sha256": "f7a0e531d39d6610ab701c6e25f55e74594c1c9215dd6e29c63d08cfd8145fab",
+        "unchanged": true
+      },
+      {
+        "path": "docs/v0.2-execution-report.md",
+        "sha256": "77f6ed5762b3f222b58315c7c9691f4f1cb968ea72fddb28de4d6965e5e72597",
+        "unchanged": true
+      }
+    ]
+  },
+  "historical_raw_runs_verified": 15,
+  "historical_raw_verification_sha256": "a1dedf0e67336780a6a9098114b0a92b7e9dfac831e4727853a5fd0b84a40fe8",
+  "installed_wheels": [
+    {
+      "purpose": "physical_acceptance",
+      "path": "dist/v03-reviewed/openocto-0.3.0-py3-none-any.whl",
+      "sha256": "05514bc0a62a5afb97cbff06dae3266de7022dd3bed2086af62d3c9e13b5a71b",
+      "bytes": 5150416
+    },
+    {
+      "purpose": "ui_followup",
+      "path": "dist/v03-final-ui/openocto-0.3.0-py3-none-any.whl",
+      "sha256": "b1014f39af3c2c607066ee93588976cde17ed54418a9e6eff7e544c3c25a3541",
+      "bytes": 5150474
+    },
+    {
+      "purpose": "final_reporting_review",
+      "path": "dist/v03-final-review/openocto-0.3.0-py3-none-any.whl",
+      "sha256": "b27013d0afdddb643c55cbe4bf3bc71bc38751ba8cefa6171e8880c48f051bf9",
+      "bytes": 5151216
+    }
+  ],
+  "packaged_runtime_files_changed_after_physical_acceptance": [
+    "openocto/reporting/external.py",
+    "openocto/reporting/inspection.py",
+    "openocto/ui/app.py"
+  ],
+  "wheel_followup": "UI and reporting review wheels reinstalled into the same isolated environment. Physical runs retained byte-for-byte; final HTTP acceptance and compatible browser comparison rechecked. Package metadata is not part of runtime comparison.",
+  "independent_review": "Rejected contradictory status/success/evaluator claims in engineering and external aggregation. Added 18 regressions. All 15 real engineering records still valid, four real Astra records still form a compatible complete batch. Historical records retain existing source-based compatibility rules.",
+  "paid_api_calls": 0,
+  "live_api_validation": "UNVERIFIED; paid test excluded",
+  "native_replay": "Native RRD format validated; CLI loaded recording in a loopback-bound Rerun process and native window appeared. Native visual playback UNVERIFIED because capture targeted unrelated foreground content.",
+  "hosted_ci": {
+    "head_sha": "9cbe873bfb746cc13e9058b3de23c4f9d41bc52f",
+    "run_id": 40704249741,
+    "conclusion": "success",
+    "url": "https://github.com/shoyann/OpenOcto/actions/runs/40704249741",
+    "workflow": "Tests",
+    "runner": "ubuntu-24.04",
+    "selection": "not live_api and not rendering",
+    "latest_pr_checks": "https://github.com/shoyann/OpenOcto/pull/2/checks",
+    "note": "This captures the published runtime/evidence commit. Later documentation-only commits receive the same workflow; current PR checks are authoritative for their head."
+  }
+}

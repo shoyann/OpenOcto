@@ -1,0 +1,67 @@
+{
+  "schema": "openocto-selected-public-actions-v1",
+  "derivation": "Selected tool_call/tool_result events and public fields; not a complete hash chain",
+  "original_events": {
+    "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132500Z-lab002-engineering-2000-878f23dd/events.jsonl",
+    "sha256": "41885f7ad0e1f79c6e4dc95d420bbbaa61a630c5cdaeefe3b173202459bc59df",
+    "bytes": 2324144
+  },
+  "omitted": [
+    "control steps",
+    "images",
+    "privileged scores",
+    "grounded world coordinates",
+    "full transcript",
+    "nonpublic metadata"
+  ],
+  "events": [
+    {
+      "original_sequence": 5,
+      "original_event_sha256": "a29e07388ccebe13854cc1f2676b3df7a5d36896d2600ac144502b0d44dac38a",
+      "original_previous_hash": "13b3b2dac984037d5db7088bde94a9361615b3d0f1f3c84592eacdf57776988b",
+      "timestamp_utc": "2026-10-28T13:25:02.148805+00:00",
+      "wall_seconds": 1.633873812003003,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_script_NOT_GPT",
+        "target": {
+          "bbox": [
+            0.431924882629108,
+            0.6179540709812108,
+            0.4788732394366197,
+            0.6617954070981211
+          ],
+          "point": [
+            0.45539906103286387,
+            0.639874739039666
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 1970,
+      "original_event_sha256": "fbca8347a867a125e7ccc43faff3730653890d50e8be332fec5ddbfb1a44026c",
+      "original_previous_hash": "f74be18e9b22c44b4ac82b91583a4b45022c63007338d84f11847908ec64724a",
+      "timestamp_utc": "2026-10-28T13:25:19.294225+00:00",
+      "wall_seconds": 18.77929293100169,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "place",
+        "policy": "engineering_script_NOT_GPT",
+        "target": {
+          "bbox": [
+            0.6040688575899843,
+            0.2359081419624217,
+            0.755868544600939,
+            0.4363256784968685
+          ],
+          "point": [
+            0.6799607158410161,
+            0.33610636748706046
+          ]
+        }
+      }
+    }
+  ]
+}

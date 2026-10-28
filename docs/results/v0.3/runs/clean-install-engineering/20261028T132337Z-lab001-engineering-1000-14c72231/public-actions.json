@@ -1,0 +1,115 @@
+{
+  "schema": "openocto-selected-public-actions-v1",
+  "derivation": "Selected tool_call/tool_result events and public fields; not a complete hash chain",
+  "original_events": {
+    "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132337Z-lab001-engineering-1000-14c72231/events.jsonl",
+    "sha256": "5221f1503351b39a1d04ca4584cffa632787b4fb4c76e2784bda05f2e1b984b2",
+    "bytes": 4252696
+  },
+  "omitted": [
+    "control steps",
+    "images",
+    "privileged scores",
+    "grounded world coordinates",
+    "full transcript",
+    "nonpublic metadata"
+  ],
+  "events": [
+    {
+      "original_sequence": 5,
+      "original_event_sha256": "463b33e5a29edce850556d561eea5d87905e1d75a2a0c1a1d5bb08113edd3e85",
+      "original_previous_hash": "7d0c295120f40d59c2986454476b90baf11aa84553f95843e12e36771ecaf6aa",
+      "timestamp_utc": "2026-10-28T13:23:38.942825+00:00",
+      "wall_seconds": 1.5444677750019764,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_script_NOT_GPT",
+        "target": {
+          "bbox": [
+            0.4381846635367762,
+            0.6471816283924844,
+            0.47417840375586856,
+            0.6951983298538622
+          ],
+          "point": [
+            0.45620598591549294,
+            0.6712691992245751
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 1936,
+      "original_event_sha256": "04536fd3d02593f9c9deb7e70b0c1c4a79ccfb8a9613c1566d1e44fa50899e30",
+      "original_previous_hash": "9129a5799a820cd5349ce597c7d88598af4dd5153efd6b829eddc13841df6465",
+      "timestamp_utc": "2026-10-28T13:23:53.419320+00:00",
+      "wall_seconds": 16.020962947000953,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "place",
+        "policy": "engineering_script_NOT_GPT",
+        "target": {
+          "bbox": [
+            0.6040688575899843,
+            0.6137787056367432,
+            0.7636932707355243,
+            0.826722338204593
+          ],
+          "point": [
+            0.681998742629752,
+            0.7177182805165598
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 4551,
+      "original_event_sha256": "4c2ec13246918a9c0446a28e2f5c4b89ad4f8b3a3d39c3f6f499ff72d014decd",
+      "original_previous_hash": "1086eafd4fdae0425d1def5e1b147c3201957fc91cb7b0c220bec9dab19c85fd",
+      "timestamp_utc": "2026-10-28T13:24:13.569949+00:00",
+      "wall_seconds": 36.171593900002335,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_script_NOT_GPT",
+        "target": {
+          "bbox": [
+            0.41784037558685444,
+            0.3048016701461378,
+            0.45539906103286387,
+            0.35281837160751567
+          ],
+          "point": [
+            0.43643560710669244,
+            0.32834836555823904
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 6484,
+      "original_event_sha256": "8ec9af559225b71dfed593cf4186eaf648f12dd1a54ae2091767d6281943dd7b",
+      "original_previous_hash": "ecaa5284fa72211de8f887f3ef55c2ca8fb04257e0915540511f9377e8ae257d",
+      "timestamp_utc": "2026-10-28T13:24:30.896735+00:00",
+      "wall_seconds": 53.498379340999236,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "place",
+        "policy": "engineering_script_NOT_GPT",
+        "target": {
+          "bbox": [
+            0.6025039123630673,
+            0.1732776617954071,
+            0.7636932707355243,
+            0.3862212943632568
+          ],
+          "point": [
+            0.6819622024675878,
+            0.28223171286231585
+          ]
+        }
+      }
+    }
+  ]
+}

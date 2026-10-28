@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "openocto"
-version = "0.2.0"
+version = "0.3.0"
 description = "A real, action-budgeted embodied AI laboratory by Rozooka Industries"
 requires-python = ">=3.11,<3.13"
 license = "MIT"

@@ -1,0 +1,119 @@
+{
+  "schema": "openocto-selected-public-actions-v1",
+  "derivation": "Selected tool_call/tool_result events and public fields; not a complete hash chain",
+  "original_events": {
+    "source_path": "runs/v0.3-development/lab003-design1/20261028T130629Z-lab003-engineering-3001-9b585468/events.jsonl",
+    "sha256": "1068d493ef78df108a08353bdb524076f631ad87263128c379ba320c90b672ea",
+    "bytes": 4798290
+  },
+  "omitted": [
+    "control steps",
+    "images",
+    "privileged scores",
+    "grounded world coordinates",
+    "full transcript",
+    "nonpublic metadata"
+  ],
+  "events": [
+    {
+      "original_sequence": 5,
+      "original_event_sha256": "84415d3c6c2b04c8bcc55019f01b763fb3c31e0fae9625cc8e1897261a47f85d",
+      "original_previous_hash": "d5bdde929ad081fbf004573a221394ef289d9a58257a19c157fe11dddd7e9640",
+      "timestamp_utc": "2026-10-28T13:06:30.956671+00:00",
+      "wall_seconds": 1.2076691790025507,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Pick the initially nearer red, comparing only visible RGB-D surfaces.",
+        "target": {
+          "bbox": [
+            0.41471048513302033,
+            0.2964509394572025,
+            0.46322378716744916,
+            0.34237995824634654
+          ],
+          "point": [
+            0.43910724832619835,
+            0.3197288888122063
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 1970,
+      "original_event_sha256": "8a129ca0b310779e2319c1892f6e6848c5424a6f54ce55003352be25bdb101aa",
+      "original_previous_hash": "ff391a3b173df086657136e14c5f5f0dcc821fbc56d77f4c2c7c5f3c8c46aaea",
+      "timestamp_utc": "2026-10-28T13:06:45.355481+00:00",
+      "wall_seconds": 15.606480039001326,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "place",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Place the held red onto the visible blue pad.",
+        "target": {
+          "bbox": [
+            0.6087636932707355,
+            0.6200417536534447,
+            0.7511737089201878,
+            0.8079331941544885
+          ],
+          "point": [
+            0.679977209281365,
+            0.7139986993455069
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 5173,
+      "original_event_sha256": "94184778ac95eb98609549dd17d2463f766969d464f0b9e5daef19569986b81a",
+      "original_previous_hash": "4dfcd1419fcf7f3c47c3c680d14cb39eda65bb834ec8114a624d912b93a346aa",
+      "timestamp_utc": "2026-10-28T13:07:10.104391+00:00",
+      "wall_seconds": 40.35538875900238,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Pick the remaining red at its remembered initial image location.",
+        "target": {
+          "bbox": [
+            0.41784037558685444,
+            0.6617954070981211,
+            0.46635367762128327,
+            0.7056367432150313
+          ],
+          "point": [
+            0.4420625221218253,
+            0.6836848935519411
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 7138,
+      "original_event_sha256": "40ef1da54585405ad4711368eb768d069aadf094b215f771fe3375e360d1a715",
+      "original_previous_hash": "d559b254c9210dd93998d018d2d49a1e2d20de469c9bd92f7979108bb9759859",
+      "timestamp_utc": "2026-10-28T13:07:27.266495+00:00",
+      "wall_seconds": 57.51749450600255,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "place",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Place the held red onto the visible yellow pad.",
+        "target": {
+          "bbox": [
+            0.6087636932707355,
+            0.19206680584551147,
+            0.7496087636932708,
+            0.37995824634655534
+          ],
+          "point": [
+            0.679194733619106,
+            0.2860011799945539
+          ]
+        }
+      }
+    }
+  ]
+}

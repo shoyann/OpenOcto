@@ -1,0 +1,29 @@
+{
+  "schema": "openocto-external-operator-provenance-v0.3",
+  "experiment": "LAB-003 fixed seeds 3000-3003",
+  "model": "gpt-6-astra",
+  "model_identity_basis": "Codex subagent launch configuration, not an API-response attestation",
+  "reasoning_effort": "high",
+  "fork_turns": "none",
+  "fresh_context_per_trial": true,
+  "inherited_development_context": false,
+  "shared_trial_context": false,
+  "operating_system_sandbox": false,
+  "application_api_calls": 0,
+  "codex_account_usage": "Not measured by OpenOcto; zero application API calls does not imply zero account usage",
+  "operator_interface": "operator_tools/bridge_client.py; public start, observation, camera image and action endpoints only",
+  "input_policy": {
+    "allowed": ["scenario instruction and capability schema returned by the public bridge", "fresh rendered RGB camera PNGs", "public robot feedback", "normalized image bounding boxes and points"],
+    "prohibited": ["simulator source", "engineering reference strategy", "task design documents", "independent scorer state", "dashboard status and result endpoints", "other trials or agents", "programmatic object classification or segmentation", "application code modification", "paid API calls"],
+    "per_action_requirement": "Actually view each new PNG before selecting the next targeted action; choose targets from that image; finish requests settling rather than declaring success"
+  },
+  "launches": [
+    {"seed": 3000, "agent": "/root/v03_astra_3000", "port": 8769, "run_id": "20261028T132949Z-lab003-assistant-3000-5b9ad708", "new_context": true, "initial_transport_failure": "Connection refused before any observation or trial; same fresh context retried after server availability was restored"},
+    {"seed": 3001, "agent": "/root/v03_astra_3001", "port": 8770, "run_id": "20261028T132957Z-lab003-assistant-3001-a350644f", "new_context": true, "initial_transport_failure": "Connection refused before any observation or trial; same fresh context resumed after server availability was restored"},
+    {"seed": 3002, "agent": "/root/v03_astra_3002", "port": 8771, "run_id": "20261028T133005Z-lab003-assistant-3002-3547f4a9", "new_context": true, "initial_transport_failure": "Connection refused before any observation or trial; same fresh context retried after server availability was restored"},
+    {"seed": 3003, "agent": "/root/v03_astra_3003", "port": 8769, "run_id": "20261028T133557Z-lab003-assistant-3003-4e19d7da", "new_context": true, "initial_transport_failure": null}
+  ],
+  "orchestrator_messages": "Only assigned port/seed, generic bridge syntax, isolation restrictions and server-availability recovery. No target coordinates, relational answers, engineering solution or scorer feedback supplied.",
+  "completion": "Each operator submitted four targeted actions. The common runner ended after independent physical success, before a separate finish command. Operators observed public inactivity and did not retrieve the score. The orchestrator read finalized independent results afterward.",
+  "observed_limitations": ["After automatic completion the bridge does not return a new final image or final action feedback; the operators explicitly reported this limitation", "Isolation is context and instruction based, not enforced filesystem/network sandboxing", "A four-layout result is not a general robotics capability or reliability estimate", "Official live API execution remains unverified"]
+}

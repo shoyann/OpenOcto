@@ -1,0 +1,133 @@
+{
+  "schema": "openocto-selected-public-actions-v1",
+  "derivation": "Selected tool_call/tool_result events and public fields; not a complete hash chain",
+  "original_events": {
+    "source_path": "runs/v0.3-development/lab003-design1/20261028T130838Z-lab003-engineering-3000-a04014b8/events.jsonl",
+    "sha256": "eb726ff966e0751fff05dc5c39fa644778034d8ac0ed943ca478a35a29854905",
+    "bytes": 5046911
+  },
+  "omitted": [
+    "control steps",
+    "images",
+    "privileged scores",
+    "grounded world coordinates",
+    "full transcript",
+    "nonpublic metadata"
+  ],
+  "events": [
+    {
+      "original_sequence": 5,
+      "original_event_sha256": "bf41e8119aa7456b5ea12e47228cff56a85ebf59c93a80c46461508f261fb4a8",
+      "original_previous_hash": "353c13666eeb0fa3d4ed6853f65362641fd58644d1b771eecf5baa828146f4ae",
+      "timestamp_utc": "2026-10-28T13:08:40.049109+00:00",
+      "wall_seconds": 1.4775554129992088,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Pick the initially nearer red, comparing only visible RGB-D surfaces.",
+        "target": {
+          "bbox": [
+            0.40375586854460094,
+            0.6701461377870563,
+            0.4522691705790297,
+            0.7181628392484343
+          ],
+          "point": [
+            0.42791564200014903,
+            0.6950477894706943
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 1970,
+      "original_event_sha256": "9921fb40badfbae7d822a3c101b157b6e2db644b0001fd036949dab930760179",
+      "original_previous_hash": "e21b674c592aa8d20d13550cd052a5bb3bd3a29ccbeff0770ceb9ef1ba6c4266",
+      "timestamp_utc": "2026-10-28T13:09:00.465997+00:00",
+      "wall_seconds": 21.89444445800109,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "place",
+        "policy": "INTENTIONALLY_INCORRECT_ENGINEERING_RGBD_NOT_GPT",
+        "reason": "Negative trial: deliberately use the wrong yellow destination.",
+        "target": {
+          "bbox": [
+            0.6087636932707355,
+            0.19206680584551147,
+            0.7496087636932708,
+            0.37995824634655534
+          ],
+          "point": [
+            0.679194733619106,
+            0.2860011799945539
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 5227,
+      "original_event_sha256": "ca2a0746d3be49450e61f0a815b4b015decebb4c9fcc1b0eb5742aa8c2ac2608",
+      "original_previous_hash": "7db557464afea0bc2010220902cf7521858351a157d4960d9c2b3eb2ec502ffc",
+      "timestamp_utc": "2026-10-28T13:09:34.188207+00:00",
+      "wall_seconds": 55.61665670200091,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Pick the remaining red at its remembered initial image location.",
+        "target": {
+          "bbox": [
+            0.39906103286384975,
+            0.29018789144050106,
+            0.4475743348982786,
+            0.33611691022964507
+          ],
+          "point": [
+            0.4233506861273461,
+            0.3131836450655419
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 7192,
+      "original_event_sha256": "5c35bc02c0941ceca5419ff5f6022d6a674a08b1f87726feed02a8e9485ed0a0",
+      "original_previous_hash": "7dcf571a19a6af5b321e038a4a0bedc33b73181ce555fbfa3073ad84ec97857b",
+      "timestamp_utc": "2026-10-28T13:09:55.009277+00:00",
+      "wall_seconds": 76.43773005500043,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "place",
+        "policy": "INTENTIONALLY_INCORRECT_ENGINEERING_RGBD_NOT_GPT",
+        "reason": "Negative trial: deliberately use the wrong blue destination.",
+        "target": {
+          "bbox": [
+            0.6087636932707355,
+            0.6200417536534447,
+            0.7511737089201878,
+            0.8079331941544885
+          ],
+          "point": [
+            0.679977209281365,
+            0.7139986993455069
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 10443,
+      "original_event_sha256": "5dc3d0951b189d53c6900115c48c47ec972ed3cb3f9ca2cae31494a0be1c7431",
+      "original_previous_hash": "585ef0767c2cf6975b6fb0e33e48d0e9f625770a2efe368c368601424870b8bd",
+      "timestamp_utc": "2026-10-28T13:10:31.147615+00:00",
+      "wall_seconds": 112.57606239500092,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "finish",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Request settling and independent evaluation.",
+        "target": null
+      }
+    }
+  ]
+}

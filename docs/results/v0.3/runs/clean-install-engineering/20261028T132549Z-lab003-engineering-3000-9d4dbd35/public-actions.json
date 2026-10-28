@@ -1,0 +1,119 @@
+{
+  "schema": "openocto-selected-public-actions-v1",
+  "derivation": "Selected tool_call/tool_result events and public fields; not a complete hash chain",
+  "original_events": {
+    "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132549Z-lab003-engineering-3000-9d4dbd35/events.jsonl",
+    "sha256": "f01cc720bf2630fae10aab214e5eb173d70c8787654450535505cfc619367143",
+    "bytes": 4384975
+  },
+  "omitted": [
+    "control steps",
+    "images",
+    "privileged scores",
+    "grounded world coordinates",
+    "full transcript",
+    "nonpublic metadata"
+  ],
+  "events": [
+    {
+      "original_sequence": 5,
+      "original_event_sha256": "6843b1a02267e69044f052ea3284c52addfe80a1398730d55bddb412d11d77b5",
+      "original_previous_hash": "2db1418ea2c20b8d6d0fbc320b95a3ffe451073a8d76fb5af437ee1191a4c790",
+      "timestamp_utc": "2026-10-28T13:25:50.873678+00:00",
+      "wall_seconds": 1.5735557539992442,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Pick the initially nearer red, comparing only visible RGB-D surfaces.",
+        "target": {
+          "bbox": [
+            0.40375586854460094,
+            0.6701461377870563,
+            0.4522691705790297,
+            0.7181628392484343
+          ],
+          "point": [
+            0.42791564200014903,
+            0.6950477894706943
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 1970,
+      "original_event_sha256": "b652de222f1e79db4dfa818d90524940f4bf2bc8d7b9addfbf59f782cb4a19d3",
+      "original_previous_hash": "358e6e3026626cd66b39e43b1fb615d6cc0cfbe075337bfc0dd75b9993dc36f6",
+      "timestamp_utc": "2026-10-28T13:26:09.781589+00:00",
+      "wall_seconds": 20.481462849002128,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "place",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Place the held red onto the visible blue pad.",
+        "target": {
+          "bbox": [
+            0.6087636932707355,
+            0.6200417536534447,
+            0.7511737089201878,
+            0.8079331941544885
+          ],
+          "point": [
+            0.679977209281365,
+            0.7139986993455069
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 4717,
+      "original_event_sha256": "ed26a3d45230e187f4322e5e471da37eddea8ffabf2532bc5aabc9b744ede9f2",
+      "original_previous_hash": "8a193e7436ff03cd67739a8bf166141a87bc76df1cd5f7bc3ea071ce10aa2b89",
+      "timestamp_utc": "2026-10-28T13:26:36.809968+00:00",
+      "wall_seconds": 47.50984350200088,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Pick the remaining red at its remembered initial image location.",
+        "target": {
+          "bbox": [
+            0.39906103286384975,
+            0.29018789144050106,
+            0.4475743348982786,
+            0.33611691022964507
+          ],
+          "point": [
+            0.4233506861273461,
+            0.3131836450655419
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 6682,
+      "original_event_sha256": "56ba47043b506b52e11b1e6345ed9c0634c41b3335bf1a8e8cb2b497a23c87d5",
+      "original_previous_hash": "a0f54029d87c81af5cf95f564c5759a38602537058699b6aa99323989a5e0abf",
+      "timestamp_utc": "2026-10-28T13:26:54.852419+00:00",
+      "wall_seconds": 65.5522920450021,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "place",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Place the held red onto the visible yellow pad.",
+        "target": {
+          "bbox": [
+            0.6087636932707355,
+            0.19206680584551147,
+            0.7496087636932708,
+            0.37995824634655534
+          ],
+          "point": [
+            0.679194733619106,
+            0.2860011799945539
+          ]
+        }
+      }
+    }
+  ]
+}

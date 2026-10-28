@@ -18,7 +18,8 @@ from urllib.parse import quote
 import numpy as np
 from PIL import Image
 
-from .protocol import batch_protocol
+from .outcomes import SCORABLE_STATUSES, validate_outcome
+from .protocol import batch_protocol, validate_external_provenance
 
 
 PUBLIC_CONFIG_KEYS = frozenset({
@@ -292,6 +293,16 @@ def verify_run(run_dir: str | Path) -> dict[str, Any]:
     # Validate recorded snapshots, never reconstruct old runs from current code.
     config = json.loads((root / "config.json").read_text(encoding="utf-8"))
     result = json.loads((root / "result.json").read_text(encoding="utf-8"))
+    validate_external_provenance(result)
+    # Preflight blockers have no physical config; their result still validates
+    # the external source manifest. Executed configs must agree independently.
+    if config.get("physics_fingerprint") is not None:
+        validate_external_provenance(config)
+    config_provenance, result_provenance = config.get("provenance"), result.get("provenance")
+    config_external = config_provenance.get("external_scenario") if isinstance(config_provenance, dict) else None
+    result_external = result_provenance.get("external_scenario") if isinstance(result_provenance, dict) else None
+    if config_external != result_external:
+        raise ValueError("Config and result external scenario provenance disagree")
     if config.get("physics_fingerprint") is not None or result.get("physics_fingerprint") is not None:
         from openocto.physics_fingerprint import validate_physics_fingerprint
         digest = validate_physics_fingerprint(config.get("physics_fingerprint"))
@@ -342,7 +353,7 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protoc
     complete_seeds = all(isinstance(seed, int) and not isinstance(seed, bool) for seed in seeds) and sorted(seeds) == sorted(expected)
     executed = [r for r in benchmark if r.get("live_model") is True and r.get("model_calls", 0) > 0
                 and r.get("successful_model_responses", 0) > 0 and r.get("control_steps", 0) > 0]
-    scored = [r for r in executed if r.get("status") in {"success", "task_failure", "budget_exhausted"}
+    scored = [r for r in executed if r.get("status") in SCORABLE_STATUSES
               and isinstance(r.get("success"), bool)]
     issues = [*protocol_issues, *physics["physics_validation_issues"]]
     if not homogeneous_config:
@@ -369,10 +380,10 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protoc
         if r.get("task_instruction") != instruction or not r.get("control_step_budget") or not r.get("max_output_tokens"):
             issues.append("Executed trials require the fixed task and recorded action/model budgets")
             break
-    for r in scored:
-        truth = r.get("privileged_evaluation")
-        if not isinstance(truth, dict) or truth.get("success") is not r["success"] or (r["status"] == "success") != r["success"]:
-            issues.append("Scored status disagrees with the independent evaluator result")
+    for r in benchmark:
+        outcome = validate_outcome(r)
+        if not outcome["valid"]:
+            issues.extend(outcome["issues"])
             break
     homogeneous = homogeneous_config and scorer_valid and (homogeneous_protocol or not benchmark) and not issues
     successes = sum(r.get("success") is True for r in scored)

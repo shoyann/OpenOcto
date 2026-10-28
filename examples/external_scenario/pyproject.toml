@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openocto-example-relocation"
+version = "0.1.0"
+description = "Independent physical scenario example and starter for OpenOcto"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = "MIT"
+dependencies = ["openocto>=0.3.0,<0.4"]
+
+[project.entry-points."openocto.scenarios"]
+relocation = "openocto_example_relocation.scenario:SCENARIO"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/openocto_example_relocation"]
+

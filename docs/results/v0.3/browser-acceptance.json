@@ -1,0 +1,62 @@
+{
+  "schema": "openocto-v0.3-browser-acceptance-v1",
+  "date": "2026-10-28",
+  "method": "Actual Codex in-app browser interaction through computer-use APIs; separate from HTTP and unit-test evidence",
+  "final_server": "Final reporting-review wheel installed in isolated acceptance environment, listening on 127.0.0.1:8770",
+  "reporting_review_followup": "After the final outcome-consistency patch, reloaded the installed workbench and repeated the compatible two-Astra comparison successfully. Final HTTP checks also repeated; earlier control/media checks used the same UI runtime.",
+  "developer_ui_flow": {
+    "verified_controls": ["scenario selection", "requirements expansion", "start", "pause", "resume", "cancel", "reset", "inspect finalized result", "compare records"],
+    "paused_control_steps": 540,
+    "cancelled_run_id": "20261028T130653Z-lab002-engineering-2000-dfe83053",
+    "cancelled_control_steps": 1540,
+    "cancelled_success": null,
+    "completed_run_id": "20261028T131007Z-lab002-engineering-2000-c52b88c6",
+    "completed_control_steps": 4495
+  },
+  "final_installed_ui_flow": {
+    "external_scenario": "external-relocation",
+    "visible_plugin": "openocto-example-relocation:relocation · v0.1.0 · contract 1",
+    "preview_seed": 4000,
+    "preview_budget": 12000,
+    "reset_display": "Engineering selected; control steps, API calls, simulation/wall/latency zero; no stale assistant decisions or waiting counters",
+    "external_inspection": {
+      "run_id": "20261028T133212Z-external-relocation-engineering-4000-802785f3",
+      "visible_verification": "Manifest and event chain verified · 461 files · 4932 events",
+      "report_opened": true,
+      "report_title": "OpenOcto · EXTERNAL-RELOCATION experiment",
+      "recorded_configuration_and_replay_command_exposed": true
+    },
+    "compatible_comparison": {
+      "run_ids": ["20261028T133557Z-lab003-assistant-3003-4e19d7da", "20261028T132957Z-lab003-assistant-3001-a350644f"],
+      "both_verified": true,
+      "message": "Compatible under the recorded mode-specific rules. This selection does not establish a complete fixed-seed batch.",
+      "classification": "External assistant experiment; excluded from the official API benchmark"
+    },
+    "incompatible_comparison": {
+      "run_ids": ["20261028T132337Z-lab001-engineering-1000-14c72231", "20261028T132500Z-lab002-engineering-2000-878f23dd"],
+      "both_verified": true,
+      "pooling_refused": true,
+      "visible_reasons": ["Scenario, protocol, seed set or budgets differ", "Recorded physics/scenario configurations differ", "Recorded engineering configuration differs"]
+    },
+    "video_playback": {
+      "run_id": "20261028T132949Z-lab003-assistant-3000-5b9ad708",
+      "duration_seconds": 42.95,
+      "observed_current_time_seconds": 7.0718,
+      "paused": false,
+      "ready_state": 4,
+      "actual_frame_visually_inspected": true
+    }
+  },
+  "native_replay": {
+    "cli_loaded_actual_rrd": true,
+    "loopback_listener": true,
+    "native_window_appeared": true,
+    "visual_playback": "UNVERIFIED: Windows capture returned unrelated foreground content; that capture was excluded"
+  },
+  "screenshots": [
+    "../../media/v0.3/workbench-verified.jpg",
+    "../../media/v0.3/external-package-preview.jpg",
+    "../../media/v0.3/workbench-comparison.jpg"
+  ],
+  "limitations": ["Browser observations are recorded acceptance notes, not an automatically replayed browser test suite", "Native RRD validation does not establish verified native visual playback"]
+}

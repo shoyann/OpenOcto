@@ -1,0 +1,67 @@
+{
+  "schema": "openocto-selected-public-actions-v1",
+  "derivation": "Selected tool_call/tool_result events and public fields; not a complete hash chain",
+  "original_events": {
+    "source_path": "runs/v03-workbench-ui-20261028/20261028T131007Z-lab002-engineering-2000-c52b88c6/events.jsonl",
+    "sha256": "87f94a5eea5464b057869722fda408c1e412db8f2955114273eaa79aa643b5eb",
+    "bytes": 2323913
+  },
+  "omitted": [
+    "control steps",
+    "images",
+    "privileged scores",
+    "grounded world coordinates",
+    "full transcript",
+    "nonpublic metadata"
+  ],
+  "events": [
+    {
+      "original_sequence": 5,
+      "original_event_sha256": "a6f5f52003a27135123b7dbf2272dd4b3938ebc3f9e4a7f466fa1e6e4a15f9a9",
+      "original_previous_hash": "fc25e9d7734382c2d8049acb93f62bfe1eef6ea0bd73c3753b6f1a042f1ff71b",
+      "timestamp_utc": "2026-10-28T13:10:07.938799+00:00",
+      "wall_seconds": 0.5508483789999445,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_script_NOT_GPT",
+        "target": {
+          "bbox": [
+            0.431924882629108,
+            0.6179540709812108,
+            0.4788732394366197,
+            0.6617954070981211
+          ],
+          "point": [
+            0.45539906103286387,
+            0.639874739039666
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 1970,
+      "original_event_sha256": "1b35ad9f14cf6f6d010805dd01a874d7427350edfca6e3dd13cdf28170479105",
+      "original_previous_hash": "4b23a2683a6483867af215a3a6f7e4f571857afb2e937bc524a2aa5008508134",
+      "timestamp_utc": "2026-10-28T13:10:32.251773+00:00",
+      "wall_seconds": 24.863829965997866,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "place",
+        "policy": "engineering_script_NOT_GPT",
+        "target": {
+          "bbox": [
+            0.6040688575899843,
+            0.2359081419624217,
+            0.755868544600939,
+            0.4363256784968685
+          ],
+          "point": [
+            0.6799607158410161,
+            0.33610636748706046
+          ]
+        }
+      }
+    }
+  ]
+}

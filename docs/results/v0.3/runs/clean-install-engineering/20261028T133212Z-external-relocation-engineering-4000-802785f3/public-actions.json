@@ -1,0 +1,67 @@
+{
+  "schema": "openocto-selected-public-actions-v1",
+  "derivation": "Selected tool_call/tool_result events and public fields; not a complete hash chain",
+  "original_events": {
+    "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T133212Z-external-relocation-engineering-4000-802785f3/events.jsonl",
+    "sha256": "7b3f33bccfab59c435588e8f8f5719cba52acf212756365c36f1a702d253d771",
+    "bytes": 2324628
+  },
+  "omitted": [
+    "control steps",
+    "images",
+    "privileged scores",
+    "grounded world coordinates",
+    "full transcript",
+    "nonpublic metadata"
+  ],
+  "events": [
+    {
+      "original_sequence": 5,
+      "original_event_sha256": "16593861530ca94c5212b574993d8fd4a8130d38e81d598e20373d635d4f308f",
+      "original_previous_hash": "0109b7ed1108a06f8b75e5b4f7f122bc745c06fcafa2c12d5fd0c9ea7677ab55",
+      "timestamp_utc": "2026-10-28T13:32:13.572711+00:00",
+      "wall_seconds": 1.248867419999442,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_script_NOT_GPT",
+        "target": {
+          "bbox": [
+            0.42566510172143973,
+            0.592901878914405,
+            0.4726134585289515,
+            0.6409185803757829
+          ],
+          "point": [
+            0.44942988205866713,
+            0.6174055876381618
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 1970,
+      "original_event_sha256": "2a71a6d806a1813c4779b871d5f20ae85d5b91f0316d515d881a3992aa49b19f",
+      "original_previous_hash": "c0109d66b3bad8f58ac84ae6e191fac4f9efba99670c8db6feec2b815cb85789",
+      "timestamp_utc": "2026-10-28T13:32:29.501540+00:00",
+      "wall_seconds": 17.177694612000778,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "place",
+        "policy": "engineering_script_NOT_GPT",
+        "target": {
+          "bbox": [
+            0.6040688575899843,
+            0.2359081419624217,
+            0.755868544600939,
+            0.4363256784968685
+          ],
+          "point": [
+            0.6799607158410161,
+            0.33610636748706046
+          ]
+        }
+      }
+    }
+  ]
+}

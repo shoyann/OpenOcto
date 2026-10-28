@@ -1,0 +1,42 @@
+Using Python 3.11.15 environment at: /home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv
+Resolved 39 packages in 15.77s
+Installed 39 packages in 141ms
+ + absl-py==2.5.1
+ + annotated-doc==0.0.5
+ + annotated-types==0.8.0
+ + anyio==4.15.1
+ + attrs==26.1.0
+ + certifi==2026.10.23
+ + click==8.5.0
+ + daqp==0.10.3
+ + etils==1.14.0
+ + fastapi==0.162.0
+ + fsspec==2026.9.0
+ + glfw==2.11.0
+ + h11==0.16.0
+ + httpcore==1.0.9
+ + httpx==0.28.1
+ + idna==3.20
+ + imageio==2.38.1
+ + imageio-ffmpeg==0.6.0
+ + inspect-robots==0.60.0
+ + inspect-robots-agent==0.28.0
+ + mink==0.0.13
+ + mujoco==3.3.7
+ + numpy==2.4.6
+ + opentelemetry-api==1.45.1
+ + pillow==13.0.0
+ + psutil==7.2.2
+ + pyarrow==26.0.0
+ + pydantic==2.14.1
+ + pydantic-core==2.50.1
+ + pyopengl==3.1.10
+ + qpsolvers==4.13.0
+ + rerun-sdk==0.40.0
+ + scipy==1.17.1
+ + starlette==1.10.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+ + uvicorn==0.54.0
+ + websockets==17.3
+ + zipp==4.1.2

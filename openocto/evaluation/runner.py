@@ -171,7 +171,7 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
         "benchmark_protocol": scenario.protocol(settings),
     }
     package_versions = versions()
-    provenance = content_fingerprints()
+    provenance = content_fingerprints(scenario)
     config = settings.public_dict()
     config["provenance"] = provenance
     config["versions"] = package_versions
