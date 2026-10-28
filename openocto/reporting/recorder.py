@@ -297,7 +297,10 @@ def verify_run(run_dir: str | Path) -> dict[str, Any]:
     # the external source manifest. Executed configs must agree independently.
     if config.get("physics_fingerprint") is not None:
         validate_external_provenance(config)
-    if config.get("provenance", {}).get("external_scenario") != result.get("provenance", {}).get("external_scenario"):
+    config_provenance, result_provenance = config.get("provenance"), result.get("provenance")
+    config_external = config_provenance.get("external_scenario") if isinstance(config_provenance, dict) else None
+    result_external = result_provenance.get("external_scenario") if isinstance(result_provenance, dict) else None
+    if config_external != result_external:
         raise ValueError("Config and result external scenario provenance disagree")
     if config.get("physics_fingerprint") is not None or result.get("physics_fingerprint") is not None:
         from openocto.physics_fingerprint import validate_physics_fingerprint

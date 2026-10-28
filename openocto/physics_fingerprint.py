@@ -26,6 +26,27 @@ SCHEMA = "openocto-physics-v1"
 COMPONENTS = ("scenario", "world", "controller", "scorer", "implementation", "runtime")
 
 
+def validate_digest_manifest(value, *, name_key="name", allow_empty=False) -> dict[str, str]:
+    """Validate canonical typed digest rows without treating names as JSON keys."""
+    if not isinstance(value, list) or (not value and not allow_empty):
+        raise ValueError("Digest manifest must be a nonempty list of typed records")
+    result = {}
+    names = []
+    for row in value:
+        if (not isinstance(row, dict) or set(row) != {name_key, "sha256"}
+                or not isinstance(row[name_key], str) or not row[name_key].strip()
+                or not isinstance(row["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", row["sha256"])):
+            raise ValueError("Malformed typed digest manifest record")
+        name = row[name_key]
+        if name in result:
+            raise ValueError("Duplicate name in digest manifest")
+        names.append(name)
+        result[name] = row["sha256"]
+    if names != sorted(names):
+        raise ValueError("Digest manifest records must be sorted by name")
+    return result
+
+
 def _canonical(value) -> bytes:
     def check(item):
         if item is None or type(item) in (str, bool, int):
@@ -58,15 +79,10 @@ def _validate_configuration(configuration) -> None:
     external = configuration["implementation"].get("external_dependencies")
     if external is not None:
         if (not isinstance(external, dict) or set(external) != {"contract_version", "modules", "assets"}
-                or type(external["contract_version"]) is not int or external["contract_version"] != 1
-                or not isinstance(external["modules"], dict) or not external["modules"]
-                or not isinstance(external["assets"], dict)):
+                or type(external["contract_version"]) is not int or external["contract_version"] != 1):
             raise ValueError("Malformed external physical dependency manifest")
-        for group in (external["modules"], external["assets"]):
-            if any(not isinstance(name, str) or not name
-                   or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
-                   for name, digest in group.items()):
-                raise ValueError("Invalid external physical dependency digest")
+        validate_digest_manifest(external["modules"])
+        validate_digest_manifest(external["assets"], allow_empty=True)
     _canonical(configuration)
 
 

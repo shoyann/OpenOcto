@@ -74,8 +74,8 @@ def test_opt_in_precedes_settings_and_exposes_same_registry(installed_plugin, mo
     assert scenario.public_dict()["supported_modes"] == ["benchmark", "sandbox", "assistant", "engineering"]
     provenance = content_fingerprints(scenario)["external_scenario"]
     assert provenance["version"] == "0.1.0"
-    assert f"{PACKAGE}:scene.json" in provenance["assets_sha256"]
-    assert f"{PACKAGE}/reporting.py" in provenance["distribution_files"]
+    assert f"{PACKAGE}:scene.json" in {row["name"] for row in provenance["assets_sha256"]}
+    assert f"{PACKAGE}/reporting.py" in {row["path"] for row in provenance["distribution_files"]}
 
 
 def test_cli_accepts_plugin_on_either_side_of_command(installed_plugin, monkeypatch, capsys):
@@ -193,6 +193,21 @@ def test_live_helper_replacement_changes_dependency_identity(installed_plugin, m
     assert plugins.external_physics_dependencies(scenario, SimpleNamespace()) != before
 
 
+@pytest.mark.parametrize("old,new", [
+    ("Use the visible flat top for pick and the interior of the pad for place.", "Use a different action strategy."),
+    ("Pick the red rectangular block at the centre of its flat top.", "Pick a different visible target."),
+])
+def test_effective_guidance_and_capability_instruction_edits_change_identity(installed_plugin, old, new):
+    root, _ = installed_plugin
+    scenario, = plugins.load_scenario_plugins([SELECTOR])
+    before = plugins.external_physics_dependencies(scenario, SimpleNamespace())
+    path = root / PACKAGE / "scenario.py"
+    original = path.read_text()
+    assert old in original
+    path.write_text(original.replace(old, new))
+    assert plugins.external_physics_dependencies(scenario, SimpleNamespace()) != before
+
+
 @pytest.mark.parametrize("change", ["missing", "wrong_assets", "wrong_modules"])
 def test_recorded_external_provenance_cannot_bypass_dependency_validation(installed_plugin, tmp_path, change):
     from openocto.reporting import verify_run
@@ -208,9 +223,9 @@ def test_recorded_external_provenance_cannot_bypass_dependency_validation(instal
     if change == "missing":
         del fp["configuration"]["implementation"]["external_dependencies"]
     elif change == "wrong_assets":
-        deps["assets"][PACKAGE + ":scene.json"] = "a" * 64
+        deps["assets"][0]["sha256"] = "a" * 64
     else:
-        deps["modules"][PACKAGE + ".world"] = "a" * 64
+        deps["modules"][0]["sha256"] = "a" * 64
     fp = make_physics_fingerprint(fp["configuration"])
     path = recorded_fixture(tmp_path / "runs", scenario.id, 4000,
                             change=lambda row: row.update({**fingerprint_fields(fp), "provenance": provenance}))
@@ -218,3 +233,113 @@ def test_recorded_external_provenance_cannot_bypass_dependency_validation(instal
         verify_run(path)
     record = json.loads((path / "result.json").read_text())
     assert physics_compatibility([record])["homogeneous_physics_configuration"] is False
+
+
+@pytest.mark.parametrize("component,value", [
+    ("configuration", []), ("configuration", None),
+    ("implementation", []), ("implementation", None),
+])
+def test_malformed_physics_containers_are_rejected_without_attribute_errors(tmp_path, component, value):
+    from openocto.reporting import aggregate_external_runs, aggregate_runs, verify_run
+    from openocto.reporting.protocol import physics_compatibility
+    from test_scenario_reporting import recorded_fixture
+
+    def corrupt(row):
+        fingerprint = row["physics_fingerprint"]
+        if component == "configuration":
+            fingerprint[component] = value
+        else:
+            fingerprint["configuration"][component] = value
+
+    path = recorded_fixture(tmp_path / "runs", "lab002", 2000, mode="assistant", change=corrupt)
+    with pytest.raises(ValueError, match="Malformed physics fingerprint"):
+        verify_run(path)
+    with pytest.raises(ValueError, match="Malformed physics fingerprint"):
+        aggregate_runs([path], tmp_path / "official")
+    summary = aggregate_external_runs([path], tmp_path / "external")
+    assert len(summary["invalid_artifacts"]) == 1
+    assert summary["successes"] is None
+    record = json.loads((path / "result.json").read_text())
+    compatibility = physics_compatibility([record])
+    assert compatibility["homogeneous_physics_configuration"] is False
+    assert "Malformed physics fingerprint" in compatibility["physics_validation_issues"][0]
+
+
+def test_secret_named_package_files_and_modules_survive_normal_recording(installed_plugin, tmp_path):
+    """Names are metadata values; actual credential fields are still redacted."""
+    from openocto.embodiments import MujocoEmbodiment
+    from openocto.reporting import RunRecorder, verify_run
+    from openocto.reporting.recorder import sanitize
+    from _physics_fixtures import fingerprint_fields
+
+    root, dist = installed_plugin
+    package = root / PACKAGE
+    (package / "world.py").rename(package / "secrets.py")
+    (package / "scene.json").rename(package / "credentials.json")
+    world_path = package / "secrets.py"
+    world_path.write_text(world_path.read_text().replace("scene.json", "credentials.json"))
+    spec_path = package / "scenario.py"
+    spec_path.write_text(spec_path.read_text().replace("from .world import", "from .secrets import")
+                         .replace(PACKAGE + ".world", PACKAGE + ".secrets")
+                         .replace("scene.json", "credentials.json"))
+    record_path = root / "openocto_example_relocation-0.1.0.dist-info/RECORD"
+    record_path.write_text("\n".join(str(path.relative_to(root)) + ",,"
+                                      for path in root.rglob("*") if path.is_file()))
+    scenario, = plugins.load_scenario_plugins([SELECTOR])
+    settings = Settings(scenario_id=scenario.id, mode="engineering")
+    with scenario.create_world(settings, render=False) as world:
+        body = MujocoEmbodiment(settings, world=world, scenario=scenario)
+        fingerprint = scenario.capture_physics_fingerprint(body)
+    provenance = content_fingerprints(scenario)
+    external = provenance["external_scenario"]
+    assert any(row["path"].endswith("/secrets.py") for row in external["distribution_files"])
+    assert any(row["name"].endswith(".secrets") for row in external["implementation_semantic_sha256"])
+    assert any(row["name"].endswith(":credentials.json") for row in external["assets_sha256"])
+    assert sanitize(fingerprint) == fingerprint
+    assert sanitize(provenance) == provenance
+    recorder = RunRecorder(tmp_path / "runs", {**settings.public_dict(), "provenance": provenance})
+    recorder.record_physics_fingerprint(fingerprint)
+    recorder.finish({**recorder.config, **fingerprint_fields(fingerprint),
+                     "status": "task_failure", "success": False, "control_steps": 0,
+                     "fixture": "unexecuted recorder regression, not physical trial evidence"})
+    assert verify_run(recorder.path)["valid"]
+    assert sanitize({"api_key": "a" * 64, "password": "ordinary-test-value"}) == {
+        "api_key": "[REDACTED]", "password": "[REDACTED]",
+    }
+
+
+@pytest.mark.parametrize("key", ["distribution_files", "implementation_source_sha256",
+                                 "implementation_semantic_sha256", "assets_sha256"])
+def test_external_provenance_rejects_duplicate_digest_names(installed_plugin, key):
+    from openocto.reporting.protocol import validate_external_provenance
+    scenario, = plugins.load_scenario_plugins([SELECTOR])
+    provenance = content_fingerprints(scenario)
+    rows = provenance["external_scenario"][key]
+    rows.append(dict(rows[0]))
+    with pytest.raises(ValueError, match="Duplicate"):
+        validate_external_provenance({"provenance": provenance})
+
+
+@pytest.mark.parametrize("group", ["modules", "assets"])
+def test_physics_dependency_manifest_rejects_duplicate_digest_names(installed_plugin, group):
+    from openocto.physics_fingerprint import make_physics_fingerprint
+    from _physics_fixtures import fingerprint_fixture
+    scenario, = plugins.load_scenario_plugins([SELECTOR])
+    dependencies = plugins.external_physics_dependencies(scenario, SimpleNamespace())
+    dependencies[group].append(dict(dependencies[group][0]))
+    fingerprint = fingerprint_fixture(scenario.id, scenario.revision, scenario.scoring_version)
+    fingerprint["configuration"]["implementation"]["external_dependencies"] = dependencies
+    with pytest.raises(ValueError, match="Duplicate"):
+        make_physics_fingerprint(fingerprint["configuration"])
+
+
+@pytest.mark.parametrize("rows", [
+    {"pkg.module": "a" * 64},
+    [{"name": "pkg.module", "sha256": "not-a-digest"}],
+    [{"name": "pkg.module", "sha256": "a" * 64, "unexpected": True}],
+    [{"name": "pkg.z", "sha256": "a" * 64}, {"name": "pkg.a", "sha256": "b" * 64}],
+])
+def test_digest_manifest_requires_canonical_typed_records(rows):
+    from openocto.physics_fingerprint import validate_digest_manifest
+    with pytest.raises(ValueError):
+        validate_digest_manifest(rows)

@@ -84,6 +84,16 @@ class ScenarioSpec:
             configuration = {**configuration, "implementation": {
                 **configuration.get("implementation", {}), "external_dependencies": dependencies,
             }}
+            # External module names can contain words such as "secrets". Keep
+            # names as values so ordinary artifact credential redaction does not
+            # mistake namespaced physical constants for credential fields.
+            for component in ("controller", "scorer"):
+                section = configuration.get(component, {})
+                constants = section.get("constants") if isinstance(section, dict) else None
+                if isinstance(constants, dict):
+                    configuration[component] = {**section, "constants": [
+                        {"name": name, "value": constants[name]} for name in sorted(constants)
+                    ]}
         return make_physics_fingerprint({
             **configuration,
             "scenario": {"id": self.id, "revision": self.revision,

@@ -72,7 +72,7 @@ class _WithoutDocstrings(ast.NodeTransformer):
         is_spec = (isinstance(node.func, ast.Name) and node.func.id in self.scenario_names
                    or isinstance(node.func, ast.Attribute) and node.func.attr == "ScenarioSpec")
         if is_spec:
-            presentation = {"name", "description", "score_description", "policy_guidance",
+            presentation = {"name", "description", "score_description",
                             "requirements", "safety_constraints"}
             node.keywords = [keyword for keyword in node.keywords if keyword.arg not in presentation]
         return node
@@ -223,6 +223,10 @@ def _source(scenario_id: str):
     return next(((selector, *item) for selector, item in _LOADED.items() if item[0].id == scenario_id), None)
 
 
+def _digest_rows(values: dict[str, str], name_key="name") -> list[dict[str, str]]:
+    return [{name_key: name, "sha256": values[name]} for name in sorted(values)]
+
+
 def scenario_plugin_provenance(scenario_id: str) -> dict | None:
     source = _source(scenario_id)
     if source is None:
@@ -243,9 +247,10 @@ def scenario_plugin_provenance(scenario_id: str) -> dict | None:
     return {"selector": selector, "distribution": distribution.metadata["Name"],
             "version": distribution.version, "entry_point": entry.value,
             "contract_version": spec.contract_version,
-            "distribution_files": files, "implementation_source_sha256": modules,
-            "implementation_semantic_sha256": {name: pair[0] for name, pair in content.items()},
-            "assets_sha256": assets}
+            "distribution_files": _digest_rows(files, "path"),
+            "implementation_source_sha256": _digest_rows(modules),
+            "implementation_semantic_sha256": _digest_rows({name: pair[0] for name, pair in content.items()}),
+            "assets_sha256": _digest_rows(assets)}
 
 
 def external_physics_dependencies(spec: ScenarioSpec, embodiment) -> dict | None:
@@ -267,5 +272,5 @@ def external_physics_dependencies(spec: ScenarioSpec, embodiment) -> dict | None
     if missing:
         raise ScenarioPluginError(f"Undeclared embodiment/world implementation modules: {', '.join(sorted(missing))}")
     return {"contract_version": CONTRACT_VERSION,
-            "modules": {name: _module_content(name)[0] for name in sorted(set(spec.implementation_dependencies))},
-            "assets": {name: _asset_content(name) for name in sorted(set(spec.asset_dependencies))}}
+            "modules": _digest_rows({name: _module_content(name)[0] for name in set(spec.implementation_dependencies)}),
+            "assets": _digest_rows({name: _asset_content(name) for name in set(spec.asset_dependencies)})}

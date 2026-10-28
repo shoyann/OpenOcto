@@ -6,7 +6,7 @@ import math
 import re
 from typing import Any
 
-from openocto.physics_fingerprint import validate_physics_fingerprint
+from openocto.physics_fingerprint import validate_digest_manifest, validate_physics_fingerprint
 
 
 LEGACY_INSTRUCTION = "Identify the red and blue sample vials and place each into the tray matching its color."
@@ -18,8 +18,15 @@ def validate_external_provenance(record: dict[str, Any]) -> None:
     provenance = record.get("provenance")
     external = provenance.get("external_scenario") if isinstance(provenance, dict) else None
     fingerprint = record.get("physics_fingerprint")
-    dependencies = (fingerprint.get("configuration", {}).get("implementation", {}).get("external_dependencies")
-                    if isinstance(fingerprint, dict) else None)
+    dependencies = None
+    if isinstance(fingerprint, dict):
+        configuration = fingerprint.get("configuration")
+        if not isinstance(configuration, dict):
+            raise ValueError("Malformed physics fingerprint configuration")
+        implementation = configuration.get("implementation")
+        if not isinstance(implementation, dict):
+            raise ValueError("Malformed physics fingerprint implementation")
+        dependencies = implementation.get("external_dependencies")
     if external is None and dependencies is None:
         return
     if external is None:
@@ -30,13 +37,15 @@ def validate_external_provenance(record: dict[str, Any]) -> None:
             or any(not isinstance(external.get(key), str) or not external[key].strip()
                    for key in ("selector", "distribution", "version", "entry_point"))):
         raise ValueError("Missing external scenario distribution/contract identity")
+    manifests = {}
     for key in ("distribution_files", "implementation_source_sha256", "implementation_semantic_sha256", "assets_sha256"):
-        group = external.get(key)
-        if (not isinstance(group, dict) or (key != "assets_sha256" and not group)
-                or any(not isinstance(name, str) or not name or not isinstance(digest, str)
-                       or not re.fullmatch(r"[0-9a-f]{64}", digest) for name, digest in group.items())):
-            raise ValueError(f"Malformed external scenario {key}")
-    if set(external["implementation_source_sha256"]) != set(external["implementation_semantic_sha256"]):
+        try:
+            manifests[key] = validate_digest_manifest(external.get(key),
+                                                     name_key="path" if key == "distribution_files" else "name",
+                                                     allow_empty=key == "assets_sha256")
+        except ValueError as exc:
+            raise ValueError(f"Malformed external scenario {key}: {exc}") from exc
+    if set(manifests["implementation_source_sha256"]) != set(manifests["implementation_semantic_sha256"]):
         raise ValueError("External source and semantic dependency sets disagree")
     if dependencies is None:
         # Startup blockers have no physical snapshot. Successful configuration

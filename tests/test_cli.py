@@ -34,3 +34,14 @@ def test_parser_leaves_scenario_defaults_for_configuration_resolution():
     assert args.scenario_id == "lab002"
     assert args.seed is None
     assert args.instruction is None
+
+
+def test_native_replay_listener_stays_on_loopback(monkeypatch, tmp_path):
+    recording = tmp_path / "recording.rrd"
+    recording.write_bytes(b"CLI dispatch fixture, not replay evidence")
+    calls = []
+    monkeypatch.setattr(cli.shutil, "which", lambda name: "/bin/rerun")
+    monkeypatch.setattr(cli.subprocess, "call", lambda command: calls.append(command) or 0)
+    monkeypatch.setattr("sys.argv", ["openocto", "replay", str(recording)])
+    assert cli.main() == 0
+    assert calls == [["/bin/rerun", "--bind", "127.0.0.1", str(recording.resolve())]]

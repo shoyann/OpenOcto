@@ -110,7 +110,7 @@ def main() -> int:
             binary = str(Path(sys.executable).with_name("rerun"))
         if binary is None:
             raise RuntimeError("Rerun is missing; run bash scripts/setup.sh")
-        return subprocess.call([binary, str(recording)])
+        return subprocess.call([binary, "--bind", "127.0.0.1", str(recording)])
     if args.command == "doctor":
         from openocto.diagnostics import write_diagnostics
         print(json.dumps(write_diagnostics(args.output), indent=2))
