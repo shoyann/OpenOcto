@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/openocto-icon.png" width="160" height="160" alt="OpenOcto icon">
+</p>
+
 <h1 align="center">OpenOcto</h1>
 
 <p align="center"><strong>Watch language models turn vision into robot actions.</strong></p>
