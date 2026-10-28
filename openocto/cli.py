@@ -15,8 +15,14 @@ from openocto.config import Settings
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="openocto", description="OpenOcto scenarios • real physics / Inspect Robots")
+    parser.add_argument("--plugin", action="append", default=[], metavar="DISTRIBUTION:ENTRYPOINT",
+                        help="Explicitly trust and load an installed scenario entry point (repeatable)")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("scenarios", help="List registered scenarios, capabilities and benchmark protocols")
+    sub.add_parser("plugins", help="List installed scenario entry point metadata without importing plugins")
+    validate = sub.add_parser("validate-scenario", help="Validate a selected scenario contract; no API calls")
+    validate.add_argument("scenario_id", help="Registered scenario identifier")
+    validate.add_argument("--physics", action="store_true", help="Construct/reset the actual embodiment and capture physics identity; requires rendering")
     doctor = sub.add_parser("doctor", help="Read-only environment diagnostic")
     doctor.add_argument("--output", type=Path)
     verify = sub.add_parser("verify", help="Verify an experiment's artifact manifest and event chain")
@@ -40,13 +46,52 @@ def _parser() -> argparse.ArgumentParser:
         if name == "run":
             command.add_argument("--mode", default="sandbox", choices=["sandbox", "benchmark"])
             command.add_argument("--instruction", help="Task instruction; defaults to the selected scenario")
+    for command in sub.choices.values():
+        command.add_argument("--plugin", dest="command_plugins", action="append", default=[],
+                             metavar="DISTRIBUTION:ENTRYPOINT", help="Explicit trusted scenario entry point (repeatable)")
     return parser
 
 
 def main() -> int:
-    args = _parser().parse_args()
+    parser = _parser()
+    args = parser.parse_args()
     os.environ.setdefault("MUJOCO_GL", "egl")
     os.environ.setdefault("RERUN_ANALYTICS_ENABLED", "false")
+    from openocto.scenarios.plugins import (
+        ScenarioPluginError, available_scenario_plugins, environment_plugin_selectors,
+        load_scenario_plugins, scenario_plugin_provenance,
+    )
+    if args.command == "plugins":
+        print(json.dumps(available_scenario_plugins(), indent=2))
+        return 0
+    try:
+        load_scenario_plugins((*environment_plugin_selectors(), *args.plugin, *args.command_plugins))
+    except ScenarioPluginError as exc:
+        parser.error(str(exc))
+    if args.command == "validate-scenario":
+        from openocto.scenarios import get_scenario
+        try:
+            settings = Settings.from_env(scenario_id=args.scenario_id, allow_paid_api=False)
+            scenario = get_scenario(settings.scenario_id)
+            if scenario.physics_configuration_factory is None:
+                raise ValueError("Scenario requires a physics_configuration_factory")
+            result = {"valid": True, "validation": "static_contract", "scenario": scenario.public_dict(),
+                      "resolved_settings": settings.public_dict(),
+                      "plugin": scenario_plugin_provenance(scenario.id)}
+            if args.physics:
+                from inspect_robots import Scene
+                body = scenario.create_embodiment(settings, checkpoint=lambda: None, on_capture=None)
+                try:
+                    body.reset(Scene(id=f"{scenario.id}-preflight", instruction=settings.instruction, init_seed=settings.seed))
+                    result["physics_fingerprint"] = scenario.capture_physics_fingerprint(body)
+                    result["validation"] = "physical_preflight_not_task_trial"
+                finally:
+                    body.close()
+            print(json.dumps(result, indent=2))
+            return 0
+        except Exception as exc:
+            print(json.dumps({"valid": False, "scenario_id": args.scenario_id, "error": str(exc)}), file=sys.stderr)
+            return 2
     if args.command == "scenarios":
         from openocto.scenarios import list_scenarios
         print(json.dumps([scenario.public_dict() for scenario in list_scenarios()], indent=2))

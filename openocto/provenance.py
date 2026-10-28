@@ -5,7 +5,7 @@ import hashlib
 from pathlib import Path
 
 
-def content_fingerprints() -> dict[str, str | int]:
+def content_fingerprints(scenario=None) -> dict:
     root = Path(__file__).parent
     source, assets = hashlib.sha256(), hashlib.sha256()
     source_count = asset_count = 0
@@ -23,5 +23,11 @@ def content_fingerprints() -> dict[str, str | int]:
             asset_count += 1
         else:
             source_count += 1
-    return {"source_sha256": source.hexdigest(), "source_files": source_count,
-            "asset_sha256": assets.hexdigest(), "asset_files": asset_count}
+    result = {"source_sha256": source.hexdigest(), "source_files": source_count,
+              "asset_sha256": assets.hexdigest(), "asset_files": asset_count}
+    if scenario is not None:
+        from openocto.scenarios.plugins import scenario_plugin_provenance
+        external = scenario_plugin_provenance(scenario.id)
+        if external is not None:
+            result["external_scenario"] = external
+    return result

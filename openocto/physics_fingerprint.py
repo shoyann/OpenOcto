@@ -55,6 +55,18 @@ def _validate_configuration(configuration) -> None:
            or not configuration["scenario"][key].strip()
            for key in ("id", "revision", "scoring_version")):
         raise ValueError("Physics fingerprint requires scenario identity and scoring version")
+    external = configuration["implementation"].get("external_dependencies")
+    if external is not None:
+        if (not isinstance(external, dict) or set(external) != {"contract_version", "modules", "assets"}
+                or type(external["contract_version"]) is not int or external["contract_version"] != 1
+                or not isinstance(external["modules"], dict) or not external["modules"]
+                or not isinstance(external["assets"], dict)):
+            raise ValueError("Malformed external physical dependency manifest")
+        for group in (external["modules"], external["assets"]):
+            if any(not isinstance(name, str) or not name
+                   or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                   for name, digest in group.items()):
+                raise ValueError("Invalid external physical dependency digest")
     _canonical(configuration)
 
 

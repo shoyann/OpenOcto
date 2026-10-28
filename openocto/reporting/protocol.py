@@ -13,6 +13,44 @@ LEGACY_INSTRUCTION = "Identify the red and blue sample vials and place each into
 LEGACY_SEEDS = tuple(range(1000, 1010))
 
 
+def validate_external_provenance(record: dict[str, Any]) -> None:
+    """Cross-check recorded plugin identity without loading installed code."""
+    provenance = record.get("provenance")
+    external = provenance.get("external_scenario") if isinstance(provenance, dict) else None
+    fingerprint = record.get("physics_fingerprint")
+    dependencies = (fingerprint.get("configuration", {}).get("implementation", {}).get("external_dependencies")
+                    if isinstance(fingerprint, dict) else None)
+    if external is None and dependencies is None:
+        return
+    if external is None:
+        raise ValueError("External physical dependencies require recorded plugin provenance")
+    if not isinstance(external, dict):
+        raise ValueError("Malformed external scenario provenance")
+    if (external.get("contract_version") != 1 or type(external.get("contract_version")) is not int
+            or any(not isinstance(external.get(key), str) or not external[key].strip()
+                   for key in ("selector", "distribution", "version", "entry_point"))):
+        raise ValueError("Missing external scenario distribution/contract identity")
+    for key in ("distribution_files", "implementation_source_sha256", "implementation_semantic_sha256", "assets_sha256"):
+        group = external.get(key)
+        if (not isinstance(group, dict) or (key != "assets_sha256" and not group)
+                or any(not isinstance(name, str) or not name or not isinstance(digest, str)
+                       or not re.fullmatch(r"[0-9a-f]{64}", digest) for name, digest in group.items())):
+            raise ValueError(f"Malformed external scenario {key}")
+    if set(external["implementation_source_sha256"]) != set(external["implementation_semantic_sha256"]):
+        raise ValueError("External source and semantic dependency sets disagree")
+    if dependencies is None:
+        # Startup blockers have no physical snapshot. Successful configuration
+        # files also have no result status; only explicit unexecuted results qualify.
+        if (record.get("control_steps") == 0 and record.get("success") is None
+                and record.get("status") in {"blocked", "cancelled", "technical_abort"}):
+            return
+        raise ValueError("External scenario is missing its recorded physical dependencies")
+    expected = {"contract_version": external["contract_version"],
+                "modules": external["implementation_semantic_sha256"], "assets": external["assets_sha256"]}
+    if dependencies != expected:
+        raise ValueError("External provenance disagrees with recorded physical dependencies")
+
+
 def physics_compatibility(records: list[dict[str, Any]]) -> dict[str, Any]:
     """Compare recorded physical identities without reconstructing old worlds.
 
@@ -22,6 +60,11 @@ def physics_compatibility(records: list[dict[str, Any]]) -> dict[str, Any]:
     """
     signatures, issues = set(), []
     for record in records:
+        try:
+            validate_external_provenance(record)
+        except (ValueError, KeyError, TypeError) as exc:
+            issues.append(str(exc))
+            continue
         fingerprint = record.get("physics_fingerprint")
         if fingerprint is not None:
             try:

@@ -30,6 +30,9 @@ class ScenarioSpec:
     policy_guidance: str = ""
     safety_constraints: tuple[str, ...] = ()
     requirements: tuple[str, ...] = ()
+    contract_version: int = 1
+    implementation_dependencies: tuple[str, ...] = ()
+    asset_dependencies: tuple[str, ...] = ()
 
     def __post_init__(self):
         import re
@@ -75,6 +78,12 @@ class ScenarioSpec:
         if self.physics_configuration_factory is None:
             raise ValueError(f"Scenario {self.id} must provide a physics configuration snapshot")
         configuration = self.physics_configuration_factory(embodiment)
+        from .plugins import external_physics_dependencies
+        dependencies = external_physics_dependencies(self, embodiment)
+        if dependencies is not None:
+            configuration = {**configuration, "implementation": {
+                **configuration.get("implementation", {}), "external_dependencies": dependencies,
+            }}
         return make_physics_fingerprint({
             **configuration,
             "scenario": {"id": self.id, "revision": self.revision,
@@ -95,6 +104,9 @@ class ScenarioSpec:
         """Discovery metadata; never serialize factories or evaluator state."""
         return {
             "id": self.id, "revision": self.revision, "name": self.name,
+            "contract_version": self.contract_version,
+            "supported_modes": ["benchmark", "sandbox", "assistant"] + (
+                ["engineering"] if self.engineering_policy_factory is not None else []),
             "description": self.description, "instruction": self.instruction,
             "benchmark_seeds": list(self.benchmark_seeds),
             "control_step_budget": self.control_step_budget, "physics_dt": self.physics_dt,

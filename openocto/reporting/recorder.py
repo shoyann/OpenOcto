@@ -18,7 +18,7 @@ from urllib.parse import quote
 import numpy as np
 from PIL import Image
 
-from .protocol import batch_protocol
+from .protocol import batch_protocol, validate_external_provenance
 
 
 PUBLIC_CONFIG_KEYS = frozenset({
@@ -292,6 +292,13 @@ def verify_run(run_dir: str | Path) -> dict[str, Any]:
     # Validate recorded snapshots, never reconstruct old runs from current code.
     config = json.loads((root / "config.json").read_text(encoding="utf-8"))
     result = json.loads((root / "result.json").read_text(encoding="utf-8"))
+    validate_external_provenance(result)
+    # Preflight blockers have no physical config; their result still validates
+    # the external source manifest. Executed configs must agree independently.
+    if config.get("physics_fingerprint") is not None:
+        validate_external_provenance(config)
+    if config.get("provenance", {}).get("external_scenario") != result.get("provenance", {}).get("external_scenario"):
+        raise ValueError("Config and result external scenario provenance disagree")
     if config.get("physics_fingerprint") is not None or result.get("physics_fingerprint") is not None:
         from openocto.physics_fingerprint import validate_physics_fingerprint
         digest = validate_physics_fingerprint(config.get("physics_fingerprint"))
