@@ -1,6 +1,6 @@
 """Rectangular-block relocation, a separate physical task."""
 from .base import ScenarioSpec
-from .panda import REQUIREMENTS, SAFETY, capabilities, embodiment, evaluate
+from .panda import REQUIREMENTS, SAFETY, capabilities, embodiment, evaluate, physics_configuration
 
 
 def world(settings, *, render=True):
@@ -28,4 +28,5 @@ SCENARIO = ScenarioSpec(
     safety_constraints=SAFETY, requirements=REQUIREMENTS,
     world_factory=world, embodiment_factory=embodiment, evaluator=evaluate,
     engineering_policy_factory=engineering,
+    physics_configuration_factory=physics_configuration,
 )

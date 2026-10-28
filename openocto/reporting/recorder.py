@@ -31,6 +31,7 @@ PUBLIC_CONFIG_KEYS = frozenset({
     "versions", "scene_revision", "label", "provenance", "external_operator_model",
     "scenario_id", "scenario_revision", "scenario_name", "scoring_version", "benchmark_protocol", "scenario",
     "capabilities", "safety_constraints",
+    "physics_fingerprint",
 })
 _SECRET_KEY = re.compile(r"(?i)(api[_-]?key|authorization|password|secret|access[_-]?token|refresh[_-]?token|credential)")
 _SECRET_TEXT = re.compile(r"(?i)(?:\bsk-[A-Za-z0-9_-]{8,}|\bBearer\s+[A-Za-z0-9._~-]+)")
@@ -123,6 +124,17 @@ class RunRecorder:
         self._frames: list[tuple[float, str]] = []
         self._finished = False
         self.event("run_created", {"run_id": self.run_id, "config": self.config})
+
+    def record_physics_fingerprint(self, fingerprint: dict) -> None:
+        """Seal the actual loaded configuration before the trial starts."""
+        from openocto.physics_fingerprint import validate_physics_fingerprint
+        if self._finished or "physics_fingerprint" in self.config:
+            raise RuntimeError("Physical configuration can only be recorded once before finalization")
+        fingerprint = sanitize(fingerprint, self._secrets)
+        validate_physics_fingerprint(fingerprint)
+        self.config["physics_fingerprint"] = fingerprint
+        _write_json(self.path / "config.json", self.config)
+        self.event("physics_configuration", {"physics_fingerprint": fingerprint})
 
     def event(self, kind: str, payload: dict[str, Any]) -> None:
         if self._finished:
@@ -277,6 +289,17 @@ def verify_run(run_dir: str | Path) -> dict[str, Any]:
         count += 1
     if count != manifest["event_count"] or previous != manifest["final_event_hash"]:
         raise ValueError("Truncated event log")
+    # Validate recorded snapshots, never reconstruct old runs from current code.
+    config = json.loads((root / "config.json").read_text(encoding="utf-8"))
+    result = json.loads((root / "result.json").read_text(encoding="utf-8"))
+    if config.get("physics_fingerprint") is not None or result.get("physics_fingerprint") is not None:
+        from openocto.physics_fingerprint import validate_physics_fingerprint
+        digest = validate_physics_fingerprint(config.get("physics_fingerprint"))
+        validate_physics_fingerprint(result.get("physics_fingerprint"))
+        if config["physics_fingerprint"] != result["physics_fingerprint"]:
+            raise ValueError("Config and result physics fingerprints disagree")
+        if result.get("physics_configuration_unchanged") is True and result.get("physics_fingerprint_final_sha256") != digest:
+            raise ValueError("Final physics fingerprint disagrees with the unchanged configuration claim")
     return {"valid": True, "files": len(manifest["files"]), "events": count}
 
 
@@ -302,8 +325,10 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protoc
     expected = tuple(protocol["seeds"])
     expected_count = len(expected)
     instruction = protocol["instruction"]
-    # Compare the actual fields emitted by the runner. Source fingerprints are
-    # retained per trial but are not pooled: reporting-only edits can change them.
+    # The physical snapshot is checked separately from full-source provenance so
+    # reporting-only edits do not invalidate a measured physical configuration.
+    from .protocol import physics_compatibility
+    physics = physics_compatibility(benchmark)
     signature_keys = ("backend", "backend_version", "model", "robot", "physics_timestep_seconds",
                       "control_step_budget", "max_output_tokens", "reasoning_effort", "temperature",
                       "max_model_calls", "max_no_progress_calls", "api_timeout_seconds", "viewer", "render_width",
@@ -319,7 +344,7 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protoc
                 and r.get("successful_model_responses", 0) > 0 and r.get("control_steps", 0) > 0]
     scored = [r for r in executed if r.get("status") in {"success", "task_failure", "budget_exhausted"}
               and isinstance(r.get("success"), bool)]
-    issues = list(protocol_issues)
+    issues = [*protocol_issues, *physics["physics_validation_issues"]]
     if not homogeneous_config:
         issues.append("Actual backend, asset, timestep, task, model or execution configuration (including viewer) differs or is missing")
     versions = {scoring_version(r) for r in executed}
@@ -369,6 +394,7 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protoc
     else:
         status, reason = "blocked", "fixed_seed_benchmark_not_complete"
     summary = {
+        **physics,
         "schema": "openocto-benchmark-summary-v1" if protocol["protocol_revision"].endswith("legacy-v0.1") else "openocto-benchmark-summary-v2",
         "scenario_id": protocol["scenario_id"], "scenario_revision": protocol["scenario_revision"],
         "benchmark_protocol": protocol, "expected_seeds": list(expected), "expected_trial_count": expected_count,
@@ -390,6 +416,7 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protoc
         "excluded_nonbenchmark": len(records) - len(benchmark),
         "trials": [{**{k: r.get(k) for k in ("run_id", "mode", "scenario_id", "scenario_revision", "seed", "status", "success", "termination_reason", "backend", "backend_version", "model", "live_model", "control_steps", "model_calls", "wall_seconds", "simulated_seconds", "api_cost_usd")},
                     "asset_sha256": asset_hash(r), "physics_timestep_seconds": r.get("physics_timestep_seconds"),
+                    "physics_fingerprint_sha256": (r.get("physics_fingerprint") or {}).get("sha256"),
                     "scoring_version": scoring_version(r)} for r in records],
     }
     output = Path(output_dir)

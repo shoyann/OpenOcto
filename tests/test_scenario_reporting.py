@@ -7,6 +7,8 @@ import pytest
 from openocto.config import Settings
 from openocto.reporting import RunRecorder, aggregate_external_runs, aggregate_runs
 from openocto.scenarios import get_scenario
+from openocto.physics_fingerprint import make_physics_fingerprint
+from _physics_fixtures import fingerprint_fields, fingerprint_fixture
 
 
 def recorded_fixture(root, scenario_id, seed, *, mode="benchmark", legacy=False, change=None):
@@ -26,12 +28,14 @@ def recorded_fixture(root, scenario_id, seed, *, mode="benchmark", legacy=False,
         "simulated_seconds": .615, "wall_seconds": 2., "manipulation_attempts": 2,
         "recovery_actions": 0, "api_cost_usd": 0., "task_instruction": scenario.instruction,
         "physics_timestep_seconds": settings.physics_dt,
-        "provenance": {"asset_sha256": "synthetic-fixture-assets", "source_sha256": "fixture-only"},
+        "provenance": {"asset_sha256": "a" * 64, "source_sha256": "b" * 64},
         "privileged_evaluation": {"success": True, "scoring_version": scenario.scoring_version},
     }
     if legacy:
         for key in ("scenario_id", "scenario_revision", "scoring_version", "benchmark_protocol"):
             record.pop(key)
+    else:
+        record.update(fingerprint_fields(fingerprint_fixture(scenario.id, scenario.revision, scenario.scoring_version)))
     if change:
         change(record)
     recorder = RunRecorder(root, record)
@@ -105,6 +109,9 @@ def test_archived_protocol_does_not_depend_on_current_registry(tmp_path):
         record.update(scenario_id="archived-fixture", scenario_revision="archived-v7", scoring_version="archived-score-v3")
         record["benchmark_protocol"].update(scenario_id="archived-fixture", scenario_revision="archived-v7", scoring_version="archived-score-v3")
         record["privileged_evaluation"]["scoring_version"] = "archived-score-v3"
+        configuration = record["physics_fingerprint"]["configuration"]
+        configuration["scenario"].update(id="archived-fixture", revision="archived-v7", scoring_version="archived-score-v3")
+        record.update(fingerprint_fields(make_physics_fingerprint(configuration)))
     paths = [recorded_fixture(tmp_path / "runs", "lab002", seed, change=archive) for seed in (2000, 2001, 2002)]
     with pytest.raises(ValueError, match="Unknown scenario"):
         get_scenario("archived-fixture")

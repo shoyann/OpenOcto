@@ -206,6 +206,8 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
         "external_waiting_seconds": 0.0,
         "external_operator_model": redact(settings.external_operator_model) if settings.mode == "assistant" else None,
         "external_operator_provenance": "launch configuration; external session, no API response attestation" if settings.mode == "assistant" else None,
+        "physics_fingerprint": None, "physics_configuration_unchanged": None,
+        "physics_fingerprint_final_sha256": None,
     }
     if settings.mode == "assistant":
         metrics.update(reasoning_effort=None, api_cost_usd=0.0)
@@ -228,9 +230,20 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
     terminal_override = None
     sink = ArtifactSink(recorder, on_event, on_frame, started)
     inspect_sink = JsonLogSink(str(recorder.path / "inspect"))
+
+    def verify_physics_configuration():
+        final = scenario.capture_physics_fingerprint(embodiment)
+        metrics["physics_fingerprint_final_sha256"] = final["sha256"]
+        unchanged = final == metrics["physics_fingerprint"]
+        metrics["physics_configuration_unchanged"] = unchanged
+        if not unchanged:
+            raise ValueError("Physical scenario configuration changed during execution")
+
     try:
         control.checkpoint()
         embodiment = scenario.create_embodiment(settings, checkpoint=control.checkpoint, on_capture=sink.capture)
+        metrics["physics_fingerprint"] = scenario.capture_physics_fingerprint(embodiment)
+        recorder.record_physics_fingerprint(metrics["physics_fingerprint"])
         if settings.mode == "engineering":
             policy = scenario.create_engineering_policy(embodiment.current_frame, embodiment.plan, emit)
         elif settings.mode == "assistant":
@@ -242,7 +255,9 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
 
         def before_scoring(record, scene):
             # Read-only. No hidden unbudgeted settling or object movement.
+            verify_physics_configuration()
             record.metadata.update(scenario_metadata)
+            record.metadata["physics_fingerprint_sha256"] = metrics["physics_fingerprint"]["sha256"]
             record.metadata["privileged_evaluation"] = scenario.evaluate(embodiment)
             record.metadata["layout_seed"] = settings.seed
 
@@ -291,6 +306,13 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
             except Exception as exc:
                 metrics.update(status="technical_abort", success=None, termination_reason=f"policy_cleanup_error:{type(exc).__name__}")
         if embodiment is not None:
+            if metrics["physics_fingerprint"] is not None:
+                try:
+                    verify_physics_configuration()
+                except Exception as exc:
+                    metrics.update(status="technical_abort", success=None,
+                                   physics_configuration_unchanged=False,
+                                   termination_reason=f"physics_configuration_error:{type(exc).__name__}")
             try:
                 embodiment.close()
             except Exception as exc:

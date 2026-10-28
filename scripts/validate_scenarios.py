@@ -17,7 +17,7 @@ import sys
 from openocto.config import Settings
 from openocto.evaluation.runner import run_episode
 from openocto.reporting import verify_run
-from openocto.reporting.protocol import batch_protocol
+from openocto.reporting.protocol import batch_protocol, physics_compatibility
 from openocto.scenarios import get_scenario, list_scenarios
 
 
@@ -33,6 +33,8 @@ def engineering_compatibility(records: list[dict]) -> dict:
     False or pooled with either explicitly recorded viewer setting.
     """
     _, issues, homogeneous_protocol = batch_protocol(records)
+    physics = physics_compatibility(records)
+    issues.extend(physics["physics_validation_issues"])
     keys = (
         "mode", "backend", "backend_version", "robot", "model", "decision_source",
         "scenario_id", "scenario_revision", "scoring_version", "benchmark_protocol",
@@ -54,6 +56,7 @@ def engineering_compatibility(records: list[dict]) -> dict:
         issues.append("Recorded engineering configuration (including viewer) differs; successes cannot be pooled")
     compatible = bool(records) and homogeneous_protocol and len(signatures) == 1 and not issues
     return {
+        **physics,
         "schema": "openocto-engineering-compatibility-v1",
         "recorded_trials": len(records), "homogeneous_configuration": compatible,
         "homogeneous_scenario_protocol": homogeneous_protocol,

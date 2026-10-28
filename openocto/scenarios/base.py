@@ -25,6 +25,7 @@ class ScenarioSpec:
     embodiment_factory: Callable[..., Any]
     evaluator: Callable[[Any], dict]
     engineering_policy_factory: Callable[..., Any] | None = None
+    physics_configuration_factory: Callable[[Any], dict] | None = None
     physics_dt: float = 0.005
     policy_guidance: str = ""
     safety_constraints: tuple[str, ...] = ()
@@ -40,6 +41,8 @@ class ScenarioSpec:
             raise ValueError("Scenario construction and evaluation hooks must be callable")
         if self.engineering_policy_factory is not None and not callable(self.engineering_policy_factory):
             raise ValueError("Engineering diagnostic factory must be callable")
+        if self.physics_configuration_factory is not None and not callable(self.physics_configuration_factory):
+            raise ValueError("Physics configuration factory must be callable")
         if not self.benchmark_seeds or len(set(self.benchmark_seeds)) != len(self.benchmark_seeds):
             raise ValueError("A scenario needs a nonempty unique seed protocol")
         if any(not isinstance(s, int) or isinstance(s, bool) or not 0 <= s <= 2**32 - 1 for s in self.benchmark_seeds):
@@ -65,6 +68,18 @@ class ScenarioSpec:
 
     def evaluate(self, embodiment) -> dict:
         return self.evaluator(embodiment)
+
+    def capture_physics_fingerprint(self, embodiment) -> dict:
+        """Capture the loaded physical configuration, never policy observations."""
+        from openocto.physics_fingerprint import make_physics_fingerprint
+        if self.physics_configuration_factory is None:
+            raise ValueError(f"Scenario {self.id} must provide a physics configuration snapshot")
+        configuration = self.physics_configuration_factory(embodiment)
+        return make_physics_fingerprint({
+            **configuration,
+            "scenario": {"id": self.id, "revision": self.revision,
+                         "scoring_version": self.scoring_version},
+        })
 
     def create_engineering_policy(self, frame, plan, emit):
         if self.engineering_policy_factory is None:

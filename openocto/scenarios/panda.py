@@ -21,6 +21,11 @@ def evaluate(embodiment):
     return embodiment.world.evaluate()
 
 
+def physics_configuration(embodiment):
+    from openocto.physics_fingerprint import panda_configuration
+    return panda_configuration(embodiment)
+
+
 SAFETY = ("Cartesian workspace bounds", "Joint limits and target-rate limits",
           "Workspace object containment", "Unsafe arm penetration limit", "Finite state")
 REQUIREMENTS = ("Franka Panda parallel gripper", "4D world XYZ and gripper command",

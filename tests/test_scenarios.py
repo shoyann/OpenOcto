@@ -130,6 +130,13 @@ def fixture_scenario(monkeypatch):
         evaluator=lambda body: {"success": body.steps >= 3 and body.finished,
                                 "scoring_version": "fixture-independent-v1",
                                 "fixture_secret": PRIVATE_SENTINEL},
+        physics_configuration_factory=lambda body: {
+            "world": {"kind": "nonphysical-interface-fixture", "variant": getattr(body, "physics_variant", 0)},
+            "controller": {"dimension": 2, "range": [0, 1]},
+            "scorer": {"minimum_counter": 3},
+            "implementation": {"fixture": "nonphysical-contract-test"},
+            "runtime": {"backend": "test-fixture"},
+        },
         policy_guidance="Use the advertised fixture controls; this is not a robot experiment.",
         safety_constraints=("Actions stay inside the declared two-dimensional box.",),
         requirements=("Test fixture only; no simulator or rendering hardware.",),
@@ -205,6 +212,36 @@ def test_third_scenario_uses_common_runner_policy_and_independent_verdict(
     config = json.loads((Path(result["run_dir"]) / "config.json").read_text())
     assert config["scenario_id"] == spec.id
     assert config["scenario_revision"] == spec.revision
+    assert config["physics_fingerprint"] == result["physics_fingerprint"]
+    assert result["physics_configuration_unchanged"] is True
+    assert result["physics_fingerprint_final_sha256"] == result["physics_fingerprint"]["sha256"]
+    assert "physics_fingerprint" not in json.dumps(snapshots)
+
+
+def test_runtime_configuration_drift_is_a_technical_abort(tmp_path, fixture_scenario, monkeypatch):
+    spec, _ = fixture_scenario
+    original = InterfaceFixtureBody.step
+
+    def altered_step(self, action):
+        result = original(self, action)
+        self.physics_variant = 1
+        return result
+
+    monkeypatch.setattr(InterfaceFixtureBody, "step", altered_step)
+    control = RunControl()
+
+    def callback(kind, payload):
+        if kind == "status" and payload.get("state") == "waiting_for_operator":
+            control.submit_action({"request_id": payload["request_id"], "operation": "fixture_finish",
+                                   "explanation": "Nonphysical configuration-drift regression."})
+
+    result = run_episode(Settings(scenario_id=spec.id, mode="assistant", output_dir=tmp_path),
+                         control=control, on_event=callback)
+    assert result["status"] == "technical_abort" and result["success"] is None
+    assert result["control_steps"] == 1
+    assert result["physics_configuration_unchanged"] is False
+    assert result["physics_fingerprint_final_sha256"] != result["physics_fingerprint"]["sha256"]
+    assert verify_run(result["run_dir"])["valid"]
 
 
 def test_third_scenario_technical_error_and_cancellation_remain_distinct(

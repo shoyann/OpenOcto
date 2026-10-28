@@ -12,7 +12,7 @@ from typing import Any
 from urllib.parse import quote
 
 from .recorder import _canonical, _page, _write_json, sanitize, verify_run
-from .protocol import batch_protocol
+from .protocol import batch_protocol, physics_compatibility
 
 
 CONFIG_KEYS = (
@@ -81,7 +81,8 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path, 
     protocol, protocol_issues, homogeneous_protocol = batch_protocol([r for _, r in external], protocol)
     expected = tuple(protocol["seeds"])
     expected_count = len(expected)
-    issues: list[str] = list(protocol_issues)
+    physics = physics_compatibility([r for _, r in external])
+    issues: list[str] = [*protocol_issues, *physics["physics_validation_issues"]]
     if invalid_artifacts:
         issues.append("One or more run manifests or artifacts failed verification")
     if excluded:
@@ -110,7 +111,7 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path, 
                               "scoring_version": _scoring_version(r)}) for _, r in external}
     required_identity = ("model", "decision_source", "external_operator_model", "backend", "backend_version", "robot",
                          "physics_dt", "control_step_budget", "instruction", "scene_revision", "render_width", "render_height")
-    homogeneous = bool(external) and homogeneous_protocol and homogeneous_scoring and len(signatures) == 1 and all(
+    homogeneous = bool(external) and physics["homogeneous_physics_configuration"] and homogeneous_protocol and homogeneous_scoring and len(signatures) == 1 and all(
         all(r.get(key) for key in required_identity) for _, r in external)
     if external and not homogeneous:
         issues.append("Backend, operator, model, task or physical configuration (including viewer) differs or is missing")
@@ -177,6 +178,7 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path, 
         row["report"] = Path(os.path.relpath(path / "report.html", output)).as_posix()
         row["source_sha256"] = (r.get("provenance") or {}).get("source_sha256")
         row["asset_sha256"] = (r.get("provenance") or {}).get("asset_sha256")
+        row["physics_fingerprint_sha256"] = (r.get("physics_fingerprint") or {}).get("sha256")
         row["scoring_version"] = _scoring_version(r)
         audit = finalization_audits.get(path)
         row["finalization_audit"] = Path(os.path.relpath(audit, output)).as_posix() if audit else None
@@ -188,6 +190,7 @@ def aggregate_external_runs(run_dirs: list[str | Path], output_dir: str | Path, 
     operator = next(iter(operators)) if len(operators) == 1 else "mixed or unspecified operators"
     label = "GPT-" + operator[4:].replace("-", " ").title() if isinstance(operator, str) and operator.startswith("gpt-") else str(operator)
     summary = {
+        **physics,
         "schema": "openocto-external-assistant-summary-v1" if protocol["protocol_revision"].endswith("legacy-v0.1") else "openocto-external-assistant-summary-v2",
         "title": f"External {label} / Codex session",
         "scenario_id": protocol["scenario_id"], "scenario_revision": protocol["scenario_revision"],
@@ -230,6 +233,7 @@ def _write_external_report(output: Path, summary: dict[str, Any]) -> None:
     essentials = {key: summary[key] for key in ("status", "recorded_trials", "executed_trials", "scored_trials", "successes",
                  "scenario_id", "scenario_revision", "expected_seeds", "success_rate_all_seeds", "complete_external_batch", "missing_seeds", "duplicate_seeds",
                  "homogeneous_configuration", "scoring_version", "homogeneous_scoring_version",
+                 "physics_compatibility_basis", "physics_configuration_verified", "physics_fingerprint_sha256",
                  "zero_api_calls_verified", "totals", "validation_issues")}
     content += "<pre>" + html.escape(json.dumps(essentials, indent=2, ensure_ascii=False)) + "</pre>"
     content += f'<p>{html.escape(summary["model_provenance"])}. {html.escape(summary["time_note"])}.</p>'

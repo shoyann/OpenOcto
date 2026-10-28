@@ -1,6 +1,6 @@
 """The preserved V0.1 sample-sorting task and engineering protocol."""
 from .base import ScenarioSpec
-from .panda import REQUIREMENTS, SAFETY, capabilities, embodiment, evaluate
+from .panda import REQUIREMENTS, SAFETY, capabilities, embodiment, evaluate, physics_configuration
 
 INSTRUCTION = "Identify the red and blue sample vials and place each into the tray matching its color."
 SEEDS = tuple(range(1000, 1010))
@@ -31,4 +31,5 @@ SCENARIO = ScenarioSpec(
     safety_constraints=SAFETY, requirements=REQUIREMENTS,
     world_factory=world, embodiment_factory=embodiment, evaluator=evaluate,
     engineering_policy_factory=engineering,
+    physics_configuration_factory=physics_configuration,
 )

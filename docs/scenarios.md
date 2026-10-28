@@ -74,6 +74,14 @@ on_capture=...)` and returns an Inspect `EmbodimentBase`. For the current visual
 policy integration, it also exposes `current_frame() -> RGBDFrame`,
 `plan(operation, position) -> action rows`, `steps` and `initialization_steps`.
 Its standard `info` describes the real action/observation spaces and control rate.
+Every runnable scenario also supplies `physics_configuration_factory(embodiment)`.
+It snapshots the loaded world and controller, scorer parameters/implementation,
+and relevant runtime dependencies into the `world`, `controller`, `scorer`,
+`implementation` and `runtime` component dictionaries. The scenario contract adds
+its identity and computes a versioned digest. Use actual resolved values, not a
+manually maintained revision string. Do not include changing trial state such as
+step count or object poses; include the implementation and parameters that define
+their seeded initialization. See [physics fingerprints](physics-fingerprints.md).
 It must check cancellation before executing a step and account for a step even
 if a fault is detected after integration. The evaluator callback receives the
 embodiment; it returns an independent `success` and `scoring_version`, plus

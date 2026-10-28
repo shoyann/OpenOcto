@@ -3,11 +3,69 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from typing import Any
+
+from openocto.physics_fingerprint import validate_physics_fingerprint
 
 
 LEGACY_INSTRUCTION = "Identify the red and blue sample vials and place each into the tray matching its color."
 LEGACY_SEEDS = tuple(range(1000, 1010))
+
+
+def physics_compatibility(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compare recorded physical identities without reconstructing old worlds.
+
+    V0.1 has no measured physical snapshot. Only an exact full-source and asset
+    match can group those historical rows, and that basis is explicitly weaker.
+    Scenario-aware executed rows must carry the measured, validated snapshot.
+    """
+    signatures, issues = set(), []
+    for record in records:
+        fingerprint = record.get("physics_fingerprint")
+        if fingerprint is not None:
+            try:
+                digest = validate_physics_fingerprint(fingerprint)
+                identity = fingerprint["configuration"]["scenario"]
+                for key, field in (("scenario_id", "id"), ("scenario_revision", "revision"),
+                                   ("scoring_version", "scoring_version")):
+                    if key in record and record[key] != identity[field]:
+                        raise ValueError(f"Recorded {key} disagrees with the physics fingerprint")
+                if record.get("physics_configuration_unchanged") is not True:
+                    raise ValueError("Physical configuration was changed or not verified after execution")
+                if record.get("physics_fingerprint_final_sha256") != digest:
+                    raise ValueError("Final physics fingerprint disagrees with the initial configuration")
+                signatures.add(("recorded_physics", digest))
+            except (ValueError, KeyError, TypeError) as exc:
+                issues.append(str(exc))
+            continue
+        if (record.get("control_steps", 0) == 0 and record.get("success") is None
+                and record.get("status") in {"blocked", "cancelled", "technical_abort"}):
+            # No world/action evidence is available or needed for a preflight
+            # blocker. It contributes no physical success or compatible identity.
+            continue
+        if any(key in record for key in ("scenario_id", "scenario_revision", "benchmark_protocol")):
+            issues.append("Executed scenario-aware record is missing its physics fingerprint")
+            continue
+        provenance = record.get("provenance")
+        source = provenance.get("source_sha256") if isinstance(provenance, dict) else None
+        assets = provenance.get("asset_sha256") if isinstance(provenance, dict) else None
+        if not all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value)
+                   for value in (source, assets)):
+            issues.append("Historical records require complete source and asset SHA-256 fingerprints")
+            continue
+        signatures.add(("legacy_source", source, assets))
+    if len(signatures) > 1:
+        issues.append("Recorded physics/scenario configurations differ; incompatible physics cannot be pooled")
+    homogeneous = len(signatures) <= 1 and not issues
+    basis = next(iter(signatures))[0] if homogeneous and signatures else "not_executed" if homogeneous else "incompatible"
+    return {
+        "physics_compatibility_basis": basis,
+        "physics_configuration_verified": homogeneous and basis == "recorded_physics",
+        "homogeneous_physics_configuration": homogeneous,
+        "physics_fingerprint_sha256": next(iter(signatures))[1] if homogeneous and basis == "recorded_physics" else None,
+        "physics_validation_issues": list(dict.fromkeys(issues)),
+    }
 
 
 def _legacy_protocol(record: dict[str, Any]) -> dict[str, Any]:

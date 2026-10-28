@@ -36,9 +36,14 @@ the MP4 follows original simulation time. [Media provenance](docs/media/v0.2/REA
 The final three LAB-002 engineering trials (seeds 2000–2002) all succeeded, with
 complete artifact and native Rerun validation. LAB-001's ten-seed numerical
 regression matched before/after migration; a fresh tagged-V0.1 common-runner
-comparison also matched every recorded action and frame. **147 automated tests
-passed** locally; the CPU selection passed 140 tests. One live-API test was not
+comparison also matched every recorded action and frame. **171 automated tests
+passed** locally; the CPU selection passed 164 tests. One live-API test was not
 run. See [all V0.2 results and disclosed limits](docs/v0.2-execution-report.md).
+
+New runs record a [validated physics fingerprint](docs/physics-fingerprints.md)
+covering the actual compiled model, controller and scorer. Both aggregation modes
+reject incompatible physical configurations even when scenario revisions match;
+reporting-only edits do not change this identity.
 
 ## Historical V0.1 model demonstration
 
