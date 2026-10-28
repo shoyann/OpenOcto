@@ -1,0 +1,4 @@
+# Keep authentic exported evidence available without expanding every recorded
+# frame/hash/configuration row by default in the code review.
+docs/results/v0.3/runs/** linguist-generated=true
+docs/results/v0.3/clean-install-logs/** linguist-generated=true

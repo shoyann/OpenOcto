@@ -893,5 +893,15 @@
   "paid_api_calls": 0,
   "live_api_validation": "UNVERIFIED; paid test excluded",
   "native_replay": "Native RRD format validated; CLI loaded recording in a loopback-bound Rerun process and native window appeared. Native visual playback UNVERIFIED because capture targeted unrelated foreground content.",
-  "hosted_ci": "See the linked pull request Checks; local CPU selection is recorded separately."
+  "hosted_ci": {
+    "head_sha": "9cbe873bfb746cc13e9058b3de23c4f9d41bc52f",
+    "run_id": 40704249741,
+    "conclusion": "success",
+    "url": "https://github.com/shoyann/OpenOcto/actions/runs/40704249741",
+    "workflow": "Tests",
+    "runner": "ubuntu-24.04",
+    "selection": "not live_api and not rendering",
+    "latest_pr_checks": "https://github.com/shoyann/OpenOcto/pull/2/checks",
+    "note": "This captures the published runtime/evidence commit. Later documentation-only commits receive the same workflow; current PR checks are authoritative for their head."
+  }
 }
