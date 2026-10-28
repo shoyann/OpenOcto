@@ -66,7 +66,9 @@ def observe(wait: float):
 
 
 def main():
+    global BASE
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8765, help="Local dashboard port (host is always 127.0.0.1)")
     sub = parser.add_subparsers(dest="command", required=True)
     start = sub.add_parser("start")
     start.add_argument("--scenario", default="lab001")
@@ -83,6 +85,9 @@ def main():
     action.add_argument("--explanation", required=True)
     action.add_argument("--wait", type=float, default=30)
     args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error("Port must be between 1 and 65535")
+    BASE = f"http://127.0.0.1:{args.port}"
     if args.command == "start":
         payload = {"mode": "assistant", "scenario_id": args.scenario, "seed": args.seed, "viewer": False}
         if args.operator_model:

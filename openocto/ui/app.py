@@ -11,11 +11,11 @@ import os
 from pathlib import Path
 import threading
 import time
-from typing import Any, Literal
-from urllib.parse import urlparse
+from typing import Annotated, Any, Literal
+from urllib.parse import quote, urlparse
 
 import numpy as np
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
@@ -23,6 +23,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from openocto.reporting.recorder import PUBLIC_CONFIG_KEYS, sanitize
 from openocto.reporting.protocol import LEGACY_SEEDS
+from openocto.reporting.inspection import compare_runs, inspect_run
 from openocto.perception import VisualTarget
 from openocto.scenarios import DEFAULT_SCENARIO_ID, get_scenario, list_scenarios
 
@@ -43,6 +44,11 @@ class PreviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     scenario_id: str | None = Field(default=None, min_length=1, max_length=80)
     seed: int | None = Field(default=None, ge=0, le=2**32 - 1)
+
+
+class CompareRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    run_keys: list[Annotated[str, Field(min_length=1, max_length=1024)]] = Field(min_length=2, max_length=4)
 
 
 class AssistantAction(BaseModel):
@@ -197,6 +203,8 @@ class DashboardService:
             if request.batch and request.mode != "benchmark":
                 raise ValueError("The fixed-seed batch is available only in benchmark mode")
             scenario = get_scenario(request.scenario_id or self._selected_settings.scenario_id)
+            if request.mode == "engineering" and scenario.engineering_policy_factory is None:
+                raise ValueError(f"Scenario {scenario.id} does not support engineering mode; select an available mode")
             seed = request.seed if request.seed is not None else scenario.benchmark_seeds[0]
             if request.mode == "benchmark" and seed not in scenario.benchmark_seeds:
                 raise ValueError(f"Benchmark seeds are fixed by {scenario.id}: {list(scenario.benchmark_seeds)}")
@@ -284,7 +292,8 @@ class DashboardService:
             switched = scenario.id != self._selected_settings.scenario_id
             values = {**self._selected_settings.model_dump(), "scenario_id": scenario.id,
                       "seed": seed if seed is not None else scenario.benchmark_seeds[0] if switched else self._selected_settings.seed,
-                      "instruction": scenario.instruction, "mode": "engineering"}
+                      "instruction": scenario.instruction,
+                      "mode": "engineering" if scenario.engineering_policy_factory is not None else "assistant"}
             if switched:
                 values.update(control_step_budget=scenario.control_step_budget, physics_dt=scenario.physics_dt)
             self._selected_settings = type(self.settings).model_validate(values)
@@ -325,7 +334,11 @@ class DashboardService:
                  + list(self.output_dir.rglob("external-aggregate.json")))
         for path in sorted(paths, key=lambda p: p.stat().st_mtime, reverse=True)[:100]:
             try:
+                if not path.resolve().is_relative_to(self.output_dir) or any(part.startswith(".") for part in path.relative_to(self.output_dir).parts):
+                    continue
                 result = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(result, dict):
+                    raise ValueError("Result must contain a JSON object")
                 relative = path.parent.relative_to(self.output_dir).as_posix()
                 is_batch = path.name == "aggregate.json"
                 is_external_batch = path.name == "external-aggregate.json"
@@ -336,14 +349,17 @@ class DashboardService:
                     operator = "Scripted engineering test"
                 else:
                     operator = f"OpenAI API / {result.get('model') or 'unspecified model'}"
-                items.append({"run_id": path.parent.name, "mode": result.get("mode"),
+                items.append({"run_id": path.parent.name, "run_key": relative,
+                              "inspectable": not (is_batch or is_external_batch),
+                              "verification": "unchecked" if not (is_batch or is_external_batch) else "derived report",
+                              "mode": result.get("mode"),
                               "scenario_id": result.get("scenario_id", "lab001 (legacy)"),
                               "seed": result.get("seed"), "status": result.get("status"),
                               "success": result.get("success"), "live_model": result.get("live_model"),
                               "operator": operator,
-                              "report_url": f"/artifacts/{relative}/{report_name}",
-                              "video_url": f"/artifacts/{relative}/video.mp4" if result.get("video") else None,
-                              "rerun_url": f"/artifacts/{relative}/replay.rrd" if (path.parent / "replay.rrd").is_file() else None})
+                              "report_url": f"/artifacts/{quote(relative, safe='/')}/{report_name}",
+                              "video_url": f"/artifacts/{quote(relative, safe='/')}/video.mp4" if result.get("video") else None,
+                              "rerun_url": f"/artifacts/{quote(relative, safe='/')}/replay.rrd" if (path.parent / "replay.rrd").is_file() else None})
                 if is_batch:
                     items[-1].update(mode="benchmark batch", seed=", ".join(map(str, result.get("expected_seeds", LEGACY_SEEDS))), status=result.get("acceptance"),
                                      success=result.get("successes"))
@@ -354,7 +370,11 @@ class DashboardService:
                                      operator=result.get("title", "External assistant (Codex)"),
                                      success=f"{successes}/{scored} scored" if successes is not None else "not scored")
             except (ValueError, OSError):
-                continue
+                relative = path.parent.relative_to(self.output_dir).as_posix()
+                items.append({"run_id": path.parent.name, "run_key": relative, "inspectable": path.name == "result.json",
+                              "verification": "invalid JSON", "status": "artifact_invalid", "success": None,
+                              "mode": None, "scenario_id": None, "operator": None, "seed": None,
+                              "report_url": None, "video_url": None, "rerun_url": None})
         return items
 
 
@@ -403,7 +423,9 @@ def create_app(service: DashboardService | None = None) -> FastAPI:
 
     @app.get("/api/scenarios")
     def scenarios():
-        return [scenario.public_dict() for scenario in list_scenarios()]
+        from openocto.scenarios.plugins import scenario_plugin_provenance
+        return [{**scenario.public_dict(), "plugin": scenario_plugin_provenance(scenario.id)}
+                for scenario in list_scenarios()]
 
     @app.get("/api/frame.png")
     def frame(request_id: str | None = None):
@@ -440,6 +462,20 @@ def create_app(service: DashboardService | None = None) -> FastAPI:
     def reset(payload: PreviewRequest | None = None):
         try:
             return service.reset(**payload.model_dump(exclude_none=True)) if payload else service.reset()
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.get("/api/run")
+    def run_detail(run_key: str = Query(min_length=1, max_length=1024)):
+        try:
+            return inspect_run(service.output_dir, run_key)
+        except ValueError as exc:
+            raise HTTPException(404, str(exc)) from exc
+
+    @app.post("/api/compare")
+    def compare(payload: CompareRequest):
+        try:
+            return compare_runs(service.output_dir, payload.run_keys)
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from exc
 

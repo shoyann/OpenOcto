@@ -56,10 +56,17 @@ For an isolated evaluation, provide the model only the task and this public
 protocol in a fresh conversation context. No object coordinates or classification
 answers should be supplied by the orchestrator.
 
+For a dashboard on another local port, put `--port 8769` before `start`,
+`observe`, or `act`. The helper always connects to `127.0.0.1`. V0.3 independent
+trials must each use a fresh operator context; the historical ten-trial context
+described above is not reused for new independent measurements.
+
 The scenario supplies its standard instruction and supported capabilities.
 LAB-001 retains “Identify the red and blue sample vials and place each into the
 tray matching its color” and seeds 1000–1009. LAB-002 uses block relocation and
-seeds 2000–2002; select it with `start --scenario lab002`. Start the next trial only after the public
+seeds 2000–2002; select it with `start --scenario lab002`. LAB-003 adds relational
+sorting with seeds 3000–3003; use the instruction and capabilities returned by
+its public observation. Start the next trial only after the public
 observation reports `active: false`. A separate evaluator can read scores after
 execution; scores are never returned to the operator observation endpoint.
 
@@ -70,7 +77,7 @@ left. The selected point must lie within the box. Pick a vial by its visible cap
 place by a visible flat interior point in the intended tray. This describes the
 generic geometric interface and does not choose the object, destination or order.
 
-The two current scenarios offer `pick`, `place`, `observe`, `status` and `finish`.
+The built-in scenarios offer `pick`, `place`, `observe`, `status` and `finish`.
 The public snapshot advertises each capability's name, operation, argument needs
 and guidance. A new conforming scenario can advertise different names without
 changing the operator helper or generic policy. `finish`
