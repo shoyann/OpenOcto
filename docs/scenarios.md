@@ -1,16 +1,23 @@
 # Scenario development
 
-V0.2 supports two real MuJoCo scenarios through one Inspect Robots execution path.
+V0.3 supports three built-in MuJoCo scenarios and explicitly enabled external
+packages through one Inspect Robots execution path. The
+[external package guide](external-scenarios.md) includes a separately installable
+physical starter, entry-point declarations and validation commands.
 
 | ID | Task | Default evaluation seeds | Default budget | Scorer |
 |---|---|---|---:|---|
 | `lab001` | Red/blue vial sorting | 1000–1009 | 20,000 physical steps | `lab001-stability-v2` |
 | `lab002` | Rectangular block relocation | 2000–2002 | 12,000 physical steps | `lab002-stability-v1` |
+| `lab003` | Relational sorting with protected reference | 3000–3003 | 20,000 physical steps | `lab003-relational-stability-v1` |
 
-Both use a Franka Panda, a downward parallel gripper, a calibrated RGB-D camera
+All use a Franka Panda, a downward parallel gripper, a calibrated RGB-D camera
 and a 5 ms MuJoCo timestep. LAB-002 uses an 80 g, 50 × 36 × 50 mm block, randomized
 initial XY and a physical 160 mm square destination pad. Its initial yaw is fixed.
 It is a second physical task, not large-scale randomization or a kitchen system.
+LAB-003 adds two identical red blocks, a green reference that must stay still,
+and blue/yellow destinations. Its [frozen design](lab003-design.md) specifies
+seed generation, initial relational assignment, physical evidence and scoring.
 
 ## Select and run
 

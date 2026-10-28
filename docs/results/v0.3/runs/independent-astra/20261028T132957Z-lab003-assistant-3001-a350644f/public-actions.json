@@ -1,0 +1,299 @@
+{
+  "schema": "openocto-selected-public-actions-v1",
+  "derivation": "Selected tool_call/tool_result events and public fields; not a complete hash chain",
+  "original_events": {
+    "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132957Z-lab003-assistant-3001-a350644f/events.jsonl",
+    "sha256": "26229fc0e6f70a22ad3b77738d7751e3fd2468c241d2f1ea83e51737f83680af",
+    "bytes": 4830705
+  },
+  "omitted": [
+    "control steps",
+    "images",
+    "privileged scores",
+    "grounded world coordinates",
+    "full transcript",
+    "nonpublic metadata"
+  ],
+  "events": [
+    {
+      "original_sequence": 7,
+      "original_event_sha256": "bcbff4fb02c0915806c4e744b7d382efaa31ad7d84afccc4d74f30d523cdf605",
+      "original_previous_hash": "991c292ce6efcb3cc071fdca1aa154348739f0b3514e15d9d759d21f25fe6cab",
+      "timestamp_utc": "2026-10-28T13:30:18.730385+00:00",
+      "wall_seconds": 21.220811723000224,
+      "kind": "tool_call",
+      "public_payload": {
+        "arguments": {
+          "explanation": "The upper red block starts closest to green; pick its top centre for the blue pad.",
+          "operation": "pick",
+          "request_id": "258e8292c3294874add5b63f4a756968",
+          "target": {
+            "bbox": [
+              0.414,
+              0.296,
+              0.464,
+              0.348
+            ],
+            "point": [
+              0.439,
+              0.319
+            ]
+          }
+        },
+        "external_decisions": 1,
+        "external_waiting_seconds": 20.551242694000393,
+        "operation": "pick",
+        "planned_control_steps": 1784,
+        "source": "external_visual_session"
+      }
+    },
+    {
+      "original_sequence": 1974,
+      "original_event_sha256": "8fd563462e34928bb6cf1a8b5ce74c21fc3f187317ad0e01e6ff0edec29fd6c7",
+      "original_previous_hash": "daf66e0f0d5a2896a9127abdf6460250ec36df9007307adf5017223834a8f5f1",
+      "timestamp_utc": "2026-10-28T13:30:42.218881+00:00",
+      "wall_seconds": 44.70930616300029,
+      "kind": "tool_result",
+      "public_payload": {
+        "control_steps": 1784,
+        "feedback": {
+          "aperture": 0.035770319593808095,
+          "code": "grasp_detected",
+          "grasp_detected": true,
+          "operation": "pick",
+          "position_error": 0.004896747640533862
+        },
+        "operation": "pick",
+        "robot": {
+          "eef_pos": [
+            0.36424755595242025,
+            0.13923195831484822,
+            0.25604644447149894
+          ],
+          "gripper": [
+            0.44712899492260116
+          ],
+          "joint_pos": [
+            0.10327390442371208,
+            -0.3899458302255758,
+            0.26551232530079333,
+            -2.662407180590388,
+            0.1312780228339253,
+            2.270146396964932,
+            1.048994605416028
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 1977,
+      "original_event_sha256": "b09e00621f6205b22dacd8ed250f8fedcbb345a279089d57e0db3f7426136875",
+      "original_previous_hash": "a00c3f2ef5abd0b8521e67314202102f3da41b5fe0facfb51018c5a94ef19d7f",
+      "timestamp_utc": "2026-10-28T13:30:57.719158+00:00",
+      "wall_seconds": 60.20958633099872,
+      "kind": "tool_call",
+      "public_payload": {
+        "arguments": {
+          "explanation": "Place the grasped initially nearer red block at the blue pad centre.",
+          "operation": "place",
+          "request_id": "bfedf366e9fc42d18f1f410aa22dc101",
+          "target": {
+            "bbox": [
+              0.608,
+              0.619,
+              0.751,
+              0.81
+            ],
+            "point": [
+              0.679,
+              0.714
+            ]
+          }
+        },
+        "external_decisions": 2,
+        "external_waiting_seconds": 36.043967080000584,
+        "operation": "place",
+        "planned_control_steps": 2909,
+        "source": "external_visual_session"
+      }
+    },
+    {
+      "original_sequence": 5181,
+      "original_event_sha256": "514bc36dd60de27d107d7bdbcff257df0b02808385394f4a4628536003380dd6",
+      "original_previous_hash": "f6d5a571fafe6d16f81694d8137a7886ff797e935c60c62ef2ed2d05b3da3e64",
+      "timestamp_utc": "2026-10-28T13:31:36.558826+00:00",
+      "wall_seconds": 99.04924935599774,
+      "kind": "tool_result",
+      "public_payload": {
+        "control_steps": 4693,
+        "feedback": {
+          "aperture": 0.07999999992768017,
+          "code": "motion_complete",
+          "grasp_detected": false,
+          "operation": "place",
+          "position_error": 0.0038461157041977385
+        },
+        "operation": "place",
+        "robot": {
+          "eef_pos": [
+            0.2982492090713743,
+            -3.582847260417708e-05,
+            0.36657567830720894
+          ],
+          "gripper": [
+            0.9999999990960021
+          ],
+          "joint_pos": [
+            -0.09860555259918487,
+            -0.8410700431839717,
+            0.08130733876819897,
+            -2.691423984431429,
+            0.06220562919479478,
+            1.8431471863569893,
+            0.7237347477817221
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 5184,
+      "original_event_sha256": "4e3e72f944dbf730a651c4a63e1411b05374bae528ad7990d18358e805758811",
+      "original_previous_hash": "1cf83b149991a3abafc1541342b51dffa56f63deec96b42f645bab217716caf9",
+      "timestamp_utc": "2026-10-28T13:31:51.154895+00:00",
+      "wall_seconds": 113.64532131899978,
+      "kind": "tool_call",
+      "public_payload": {
+        "arguments": {
+          "explanation": "Pick the remaining lower red block for the yellow pad.",
+          "operation": "pick",
+          "request_id": "276920cfdbfa4c45845c554388cc3fa2",
+          "target": {
+            "bbox": [
+              0.417,
+              0.657,
+              0.467,
+              0.709
+            ],
+            "point": [
+              0.442,
+              0.683
+            ]
+          }
+        },
+        "external_decisions": 3,
+        "external_waiting_seconds": 50.63389371700032,
+        "operation": "pick",
+        "planned_control_steps": 1784,
+        "source": "external_visual_session"
+      }
+    },
+    {
+      "original_sequence": 7151,
+      "original_event_sha256": "febdc1f521ef1931132e49ece7e49b7ce93493f41667ea1766b4a441a988fa00",
+      "original_previous_hash": "f36e76af42b206a9caeebc584740ee9db2e4dd4695e394133578f8799ea2fa7b",
+      "timestamp_utc": "2026-10-28T13:32:14.215723+00:00",
+      "wall_seconds": 136.70614858099725,
+      "kind": "tool_result",
+      "public_payload": {
+        "control_steps": 6477,
+        "feedback": {
+          "aperture": 0.03577033375475207,
+          "code": "grasp_detected",
+          "grasp_detected": true,
+          "operation": "pick",
+          "position_error": 0.005033762373427805
+        },
+        "operation": "pick",
+        "robot": {
+          "eef_pos": [
+            0.3673395006672615,
+            -0.14072058121548772,
+            0.25589725141663455
+          ],
+          "gripper": [
+            0.4471291719344008
+          ],
+          "joint_pos": [
+            -0.23338234798108426,
+            -0.3686148250518309,
+            -0.13400507251344004,
+            -2.653610321698913,
+            -0.06405520389255172,
+            2.2762654903720008,
+            0.46876255622504726
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 7154,
+      "original_event_sha256": "9c23579d9ffd26c1d827b43454fcfe76145e9534ff90f0e32e20e37db69e8009",
+      "original_previous_hash": "c91304840f5931c1afb986acdfcddde7345030df4be1dc9e4aeb8bcc26facf70",
+      "timestamp_utc": "2026-10-28T13:32:32.144895+00:00",
+      "wall_seconds": 154.63532496100015,
+      "kind": "tool_call",
+      "public_payload": {
+        "arguments": {
+          "explanation": "Place the remaining red block at the yellow pad centre.",
+          "operation": "place",
+          "request_id": "9347cb2940504e2b8e4c49cd1e552799",
+          "target": {
+            "bbox": [
+              0.608,
+              0.19,
+              0.751,
+              0.381
+            ],
+            "point": [
+              0.679,
+              0.286
+            ]
+          }
+        },
+        "external_decisions": 4,
+        "external_waiting_seconds": 68.55540676400051,
+        "operation": "place",
+        "planned_control_steps": 2907,
+        "source": "external_visual_session"
+      }
+    },
+    {
+      "original_sequence": 10358,
+      "original_event_sha256": "e6e8a6d2123a5c5298b2c2918fedd25c0dd1d196c196404b317306ab4eb4b603",
+      "original_previous_hash": "c02e2967055c5b86e5f2631751a09b6d57631bc3675c57dcf36f785453193162",
+      "timestamp_utc": "2026-10-28T13:33:12.749704+00:00",
+      "wall_seconds": 195.24013336499775,
+      "kind": "tool_result",
+      "public_payload": {
+        "control_steps": 9384,
+        "feedback": {
+          "aperture": 0.07999999986907688,
+          "code": "motion_complete",
+          "grasp_detected": false,
+          "operation": "place",
+          "position_error": 0.003852777266785081
+        },
+        "operation": "place",
+        "robot": {
+          "eef_pos": [
+            0.29825086492222397,
+            -7.333991320447563e-06,
+            0.36656717449919884
+          ],
+          "gripper": [
+            0.999999998363461
+          ],
+          "joint_pos": [
+            0.0006292598144508318,
+            -0.8382017752285078,
+            -0.0003151115709282661,
+            -2.691922397888195,
+            -0.0006965701908647154,
+            1.845358158632147,
+            0.7857965659295983
+          ]
+        }
+      }
+    }
+  ]
+}

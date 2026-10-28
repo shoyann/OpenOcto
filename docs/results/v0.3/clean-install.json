@@ -1,0 +1,1029 @@
+{
+  "schema": "openocto-v03-clean-install-public-summary-v1",
+  "derivation": "Recorded acceptance summary with byte-identical command logs; trial records exported separately",
+  "source": {
+    "source_path": "evidence/v03-clean-install-online/acceptance.json",
+    "sha256": "3ee469d96e3923476edc0e60704ad9d6eec05c25078bbe9998254d725f8a6348",
+    "bytes": 628221
+  },
+  "passed": true,
+  "paid_model_api_calls": 0,
+  "engineering_trial_count": 7,
+  "distributions": [
+    {
+      "file": "openocto-0.3.0-py3-none-any.whl",
+      "sha256": "05514bc0a62a5afb97cbff06dae3266de7022dd3bed2086af62d3c9e13b5a71b"
+    },
+    {
+      "file": "openocto_example_relocation-0.1.0-py3-none-any.whl",
+      "sha256": "40800bcbdfbd16bed97555d14f33b8d033176647b456d2b5a5732b4b180ee196"
+    }
+  ],
+  "import_isolation": {
+    "python_isolated_flag": "-I",
+    "runtime_prefix_assertion_passed": true,
+    "version": "0.3.0",
+    "import_path": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/lib/python3.11/site-packages/openocto/__init__.py",
+    "command": [
+      "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+      "-I",
+      "-c",
+      "import openocto,sys; from pathlib import Path; assert Path(openocto.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); print(openocto.__version__); print(openocto.__file__)"
+    ],
+    "stdout": "clean-install-logs/assert-isolation.stdout.txt"
+  },
+  "commands": [
+    {
+      "name": "export-lock",
+      "argv": [
+        "/home/yann/.local/bin/uv",
+        "export",
+        "--frozen",
+        "--no-dev",
+        "--no-emit-project",
+        "--format",
+        "requirements-txt",
+        "--output-file",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/requirements.txt"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto",
+      "exit_code": 0,
+      "wall_seconds": 0.009119854999880772,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/export-lock.stdout.txt",
+          "sha256": "5d29990001e0f813a5293912b93157fd0ae81ef9d345065d30fe5571eecca7f0",
+          "bytes": 28278,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/export-lock.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/export-lock.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/export-lock.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "create-environment",
+      "argv": [
+        "/home/yann/.local/bin/uv",
+        "venv",
+        "--python",
+        "3.11.15",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.007754721998935565,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/create-environment.stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/create-environment.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/create-environment.stderr.txt",
+          "sha256": "eed01f57021b717f7b7984fdbf120ee22f280b14c1e88f8608e511e72510df9c",
+          "bytes": 238,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/create-environment.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "install-locked-dependencies",
+      "argv": [
+        "/home/yann/.local/bin/uv",
+        "pip",
+        "install",
+        "--python",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "--require-hashes",
+        "-r",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/requirements.txt"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 15.982995946000301,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/install-locked-dependencies.stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/install-locked-dependencies.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/install-locked-dependencies.stderr.txt",
+          "sha256": "5ee55d18eb99ea92f81442ec16819de51b7ef7f048766da0c5d9708438324aa9",
+          "bytes": 958,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/install-locked-dependencies.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "install-core-wheel",
+      "argv": [
+        "/home/yann/.local/bin/uv",
+        "pip",
+        "install",
+        "--python",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "--no-deps",
+        "/home/yann/codex-projects/openocto/dist/v03-reviewed/openocto-0.3.0-py3-none-any.whl"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.03674853600023198,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/install-core-wheel.stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/install-core-wheel.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/install-core-wheel.stderr.txt",
+          "sha256": "3aef9aac90a5cf703d3da6f612eb7b73477b0e6e0e8a1877cd9713afed27c361",
+          "bytes": 309,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/install-core-wheel.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "assert-isolation",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-c",
+        "import openocto,sys; from pathlib import Path; assert Path(openocto.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); print(openocto.__version__); print(openocto.__file__)"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.016812385998491663,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/assert-isolation.stdout.txt",
+          "sha256": "0c5ee9e85f6d09e89d861fd2ac97e7b7a997de180c06dff5b8608ceb3c8c75d4",
+          "bytes": 130,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/assert-isolation.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/assert-isolation.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/assert-isolation.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "doctor",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "doctor",
+        "--output",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/doctor.json"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.6917517919973761,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/doctor.stdout.txt",
+          "sha256": "19dc07c5721e8ed369b40c045b5497dc9690062eef972238567cc85ed7770590",
+          "bytes": 5198,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/doctor.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/doctor.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/doctor.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "builtin-scenarios",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "scenarios"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.24743398999999044,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/builtin-scenarios.stdout.txt",
+          "sha256": "749a04de99c1429f4826a8a21a9e6e72479241923226c267f940990ae0ac46a4",
+          "bytes": 8096,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/builtin-scenarios.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/builtin-scenarios.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/builtin-scenarios.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "install-external-wheel",
+      "argv": [
+        "/home/yann/.local/bin/uv",
+        "pip",
+        "install",
+        "--python",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "--no-deps",
+        "/home/yann/codex-projects/openocto/examples/external_scenario/dist/openocto_example_relocation-0.1.0-py3-none-any.whl"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.012975154000741895,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/install-external-wheel.stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/install-external-wheel.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/install-external-wheel.stderr.txt",
+          "sha256": "a4ee3aac2b5b26a3b0b16301e7f714461c27289e92d4ab7d944f66ce0c80d7b9",
+          "bytes": 334,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/install-external-wheel.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "plugins-not-autoloaded",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "scenarios"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.23996497400003136,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/plugins-not-autoloaded.stdout.txt",
+          "sha256": "749a04de99c1429f4826a8a21a9e6e72479241923226c267f940990ae0ac46a4",
+          "bytes": 8096,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/plugins-not-autoloaded.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/plugins-not-autoloaded.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/plugins-not-autoloaded.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "enabled-scenarios",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "--plugin",
+        "openocto-example-relocation:relocation",
+        "scenarios"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.8675124020010117,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/enabled-scenarios.stdout.txt",
+          "sha256": "b14a2e0016b962986d14276ba400b011b868ab91f8848993131ff2013cb5ba9e",
+          "bytes": 10672,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/enabled-scenarios.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/enabled-scenarios.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/enabled-scenarios.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "external-preflight",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "--plugin",
+        "openocto-example-relocation:relocation",
+        "validate-scenario",
+        "external-relocation",
+        "--physics"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 1.3195003240034566,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/external-preflight.stdout.txt",
+          "sha256": "376a890552087a8ee5eaf90366d3d2e86654fd8bc99e4ab84ed7a2eabd4bda36",
+          "bytes": 67092,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/external-preflight.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/external-preflight.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/external-preflight.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab001-1000",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "engineering",
+        "--scenario",
+        "lab001",
+        "--seed",
+        "1000",
+        "--output-dir",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 82.19426239600216,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab001-1000.stdout.txt",
+          "sha256": "695b46306db0507d0b8e154fe9d21043b490ccb5192273c18dadca8357c5c8a2",
+          "bytes": 70239,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab001-1000.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab001-1000.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab001-1000.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab001-1000-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T132337Z-lab001-engineering-1000-14c72231"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.753210693001165,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab001-1000-verify.stdout.txt",
+          "sha256": "f6043818059cda8447c55c8ccc3954e1d385ff11c95c9fad5cde6d72cbff3576",
+          "bytes": 54,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab001-1000-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab001-1000-verify.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab001-1000-verify.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab001-1000-replay-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/rerun",
+        "rrd",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T132337Z-lab001-engineering-1000-14c72231/replay.rrd"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.257454645998223,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab001-1000-replay-verify.stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab001-1000-replay-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab001-1000-replay-verify.stderr.txt",
+          "sha256": "e3ededa558f9eb8e55ea5dbc352a37efc95553ff1332d5d6ebecfd9f866b75f3",
+          "bytes": 31,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab001-1000-replay-verify.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab002-2000",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "engineering",
+        "--scenario",
+        "lab002",
+        "--seed",
+        "2000",
+        "--output-dir",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 48.1336439800034,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab002-2000.stdout.txt",
+          "sha256": "67f546d7ef36f68ba294ff9f99007488e191b4b7d42894d6050c1ec7600ac96e",
+          "bytes": 62053,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab002-2000.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab002-2000.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab002-2000.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab002-2000-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T132500Z-lab002-engineering-2000-878f23dd"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.5027305620023981,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab002-2000-verify.stdout.txt",
+          "sha256": "bd48e0b40ca8d254eb5672d29801fb6f0e6870f3487e338b5bae123e7b44586c",
+          "bytes": 54,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab002-2000-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab002-2000-verify.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab002-2000-verify.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab002-2000-replay-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/rerun",
+        "rrd",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T132500Z-lab002-engineering-2000-878f23dd/replay.rrd"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.14876023400211125,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab002-2000-replay-verify.stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab002-2000-replay-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab002-2000-replay-verify.stderr.txt",
+          "sha256": "e3ededa558f9eb8e55ea5dbc352a37efc95553ff1332d5d6ebecfd9f866b75f3",
+          "bytes": 31,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab002-2000-replay-verify.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab003-3000",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "engineering",
+        "--scenario",
+        "lab003",
+        "--seed",
+        "3000",
+        "--output-dir",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 94.85096311899906,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab003-3000.stdout.txt",
+          "sha256": "a319867f76c530b47011d962f8f3cec6de620196df63a6aab4db7816215eb93a",
+          "bytes": 69802,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3000.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab003-3000.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3000.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab003-3000-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T132549Z-lab003-engineering-3000-9d4dbd35"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.7585631880028814,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab003-3000-verify.stdout.txt",
+          "sha256": "d5c56ef9b30319e11b6fabf9c6e250faaf077f04b94ca690916a3de664fa9e60",
+          "bytes": 54,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3000-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab003-3000-verify.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3000-verify.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab003-3000-replay-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/rerun",
+        "rrd",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T132549Z-lab003-engineering-3000-9d4dbd35/replay.rrd"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.27018772700103,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab003-3000-replay-verify.stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3000-replay-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab003-3000-replay-verify.stderr.txt",
+          "sha256": "e3ededa558f9eb8e55ea5dbc352a37efc95553ff1332d5d6ebecfd9f866b75f3",
+          "bytes": 31,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3000-replay-verify.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab003-3001",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "engineering",
+        "--scenario",
+        "lab003",
+        "--seed",
+        "3001",
+        "--output-dir",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 94.41946572099914,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab003-3001.stdout.txt",
+          "sha256": "714fa176e3702c1769fe7619285a7f7bef0e483fb0efce50a146704d36979b05",
+          "bytes": 69800,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3001.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab003-3001.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3001.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab003-3001-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T132725Z-lab003-engineering-3001-b64e4450"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.6585008110014314,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab003-3001-verify.stdout.txt",
+          "sha256": "41ed9de5e3f007db515d9e8d08de65729245dafd4a2b295d76720b83023b5510",
+          "bytes": 55,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3001-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab003-3001-verify.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3001-verify.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab003-3001-replay-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/rerun",
+        "rrd",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T132725Z-lab003-engineering-3001-b64e4450/replay.rrd"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.23077243100124178,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab003-3001-replay-verify.stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3001-replay-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab003-3001-replay-verify.stderr.txt",
+          "sha256": "e3ededa558f9eb8e55ea5dbc352a37efc95553ff1332d5d6ebecfd9f866b75f3",
+          "bytes": 31,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3001-replay-verify.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab003-3002",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "engineering",
+        "--scenario",
+        "lab003",
+        "--seed",
+        "3002",
+        "--output-dir",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 80.47935927100116,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab003-3002.stdout.txt",
+          "sha256": "f9326abd11d9f9233d55361b91a769f9ac77ca26a62e17d00d48a712125a124e",
+          "bytes": 69798,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3002.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab003-3002.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3002.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab003-3002-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T132900Z-lab003-engineering-3002-07a1c590"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.823761210001976,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab003-3002-verify.stdout.txt",
+          "sha256": "0a75715d8dcf7f054c5cd509a2a577eda6c020c3f8b13f4b3c48a4bd439e570d",
+          "bytes": 54,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3002-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab003-3002-verify.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3002-verify.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab003-3002-replay-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/rerun",
+        "rrd",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T132900Z-lab003-engineering-3002-07a1c590/replay.rrd"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.26190428599875304,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab003-3002-replay-verify.stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3002-replay-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab003-3002-replay-verify.stderr.txt",
+          "sha256": "e3ededa558f9eb8e55ea5dbc352a37efc95553ff1332d5d6ebecfd9f866b75f3",
+          "bytes": 31,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3002-replay-verify.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab003-3003",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "engineering",
+        "--scenario",
+        "lab003",
+        "--seed",
+        "3003",
+        "--output-dir",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 108.73642124499747,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab003-3003.stdout.txt",
+          "sha256": "c4658c2ea89174f10a4ceecbb648de10142c19457bde9917a4a5f2414315b098",
+          "bytes": 69802,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3003.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab003-3003.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3003.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab003-3003-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T133022Z-lab003-engineering-3003-e3861491"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.8394445049998467,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab003-3003-verify.stdout.txt",
+          "sha256": "a6549ff13589005cd671c018af39e05a6d59625aa3aa6d027253d2bd2cc0c3fd",
+          "bytes": 55,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3003-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab003-3003-verify.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3003-verify.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "lab003-3003-replay-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/rerun",
+        "rrd",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T133022Z-lab003-engineering-3003-e3861491/replay.rrd"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.30476740499943844,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/lab003-3003-replay-verify.stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3003-replay-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/lab003-3003-replay-verify.stderr.txt",
+          "sha256": "e3ededa558f9eb8e55ea5dbc352a37efc95553ff1332d5d6ebecfd9f866b75f3",
+          "bytes": 31,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/lab003-3003-replay-verify.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "external-relocation-4000",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "--plugin",
+        "openocto-example-relocation:relocation",
+        "engineering",
+        "--scenario",
+        "external-relocation",
+        "--seed",
+        "4000",
+        "--output-dir",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 52.218744883997715,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/external-relocation-4000.stdout.txt",
+          "sha256": "c712a92377fb1a07be93085618e6084ba47586ebbf5d042b96e81aafcfeca97a",
+          "bytes": 68067,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/external-relocation-4000.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/external-relocation-4000.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/external-relocation-4000.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "external-relocation-4000-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/python",
+        "-I",
+        "-m",
+        "openocto.cli",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T133212Z-external-relocation-engineering-4000-802785f3"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.607129175998125,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/external-relocation-4000-verify.stdout.txt",
+          "sha256": "30d819966df2b4e8e66ffb6f83ada0b3d5c4382dd497af5b78dbd6619ca57492",
+          "bytes": 54,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/external-relocation-4000-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/external-relocation-4000-verify.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/external-relocation-4000-verify.stderr.txt"
+        }
+      }
+    },
+    {
+      "name": "external-relocation-4000-replay-verify",
+      "argv": [
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/venv/bin/rerun",
+        "rrd",
+        "verify",
+        "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace/runs/20261028T133212Z-external-relocation-engineering-4000-802785f3/replay.rrd"
+      ],
+      "cwd": "/home/yann/codex-projects/openocto/evidence/v03-clean-install-online/workspace",
+      "exit_code": 0,
+      "wall_seconds": 0.18521980199875543,
+      "logs": {
+        "stdout": {
+          "path": "clean-install-logs/external-relocation-4000-replay-verify.stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/external-relocation-4000-replay-verify.stdout.txt"
+        },
+        "stderr": {
+          "path": "clean-install-logs/external-relocation-4000-replay-verify.stderr.txt",
+          "sha256": "e3ededa558f9eb8e55ea5dbc352a37efc95553ff1332d5d6ebecfd9f866b75f3",
+          "bytes": 31,
+          "byte_identical": true,
+          "source_path": "evidence/v03-clean-install-online/external-relocation-4000-replay-verify.stderr.txt"
+        }
+      }
+    }
+  ],
+  "browser_walkthrough": "Separate evidence; CLI acceptance is not browser acceptance",
+  "later_ui_patch": "Frontend/state patch validated separately; original wheel hashes and records are preserved"
+}

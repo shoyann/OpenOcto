@@ -1,0 +1,119 @@
+{
+  "schema": "openocto-selected-public-actions-v1",
+  "derivation": "Selected tool_call/tool_result events and public fields; not a complete hash chain",
+  "original_events": {
+    "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132900Z-lab003-engineering-3002-07a1c590/events.jsonl",
+    "sha256": "0d56151bf24c738d21c2b2aac6f934ae96e1fecfa3ed222517469131ac454869",
+    "bytes": 4369314
+  },
+  "omitted": [
+    "control steps",
+    "images",
+    "privileged scores",
+    "grounded world coordinates",
+    "full transcript",
+    "nonpublic metadata"
+  ],
+  "events": [
+    {
+      "original_sequence": 5,
+      "original_event_sha256": "edd8a7321a538347c28a814774606bef8e5b5550e23d8b08d4b18e50f320b33d",
+      "original_previous_hash": "f4f6e1130ed04f956a244a01d6ad07e88ff9ea4772039882886a0435dcfb48d7",
+      "timestamp_utc": "2026-10-28T13:29:01.714741+00:00",
+      "wall_seconds": 1.2401744199996756,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Pick the initially nearer red, comparing only visible RGB-D surfaces.",
+        "target": {
+          "bbox": [
+            0.40688575899843504,
+            0.6805845511482255,
+            0.4538341158059468,
+            0.7265135699373695
+          ],
+          "point": [
+            0.4303599374021909,
+            0.7035490605427975
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 1970,
+      "original_event_sha256": "f07cfd23963b19049dd5dc9cd02f469b7789e542d2bc4629c563c3b94557c92e",
+      "original_previous_hash": "07fb727d5f8a2f0334367a51d7ddbdb63f4938519c73c5354d2f7ad681dcce5a",
+      "timestamp_utc": "2026-10-28T13:29:17.324407+00:00",
+      "wall_seconds": 16.84983854500024,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "place",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Place the held red onto the visible blue pad.",
+        "target": {
+          "bbox": [
+            0.6087636932707355,
+            0.6200417536534447,
+            0.7511737089201878,
+            0.8079331941544885
+          ],
+          "point": [
+            0.679977209281365,
+            0.7139986993455069
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 4708,
+      "original_event_sha256": "cfed6efeb7766dad23d4847ad46b8f1e93f5f198c163af6ea92b637e88c806be",
+      "original_previous_hash": "215cb6bfba64f2ae178eabbdaee89fcbcfa1470c657c41f96af4d67c6aa09cc9",
+      "timestamp_utc": "2026-10-28T13:29:38.705737+00:00",
+      "wall_seconds": 38.23117014899981,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Pick the remaining red at its remembered initial image location.",
+        "target": {
+          "bbox": [
+            0.41001564945226915,
+            0.2797494780793319,
+            0.4569640062597809,
+            0.325678496868476
+          ],
+          "point": [
+            0.433489827856025,
+            0.302713987473904
+          ]
+        }
+      }
+    },
+    {
+      "original_sequence": 6673,
+      "original_event_sha256": "a0b9ff3430943501e245b0b3d9e13f6076ae098c3ece7c8f57128a783bf94012",
+      "original_previous_hash": "9279614f8a7b149e5cf7861ff9aa79653d77b2058e10ae01defe4675f05ce5fb",
+      "timestamp_utc": "2026-10-28T13:29:53.752418+00:00",
+      "wall_seconds": 53.27784967699699,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "place",
+        "policy": "engineering_relational_RGBD_NOT_GPT",
+        "reason": "Place the held red onto the visible yellow pad.",
+        "target": {
+          "bbox": [
+            0.6087636932707355,
+            0.19206680584551147,
+            0.7496087636932708,
+            0.37995824634655534
+          ],
+          "point": [
+            0.679194733619106,
+            0.2860011799945539
+          ]
+        }
+      }
+    }
+  ]
+}

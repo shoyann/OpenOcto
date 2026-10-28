@@ -1,0 +1,43 @@
+{
+  "schema": "openocto-selected-public-actions-v1",
+  "derivation": "Selected tool_call/tool_result events and public fields; not a complete hash chain",
+  "original_events": {
+    "source_path": "runs/v03-workbench-ui-20261028/20261028T130653Z-lab002-engineering-2000-dfe83053/events.jsonl",
+    "sha256": "976cc0e1fb1dab8d4e9469710b217d49b7212d7259fbeebcda3f4de74de47e23",
+    "bytes": 837542
+  },
+  "omitted": [
+    "control steps",
+    "images",
+    "privileged scores",
+    "grounded world coordinates",
+    "full transcript",
+    "nonpublic metadata"
+  ],
+  "events": [
+    {
+      "original_sequence": 5,
+      "original_event_sha256": "3fe11f475c00a955cb3a54bcd470bffb13c623f111afc2c6b15db659de0a4a23",
+      "original_previous_hash": "cf53a1954e7209d90e61f9e9dd48d811c879375c83d1c9c3936b9066733ee5b7",
+      "timestamp_utc": "2026-10-28T13:06:53.919315+00:00",
+      "wall_seconds": 0.6861764419991232,
+      "kind": "tool_call",
+      "public_payload": {
+        "operation": "pick",
+        "policy": "engineering_script_NOT_GPT",
+        "target": {
+          "bbox": [
+            0.431924882629108,
+            0.6179540709812108,
+            0.4788732394366197,
+            0.6617954070981211
+          ],
+          "point": [
+            0.45539906103286387,
+            0.639874739039666
+          ]
+        }
+      }
+    }
+  ]
+}

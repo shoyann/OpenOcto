@@ -1,0 +1,1561 @@
+{
+  "schema": "openocto-v03-partial-evidence-index-v1",
+  "exported_utc": "2026-10-28T13:48:34.782319+00:00",
+  "notice": "Partial artifact export: config.json, result.json, manifest.json and frames.json are byte-identical copies. Raw events, most images, reports and recordings remain in the complete local sources. The original manifest was validated against those complete sources before export. Running verify_run on this partial directory cannot reproduce full-source validation.",
+  "export_script": {
+    "source_path": "scripts/export_v03_evidence.py",
+    "sha256": "51cdcc6a880a55265718e026ee093aedc6c2f7473db17d70371e37d3ff260bdc",
+    "bytes": 22946
+  },
+  "grouping": {
+    "development": {
+      "count": 6,
+      "scope": "Four reference successes, two deliberate wrong-target failures; no aggregate rate"
+    },
+    "workbench-ui": {
+      "count": 2,
+      "scope": "Cancellation and success; UI workflow evidence only"
+    },
+    "clean-install-engineering": {
+      "count": 7,
+      "scope": "Installed-wheel physical diagnostics across three built-ins and one plugin"
+    },
+    "independent-astra": {
+      "count": 4,
+      "scope": "Complete external-assistant protocol; separate from official API benchmarks"
+    }
+  },
+  "cross_family_pooling": false,
+  "raw_run_count": 19,
+  "all_raw_manifests_verified": true,
+  "all_native_rrd_files_verified": true,
+  "paid_model_api_calls": 0,
+  "official_api_benchmark_claim": false,
+  "operator_provenance": "operator-provenance.json",
+  "independent_external_summary": "external-assistant-summary.json",
+  "clean_install_summary": "clean-install.json",
+  "media_provenance": "../../media/v0.3/provenance.json",
+  "native_visual_playback": "Unverified; binary verification and viewer launch are separate",
+  "runs": [
+    {
+      "run_id": "20261028T130428Z-lab003-engineering-3000-8530a822",
+      "group": "development",
+      "source_directory": "runs/v0.3-development/lab003-design1/20261028T130428Z-lab003-engineering-3000-8530a822",
+      "export_directory": "runs/development/20261028T130428Z-lab003-engineering-3000-8530a822",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3000,
+      "mode": "engineering",
+      "status": "success",
+      "success": true,
+      "control_steps": 8574,
+      "simulated_seconds": 42.87,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "389b1b208d659601c0f279e08f0eba87ff285e1baca9515b1961a1cf70ef0f1d",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "59fdf4693d04966f3c80ffadfe5f716fbcfc61ad42061c1baee04a10a5062d84",
+          "bytes": 69459,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "ae43fc4804d3b2af57141c88f77b9df98cf1c7bbc3469cf71df9ae74560156a6",
+          "bytes": 72535,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "36fa624ab816174d2dc0268c92ed44a9cb4f09f852acf21b44822d20c45e1216",
+          "bytes": 106104,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "2943f43d42f51f5632141bca405df9ea25468a6b1c5ae84f01d2ffdf457677ad",
+          "bytes": 32101,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "a83a9725f10e277329d1d3154bf54ec7a531993c9f0ba9bf1a99bb39ad004b81",
+        "selected_events": 4,
+        "original_events_sha256": "8b4535fbd9b73b9b1b7b119be599e78e02f3288ffe77cf0102cc20c62dcf9ac7"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 873,
+        "events": 9448
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "runs/v0.3-development/lab003-design1/20261028T130428Z-lab003-engineering-3000-8530a822/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "runs/v0.3-development/lab003-design1/20261028T130428Z-lab003-engineering-3000-8530a822/replay.rrd",
+          "sha256": "a6f9cded39d5d5a86dd4090f0a14a777730fbaecaada20ea6857505ffcd6adf6",
+          "bytes": 19343280
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "runs/v0.3-development/lab003-design1/20261028T130428Z-lab003-engineering-3000-8530a822/video.mp4",
+        "sha256": "d27470765327b6c80e8a99126fc59626636b179c6f1068c35252d63fee7c2041",
+        "bytes": 1356000
+      }
+    },
+    {
+      "run_id": "20261028T130629Z-lab003-engineering-3001-9b585468",
+      "group": "development",
+      "source_directory": "runs/v0.3-development/lab003-design1/20261028T130629Z-lab003-engineering-3001-9b585468",
+      "export_directory": "runs/development/20261028T130629Z-lab003-engineering-3001-9b585468",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3001,
+      "mode": "engineering",
+      "status": "success",
+      "success": true,
+      "control_steps": 9386,
+      "simulated_seconds": 46.93,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "LAB003 frozen-layout development reference, attempt 1",
+      "official_api_benchmark": false,
+      "source_sha256": "f00055269cb83bee5b743554dfd8ef903ad7eb389aa6c36d84eb48e6524fc8cb",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "6ccabbed020514a03a4389d4d9fa2053df896689a6e0e662a0d358e17ec83c56",
+          "bytes": 69512,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "4a810a4299b885d84599dc08f869c0d7627d028dfa3f9314e678633f3d4e7f15",
+          "bytes": 72587,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "8c582fe242a4b1cd9e966dd38aca31d39068e21bc529b44f0a9523b2223a11b9",
+          "bytes": 116311,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "7262a72cfec6840437914283812f09a6592da7f6a5fcdf8ec052f8ee49039596",
+          "bytes": 35238,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "5c5a9f58ae6ae9b1b0d77585bea9000cb63eedaf4895c213f6feef6f31cd011e",
+        "selected_events": 4,
+        "original_events_sha256": "1068d493ef78df108a08353bdb524076f631ad87263128c379ba320c90b672ea"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 957,
+        "events": 10344
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "runs/v0.3-development/lab003-design1/20261028T130629Z-lab003-engineering-3001-9b585468/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "runs/v0.3-development/lab003-design1/20261028T130629Z-lab003-engineering-3001-9b585468/replay.rrd",
+          "sha256": "1a60368370bcf868b01aa24964e0d7b8fa0f4c9f548150cd197ccc53550e56fd",
+          "bytes": 22046346
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "runs/v0.3-development/lab003-design1/20261028T130629Z-lab003-engineering-3001-9b585468/video.mp4",
+        "sha256": "677624d18c2a40b2eb894544d2902486abc38444c3ee55d02c8d70787dbd39f3",
+        "bytes": 1482840
+      }
+    },
+    {
+      "run_id": "20261028T130801Z-lab003-engineering-3002-afc99023",
+      "group": "development",
+      "source_directory": "runs/v0.3-development/lab003-design1/20261028T130801Z-lab003-engineering-3002-afc99023",
+      "export_directory": "runs/development/20261028T130801Z-lab003-engineering-3002-afc99023",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3002,
+      "mode": "engineering",
+      "status": "success",
+      "success": true,
+      "control_steps": 8530,
+      "simulated_seconds": 42.65,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "LAB003 frozen-layout development reference, attempt 1",
+      "official_api_benchmark": false,
+      "source_sha256": "a5d84685bdaf0b9ba659e793f05982b401dc4b7857bae51665e0662b65b80152",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "c4ce16f6a5fcd9fb283d3774676573201227ffc364ae7ee9f2a10acd1add1386",
+          "bytes": 69512,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "b471af2a186092ec89597cef4ae7583e5708542f3b7d25579a2eef39d083855e",
+          "bytes": 72587,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "330ef97d253b255f2d87a059ac86881cf4354cd3ae3b48a1c1b222d51d05f459",
+          "bytes": 105861,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "c0a913e5b0e75cb55bb6c272e993c20b1810553e70bb2e3d39f15bf71486773e",
+          "bytes": 32030,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "2f77b666678b3760ac90500f82ed4757ffc7ceb7a17e716c6bba9510f9e51ebc",
+        "selected_events": 4,
+        "original_events_sha256": "3f49936e3bcbd7663e6fea49e4dc952b90d796363148df23515e20e958f503a3"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 871,
+        "events": 9402
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "runs/v0.3-development/lab003-design1/20261028T130801Z-lab003-engineering-3002-afc99023/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "runs/v0.3-development/lab003-design1/20261028T130801Z-lab003-engineering-3002-afc99023/replay.rrd",
+          "sha256": "a608db53afe1cdf391196e7abf198c536d419a87789ae49f563a3feb65cd1b89",
+          "bytes": 21702203
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "runs/v0.3-development/lab003-design1/20261028T130801Z-lab003-engineering-3002-afc99023/video.mp4",
+        "sha256": "fe8c1a6e9203e2957bc2fa6fe4c4a4caa22688ede3e3697540575921f9fad7ae",
+        "bytes": 1356565
+      }
+    },
+    {
+      "run_id": "20261028T130838Z-lab003-engineering-3000-a04014b8",
+      "group": "development",
+      "source_directory": "runs/v0.3-development/lab003-design1/20261028T130838Z-lab003-engineering-3000-a04014b8",
+      "export_directory": "runs/development/20261028T130838Z-lab003-engineering-3000-a04014b8",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3000,
+      "mode": "engineering",
+      "status": "task_failure",
+      "success": false,
+      "control_steps": 9880,
+      "simulated_seconds": 49.4,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "INTENTIONAL NEGATIVE: initial-near red to yellow, other red to blue; RGB-D engineering, NOT GPT",
+      "official_api_benchmark": false,
+      "source_sha256": "a5d84685bdaf0b9ba659e793f05982b401dc4b7857bae51665e0662b65b80152",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "797cb25a36f2568495c4950a06782eab7b6b88b693f67930fc256536e09b9c90",
+          "bytes": 69554,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "22a5d4b83962e15a0d0541adac84df575beefc5265bca35c103c69add2c72607",
+          "bytes": 72634,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "5dd0a4657c5b92e29617d114cac1f4690f19b4732c137c3f3d038b178476df84",
+          "bytes": 122143,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "a194d9a0c3e5ae287c0a02dec03b1fc8a78b92012492d3de60748f42996d83a7",
+          "bytes": 37035,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "c5a03b75616f5664d742f2ac86300c5fc8ef71b7e35bc1c6f0c35978bdf6364b",
+        "selected_events": 5,
+        "original_events_sha256": "eb726ff966e0751fff05dc5c39fa644778034d8ac0ed943ca478a35a29854905"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 1005,
+        "events": 10887
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "runs/v0.3-development/lab003-design1/20261028T130838Z-lab003-engineering-3000-a04014b8/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "runs/v0.3-development/lab003-design1/20261028T130838Z-lab003-engineering-3000-a04014b8/replay.rrd",
+          "sha256": "21a6fd7b193b66b6c1b45894e15f9d027e71d80c97dcc02605261ef1be8d2013",
+          "bytes": 25729636
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "runs/v0.3-development/lab003-design1/20261028T130838Z-lab003-engineering-3000-a04014b8/video.mp4",
+        "sha256": "4a65d73dfad3cd96b7e90d6876426c7c3f3635c355c9b92168af5ded53c6f069",
+        "bytes": 1517499
+      }
+    },
+    {
+      "run_id": "20261028T130939Z-lab003-engineering-3003-41de5f04",
+      "group": "development",
+      "source_directory": "runs/v0.3-development/lab003-design1/20261028T130939Z-lab003-engineering-3003-41de5f04",
+      "export_directory": "runs/development/20261028T130939Z-lab003-engineering-3003-41de5f04",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3003,
+      "mode": "engineering",
+      "status": "success",
+      "success": true,
+      "control_steps": 9401,
+      "simulated_seconds": 47.005,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "LAB003 frozen-layout development reference, attempt 1",
+      "official_api_benchmark": false,
+      "source_sha256": "a5d84685bdaf0b9ba659e793f05982b401dc4b7857bae51665e0662b65b80152",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "209ac032ee68c30ebe4b8792bb8d28b9424f989347f4c8d0dd4089a6592f5897",
+          "bytes": 69512,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "2795a7a370f36826ee3edab9e834926b1d95e212e18b5afcd8139473e6096f15",
+          "bytes": 72590,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "46441c055619f86bb21d41e269ea550dd1fe409acb5a0184c9afcbfa45c4114a",
+          "bytes": 116311,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "bbde6e55add7e36f993ef3b345516318cb260c6f3029ec4cd6685d1256534425",
+          "bytes": 35238,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "43096e4ec91a66e8b75892db26eb67fa466cad53364756cb98687bf184607ff3",
+        "selected_events": 4,
+        "original_events_sha256": "c39c1016f6d3d7fa1a1695c3a7739f6968d18b670da6707e5ae84ad8880850b8"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 957,
+        "events": 10359
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "runs/v0.3-development/lab003-design1/20261028T130939Z-lab003-engineering-3003-41de5f04/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "runs/v0.3-development/lab003-design1/20261028T130939Z-lab003-engineering-3003-41de5f04/replay.rrd",
+          "sha256": "f498448e4c903b44b9012356c4e11958b9094db3e14a95f70aa74b72937b5a5a",
+          "bytes": 24121656
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "runs/v0.3-development/lab003-design1/20261028T130939Z-lab003-engineering-3003-41de5f04/video.mp4",
+        "sha256": "98cdfa9b7a88e02936715e8597f650f6c995a762fae080cf92e5d817a1f68ff5",
+        "bytes": 1477478
+      }
+    },
+    {
+      "run_id": "20261028T131411Z-lab003-engineering-3000-02ea50b7",
+      "group": "development",
+      "source_directory": "runs/v0.3-development/lab003-design1/20261028T131411Z-lab003-engineering-3000-02ea50b7",
+      "export_directory": "runs/development/20261028T131411Z-lab003-engineering-3000-02ea50b7",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3000,
+      "mode": "engineering",
+      "status": "task_failure",
+      "success": false,
+      "control_steps": 9880,
+      "simulated_seconds": 49.4,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "INTENTIONAL NEGATIVE: initial-near red to yellow, other red to blue; RGB-D engineering, NOT GPT",
+      "official_api_benchmark": false,
+      "source_sha256": "eec0fae23bf719cda3452f0460d720f78083cdd099d31774ee30d34d9d307703",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "536262a563eb543420b8105e6a9d7de67036931eaf640454e7480497284e7593",
+          "bytes": 69554,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "ce775336da3292797b5f852d546aadba39a1a3914f27b8b9926c09dbcd2e7d48",
+          "bytes": 72633,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "54b4cca0c23e0853eaf816ed229f10950369578e92af03ab535614a20388ca25",
+          "bytes": 122143,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "a194d9a0c3e5ae287c0a02dec03b1fc8a78b92012492d3de60748f42996d83a7",
+          "bytes": 37035,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "08f29b00ae7de7bd72e8aff85065f8b0959147e519ed940033fbce2c16c1c087",
+        "selected_events": 5,
+        "original_events_sha256": "3b12497002e9f0c4397e757c7e61db3408cf4c22e4a63f943aecacbb37ef8c73"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 1005,
+        "events": 10887
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "runs/v0.3-development/lab003-design1/20261028T131411Z-lab003-engineering-3000-02ea50b7/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "runs/v0.3-development/lab003-design1/20261028T131411Z-lab003-engineering-3000-02ea50b7/replay.rrd",
+          "sha256": "6e617ae6e9eb6763c5404ef6e482c1ff94bd8526732445a4129b6cc03e6807bd",
+          "bytes": 22998415
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "runs/v0.3-development/lab003-design1/20261028T131411Z-lab003-engineering-3000-02ea50b7/video.mp4",
+        "sha256": "4a65d73dfad3cd96b7e90d6876426c7c3f3635c355c9b92168af5ded53c6f069",
+        "bytes": 1517499
+      }
+    },
+    {
+      "run_id": "20261028T130653Z-lab002-engineering-2000-dfe83053",
+      "group": "workbench-ui",
+      "source_directory": "runs/v03-workbench-ui-20261028/20261028T130653Z-lab002-engineering-2000-dfe83053",
+      "export_directory": "runs/workbench-ui/20261028T130653Z-lab002-engineering-2000-dfe83053",
+      "partial_artifact_export": true,
+      "scenario_id": "lab002",
+      "seed": 2000,
+      "mode": "engineering",
+      "status": "cancelled",
+      "success": null,
+      "control_steps": 1540,
+      "simulated_seconds": 7.7,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "f00055269cb83bee5b743554dfd8ef903ad7eb389aa6c36d84eb48e6524fc8cb",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "c911b740656c6f621e392accb8dfd79fe98c5b9566f322b3b92c951fc3491289",
+      "copied_files": {
+        "config.json": {
+          "sha256": "bd704a65ee5f7928a9eae3a68be201485a8c7b7c6bc2ac94259c005344465a9c",
+          "bytes": 62281,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "65f1c4f266ecf4aabfa47fcbaeeeb0bc473cb4a8b9328f1c5a7ac70850afb579",
+          "bytes": 64513,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "70635572b3a1fc14b1a1c18800d7a927da0d3db65e8c9fba86a1bf2a3219bad3",
+          "bytes": 20081,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "4b382a2a7e965b890bf892d90976363fb8f1136c545e09dbdfeddf981cece37d",
+          "bytes": 5751,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "c907d37ebd9a318fd72eabbbee24c0fb26236a15ca075da898ddc9aefe9038e6",
+        "selected_events": 1,
+        "original_events_sha256": "976cc0e1fb1dab8d4e9469710b217d49b7212d7259fbeebcda3f4de74de47e23"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 165,
+        "events": 1703
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "runs/v03-workbench-ui-20261028/20261028T130653Z-lab002-engineering-2000-dfe83053/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "runs/v03-workbench-ui-20261028/20261028T130653Z-lab002-engineering-2000-dfe83053/replay.rrd",
+          "sha256": "6f10971a90bc23a63d18f52748d900fba25d265aef83ec897f73185152221296",
+          "bytes": 3798838
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "runs/v03-workbench-ui-20261028/20261028T130653Z-lab002-engineering-2000-dfe83053/video.mp4",
+        "sha256": "82065c2297544c0acd7c695c967f2af25a3b8cc023fbb805addabd9dd47951aa",
+        "bytes": 216844
+      }
+    },
+    {
+      "run_id": "20261028T131007Z-lab002-engineering-2000-c52b88c6",
+      "group": "workbench-ui",
+      "source_directory": "runs/v03-workbench-ui-20261028/20261028T131007Z-lab002-engineering-2000-c52b88c6",
+      "export_directory": "runs/workbench-ui/20261028T131007Z-lab002-engineering-2000-c52b88c6",
+      "partial_artifact_export": true,
+      "scenario_id": "lab002",
+      "seed": 2000,
+      "mode": "engineering",
+      "status": "success",
+      "success": true,
+      "control_steps": 4495,
+      "simulated_seconds": 22.475,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "a5d84685bdaf0b9ba659e793f05982b401dc4b7857bae51665e0662b65b80152",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "c911b740656c6f621e392accb8dfd79fe98c5b9566f322b3b92c951fc3491289",
+      "copied_files": {
+        "config.json": {
+          "sha256": "de08b9068d279ac980ddcf92305acc7ac95ddbf0712ecee55917cc0fbe6bd02a",
+          "bytes": 62281,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "251f87ec6bd6a164fa951d24d895bea48bf7e3465c0dc21a71eb40bb5d659c34",
+          "bytes": 64496,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "fd0452e84acbc92ffd3c3a6e5be4298b57f12e0054c176ba4fea56507abca387",
+          "bytes": 56288,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "a37bf5ef8ea011dced811fb5f59bbd9eb90364cb4559414d28422cb6982b8f13",
+          "bytes": 16823,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "84ad325e37b4853e7ef9473175c9e7303785a9186c9a6c4a33be8e53f1762615",
+        "selected_events": 2,
+        "original_events_sha256": "87f94a5eea5464b057869722fda408c1e412db8f2955114273eaa79aa643b5eb"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 463,
+        "events": 4957
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "runs/v03-workbench-ui-20261028/20261028T131007Z-lab002-engineering-2000-c52b88c6/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "runs/v03-workbench-ui-20261028/20261028T131007Z-lab002-engineering-2000-c52b88c6/replay.rrd",
+          "sha256": "66563013fd4b5b470c9960be329b8aab99520d5496aae77c501fbd5b480eb8e2",
+          "bytes": 11788269
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "runs/v03-workbench-ui-20261028/20261028T131007Z-lab002-engineering-2000-c52b88c6/video.mp4",
+        "sha256": "3c7b9e31b3baf49dac30360623d03e9323dbca84c112e7f91eecb3ea86c00c92",
+        "bytes": 657548
+      }
+    },
+    {
+      "run_id": "20261028T132337Z-lab001-engineering-1000-14c72231",
+      "group": "clean-install-engineering",
+      "source_directory": "evidence/v03-clean-install-online/workspace/runs/20261028T132337Z-lab001-engineering-1000-14c72231",
+      "export_directory": "runs/clean-install-engineering/20261028T132337Z-lab001-engineering-1000-14c72231",
+      "partial_artifact_export": true,
+      "scenario_id": "lab001",
+      "seed": 1000,
+      "mode": "engineering",
+      "status": "success",
+      "success": true,
+      "control_steps": 8318,
+      "simulated_seconds": 41.59,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "3a62ad5f1307962543b111ee6fbb5c733cae5ea50bacae362bbbf635126f5cc7",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "a632397e478c0ff6b48bed9ed4adbe8982b1d5291300ef8bb459d3c9103fbc39",
+      "copied_files": {
+        "config.json": {
+          "sha256": "dda2731021470810a395a9b5dc14149226a37acc1e199d735dceab502127e0d4",
+          "bytes": 70235,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "43bc81c0de6060218698bd19fe668cc192506bb077e34d825e2c0971389502f9",
+          "bytes": 72727,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "a839326a65ba9f3ab8e16ddb8ddacc5328258d8002e707127df19d2c8cbe7772",
+          "bytes": 103184,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "41909300da71bb9548251ee449439749d9e7d36bf173fcbb344dc221a8b84eda",
+          "bytes": 31196,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "6acef266e40d6a3e25d47727c73ec5780a038f84791feac7defad71f410b73c8",
+        "selected_events": 4,
+        "original_events_sha256": "5221f1503351b39a1d04ca4584cffa632787b4fb4c76e2784bda05f2e1b984b2"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 849,
+        "events": 9168
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "evidence/v03-clean-install-online/workspace/runs/20261028T132337Z-lab001-engineering-1000-14c72231/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132337Z-lab001-engineering-1000-14c72231/replay.rrd",
+          "sha256": "ecc1b6a5c62e40edc606f8660d77b2974d3edfd73dd3ca59e45ef4aada7de035",
+          "bytes": 19904181
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132337Z-lab001-engineering-1000-14c72231/video.mp4",
+        "sha256": "2e88c60db68719a011abf3f0ff31ac126594f3509cf90447756a4c261cd9fe52",
+        "bytes": 1324293
+      }
+    },
+    {
+      "run_id": "20261028T132500Z-lab002-engineering-2000-878f23dd",
+      "group": "clean-install-engineering",
+      "source_directory": "evidence/v03-clean-install-online/workspace/runs/20261028T132500Z-lab002-engineering-2000-878f23dd",
+      "export_directory": "runs/clean-install-engineering/20261028T132500Z-lab002-engineering-2000-878f23dd",
+      "partial_artifact_export": true,
+      "scenario_id": "lab002",
+      "seed": 2000,
+      "mode": "engineering",
+      "status": "success",
+      "success": true,
+      "control_steps": 4495,
+      "simulated_seconds": 22.475,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "3a62ad5f1307962543b111ee6fbb5c733cae5ea50bacae362bbbf635126f5cc7",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "c911b740656c6f621e392accb8dfd79fe98c5b9566f322b3b92c951fc3491289",
+      "copied_files": {
+        "config.json": {
+          "sha256": "696c085cf66dd2b3a9eb767aaab07217c74edcce0be8dc17783a1bfac7fb9fde",
+          "bytes": 62281,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "4589387998986c02f05f373910b485a8b2dcfa7167b4748c005939b6e7ea0338",
+          "bytes": 64513,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "c17ab044a913bd994a11b6e653ea98809b89a42bdcc74f2d28c770a9e9f517fd",
+          "bytes": 56288,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "a37bf5ef8ea011dced811fb5f59bbd9eb90364cb4559414d28422cb6982b8f13",
+          "bytes": 16823,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "e924490dfecabefbad3930eeba1206f62b57b7fc1f655a806043fdd830e92914",
+        "selected_events": 2,
+        "original_events_sha256": "41885f7ad0e1f79c6e4dc95d420bbbaa61a630c5cdaeefe3b173202459bc59df"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 463,
+        "events": 4957
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "evidence/v03-clean-install-online/workspace/runs/20261028T132500Z-lab002-engineering-2000-878f23dd/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132500Z-lab002-engineering-2000-878f23dd/replay.rrd",
+          "sha256": "34ac839e477b02dfd7949ff20e2ee23a7a21f09106069443ca5c49b46cd176b0",
+          "bytes": 10478429
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132500Z-lab002-engineering-2000-878f23dd/video.mp4",
+        "sha256": "3c7b9e31b3baf49dac30360623d03e9323dbca84c112e7f91eecb3ea86c00c92",
+        "bytes": 657548
+      }
+    },
+    {
+      "run_id": "20261028T132549Z-lab003-engineering-3000-9d4dbd35",
+      "group": "clean-install-engineering",
+      "source_directory": "evidence/v03-clean-install-online/workspace/runs/20261028T132549Z-lab003-engineering-3000-9d4dbd35",
+      "export_directory": "runs/clean-install-engineering/20261028T132549Z-lab003-engineering-3000-9d4dbd35",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3000,
+      "mode": "engineering",
+      "status": "success",
+      "success": true,
+      "control_steps": 8574,
+      "simulated_seconds": 42.87,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "3a62ad5f1307962543b111ee6fbb5c733cae5ea50bacae362bbbf635126f5cc7",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "db168ff62091063613b1c8886d0f842de20d158696300783faf17d5775e06536",
+          "bytes": 69459,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "f0fe45c0d85165056cf29288fd0912e5d47dff5c89b0c3c3767a55a0cce8e9fb",
+          "bytes": 72583,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "1ae76586bdbca72e1146f544e397e40eb4f575d45f83f3b68d19fd9848662e63",
+          "bytes": 106104,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "2943f43d42f51f5632141bca405df9ea25468a6b1c5ae84f01d2ffdf457677ad",
+          "bytes": 32101,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "abd54c3cc46c0554a1d0861e212275ef22a0044c43408cf03cfea3d88aa6a8a9",
+        "selected_events": 4,
+        "original_events_sha256": "f01cc720bf2630fae10aab214e5eb173d70c8787654450535505cfc619367143"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 873,
+        "events": 9448
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "evidence/v03-clean-install-online/workspace/runs/20261028T132549Z-lab003-engineering-3000-9d4dbd35/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132549Z-lab003-engineering-3000-9d4dbd35/replay.rrd",
+          "sha256": "44b2baa04b83b7995535e4a220eab6848a4c3b7c997c887415547952737c82bc",
+          "bytes": 21266121
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132549Z-lab003-engineering-3000-9d4dbd35/video.mp4",
+        "sha256": "d27470765327b6c80e8a99126fc59626636b179c6f1068c35252d63fee7c2041",
+        "bytes": 1356000
+      }
+    },
+    {
+      "run_id": "20261028T132725Z-lab003-engineering-3001-b64e4450",
+      "group": "clean-install-engineering",
+      "source_directory": "evidence/v03-clean-install-online/workspace/runs/20261028T132725Z-lab003-engineering-3001-b64e4450",
+      "export_directory": "runs/clean-install-engineering/20261028T132725Z-lab003-engineering-3001-b64e4450",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3001,
+      "mode": "engineering",
+      "status": "success",
+      "success": true,
+      "control_steps": 9386,
+      "simulated_seconds": 46.93,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "3a62ad5f1307962543b111ee6fbb5c733cae5ea50bacae362bbbf635126f5cc7",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "16ab2e90c9ed3a6dc5a68cb681cc1fe894c237c996405b9a94ff120b0b65d397",
+          "bytes": 69459,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "2c4e2d16125d13829973d08f11f6ca8982e402fd5dcad360d033329ff2bc787a",
+          "bytes": 72581,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "5417fbaaeb5a9790e4b3cc1c24583738ceabd611a100c632ddc0e71916d3f51c",
+          "bytes": 116311,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "7262a72cfec6840437914283812f09a6592da7f6a5fcdf8ec052f8ee49039596",
+          "bytes": 35238,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "1a0ffe43cefe749e1f990213806d9d0d3adc236537ddc186599c048fbda234d1",
+        "selected_events": 4,
+        "original_events_sha256": "af3da0eed9ba3f6abbe75fbfb5723e19b96fc779da575b0c3d17433172beb647"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 957,
+        "events": 10344
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "evidence/v03-clean-install-online/workspace/runs/20261028T132725Z-lab003-engineering-3001-b64e4450/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132725Z-lab003-engineering-3001-b64e4450/replay.rrd",
+          "sha256": "7e52a94d85b86bd2339db00c376b05321edb0cc698c2b36e062602fe5ba4a59c",
+          "bytes": 22382397
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132725Z-lab003-engineering-3001-b64e4450/video.mp4",
+        "sha256": "677624d18c2a40b2eb894544d2902486abc38444c3ee55d02c8d70787dbd39f3",
+        "bytes": 1482840
+      }
+    },
+    {
+      "run_id": "20261028T132900Z-lab003-engineering-3002-07a1c590",
+      "group": "clean-install-engineering",
+      "source_directory": "evidence/v03-clean-install-online/workspace/runs/20261028T132900Z-lab003-engineering-3002-07a1c590",
+      "export_directory": "runs/clean-install-engineering/20261028T132900Z-lab003-engineering-3002-07a1c590",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3002,
+      "mode": "engineering",
+      "status": "success",
+      "success": true,
+      "control_steps": 8530,
+      "simulated_seconds": 42.65,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "3a62ad5f1307962543b111ee6fbb5c733cae5ea50bacae362bbbf635126f5cc7",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "e74511f104a72093739aea7354dc51d531fd16e6baa3853b1b52383a546d62de",
+          "bytes": 69459,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "3796df3fd035a11cd90ff52e05b7a0964ad50be2c995a562f07472334f497780",
+          "bytes": 72579,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "1adb5ea6f080d47552ded3dac41280b27e530fbfd1429d03fa80170440b79229",
+          "bytes": 105861,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "c0a913e5b0e75cb55bb6c272e993c20b1810553e70bb2e3d39f15bf71486773e",
+          "bytes": 32030,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "67291af8dd5d71b8aa3ffb610460ca71ffd5ca73caa26f4598750610f8f636b0",
+        "selected_events": 4,
+        "original_events_sha256": "0d56151bf24c738d21c2b2aac6f934ae96e1fecfa3ed222517469131ac454869"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 871,
+        "events": 9402
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "evidence/v03-clean-install-online/workspace/runs/20261028T132900Z-lab003-engineering-3002-07a1c590/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132900Z-lab003-engineering-3002-07a1c590/replay.rrd",
+          "sha256": "a033ed45deb58604f8431ab3a2d1de8b7fb9b002f2798818240eacb9d7713017",
+          "bytes": 19712466
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132900Z-lab003-engineering-3002-07a1c590/video.mp4",
+        "sha256": "fe8c1a6e9203e2957bc2fa6fe4c4a4caa22688ede3e3697540575921f9fad7ae",
+        "bytes": 1356565
+      }
+    },
+    {
+      "run_id": "20261028T132949Z-lab003-assistant-3000-5b9ad708",
+      "group": "independent-astra",
+      "source_directory": "evidence/v03-clean-install-online/workspace/runs/20261028T132949Z-lab003-assistant-3000-5b9ad708",
+      "export_directory": "runs/independent-astra/20261028T132949Z-lab003-assistant-3000-5b9ad708",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3000,
+      "mode": "assistant",
+      "status": "success",
+      "success": true,
+      "control_steps": 8575,
+      "simulated_seconds": 42.875,
+      "model": "codex-session/external",
+      "external_operator_model": "gpt-6-astra",
+      "external_decisions": 4,
+      "external_waiting_seconds": 76.77315621399975,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "3a62ad5f1307962543b111ee6fbb5c733cae5ea50bacae362bbbf635126f5cc7",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "0f25ba75c3adb40932aad3cf570be21f338191af36b5c3c9b1698c6354bc0bb1",
+          "bytes": 69476,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "009ad58f823e1b5878ddd2665f6a9efcc2221192a51f0d7dd4f212f1c4aef605",
+          "bytes": 72685,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "201f55610a66859623b45428f045112b49bfa3b893d7e809a4492b158551b6b8",
+          "bytes": 106100,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "824ca8341ab77f3783caa1497a99ccc01e827b18fafb0aea3de9b11ddb01d21f",
+          "bytes": 32102,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "b8f8c05b9de189250882eeaf69c3bf54eb24cb15a83afe3916ba788b07597fc7",
+        "selected_events": 8,
+        "original_events_sha256": "a77b2bfd810dc819e3320c4678f1e60f5e6f119ea10f323f6410961139039a67"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 873,
+        "events": 9469
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "evidence/v03-clean-install-online/workspace/runs/20261028T132949Z-lab003-assistant-3000-5b9ad708/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132949Z-lab003-assistant-3000-5b9ad708/replay.rrd",
+          "sha256": "12c3e79b1a12266fbd46c4f1966e8955418d9c33c6d49f84cb553dbd358d4924",
+          "bytes": 23546416
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132949Z-lab003-assistant-3000-5b9ad708/video.mp4",
+        "sha256": "f704747279b529c138547bba4b1e5dd529ec2e602470cc2345265a41e81a7abf",
+        "bytes": 1353566
+      }
+    },
+    {
+      "run_id": "20261028T132957Z-lab003-assistant-3001-a350644f",
+      "group": "independent-astra",
+      "source_directory": "evidence/v03-clean-install-online/workspace/runs/20261028T132957Z-lab003-assistant-3001-a350644f",
+      "export_directory": "runs/independent-astra/20261028T132957Z-lab003-assistant-3001-a350644f",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3001,
+      "mode": "assistant",
+      "status": "success",
+      "success": true,
+      "control_steps": 9384,
+      "simulated_seconds": 46.92,
+      "model": "codex-session/external",
+      "external_operator_model": "gpt-6-astra",
+      "external_decisions": 4,
+      "external_waiting_seconds": 68.55540676400051,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "3a62ad5f1307962543b111ee6fbb5c733cae5ea50bacae362bbbf635126f5cc7",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "1de57dbdc2ed969355735266cd83815b86a53102a79cc8bda97f1d165d5c38aa",
+          "bytes": 69476,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "9f0962c616a8154adaa4686f43b4369552d3226230c04064a5e71b3a94461aab",
+          "bytes": 72683,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "69f39e6baea5ec0c8052e7a6e54965f8571dc91a8a2ae7dc147d7f006b32088d",
+          "bytes": 116307,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "13879fc041fce2aad98746b7f2e972c7919e9a416452452ab454ed5196c5bdd9",
+          "bytes": 35240,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "316c1ca16d37c01dca8139d2f70500f217e435625085322a2215eb25d1054447",
+        "selected_events": 8,
+        "original_events_sha256": "26229fc0e6f70a22ad3b77738d7751e3fd2468c241d2f1ea83e51737f83680af"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 957,
+        "events": 10362
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "evidence/v03-clean-install-online/workspace/runs/20261028T132957Z-lab003-assistant-3001-a350644f/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132957Z-lab003-assistant-3001-a350644f/replay.rrd",
+          "sha256": "f71adbb34dd01c8f838fde61b0ff08eae7b1acbbb6978a890a5df3f9cac70d7b",
+          "bytes": 26216203
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T132957Z-lab003-assistant-3001-a350644f/video.mp4",
+        "sha256": "1a2210b15c84f41089349cb982e94512b780fa23e215719b8e68292df0ea0980",
+        "bytes": 1477444
+      }
+    },
+    {
+      "run_id": "20261028T133005Z-lab003-assistant-3002-3547f4a9",
+      "group": "independent-astra",
+      "source_directory": "evidence/v03-clean-install-online/workspace/runs/20261028T133005Z-lab003-assistant-3002-3547f4a9",
+      "export_directory": "runs/independent-astra/20261028T133005Z-lab003-assistant-3002-3547f4a9",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3002,
+      "mode": "assistant",
+      "status": "success",
+      "success": true,
+      "control_steps": 8532,
+      "simulated_seconds": 42.660000000000004,
+      "model": "codex-session/external",
+      "external_operator_model": "gpt-6-astra",
+      "external_decisions": 4,
+      "external_waiting_seconds": 65.0241799760006,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "3a62ad5f1307962543b111ee6fbb5c733cae5ea50bacae362bbbf635126f5cc7",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "c701e403398a6433e3e269ec93926beda887b033440abbdb15a8284f98b364b6",
+          "bytes": 69476,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "c069bef71d4b90f41e37a8342214c2d310a6b5e1815e96456b7205729c98f7f6",
+          "bytes": 72705,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "ededaa363f01eae5d1e03751373d12f12b72d76342bb4c54280641fcb0c7ca34",
+          "bytes": 105857,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "7dbaec2b618e6a041f4483a999601a713d0b498c66dce0dd9bc681b52cb4f225",
+          "bytes": 32029,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "6919414fe53ecaeb8cadb2beefc95bc0a8357157578549bc3167545a06129c5f",
+        "selected_events": 8,
+        "original_events_sha256": "3c6d3d2bb4904e2f2dc362a544fa1c554502aed22dc8287039c89f1b4f0a7897"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 871,
+        "events": 9424
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "evidence/v03-clean-install-online/workspace/runs/20261028T133005Z-lab003-assistant-3002-3547f4a9/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T133005Z-lab003-assistant-3002-3547f4a9/replay.rrd",
+          "sha256": "7c8b3b5fa9c62f9927fc963c35115cfec085c8a94b82553e41a269268f052e02",
+          "bytes": 23945198
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T133005Z-lab003-assistant-3002-3547f4a9/video.mp4",
+        "sha256": "8314174558cd1a564ab85bf375369391cf2a84fb4093f4b2d45baf0dc6324ddb",
+        "bytes": 1353482
+      }
+    },
+    {
+      "run_id": "20261028T133022Z-lab003-engineering-3003-e3861491",
+      "group": "clean-install-engineering",
+      "source_directory": "evidence/v03-clean-install-online/workspace/runs/20261028T133022Z-lab003-engineering-3003-e3861491",
+      "export_directory": "runs/clean-install-engineering/20261028T133022Z-lab003-engineering-3003-e3861491",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3003,
+      "mode": "engineering",
+      "status": "success",
+      "success": true,
+      "control_steps": 9401,
+      "simulated_seconds": 47.005,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "3a62ad5f1307962543b111ee6fbb5c733cae5ea50bacae362bbbf635126f5cc7",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "0a1eff4ae47135132d975dc598cafcfd6d81da7a023721992eb5bad4d932a79a",
+          "bytes": 69459,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "3f4f9fc05b2d1b43a9c62fe849fb430cd2bf16ec1a2ea98d3f2868552fbffa7f",
+          "bytes": 72583,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "4e70a34ad44680b16bde5e3d9190ea11cefbdfca5a7cf73c7b8c215e44d02b7b",
+          "bytes": 116311,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "bbde6e55add7e36f993ef3b345516318cb260c6f3029ec4cd6685d1256534425",
+          "bytes": 35238,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "6585c73f39552f8b58ef148820991aad86bccaaf59cdd3d0c5ac7b2aab779dfe",
+        "selected_events": 4,
+        "original_events_sha256": "a3142d8d8f2461ad31943ced671c49a84320cb044746eb76e245dc7f3e346805"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 957,
+        "events": 10359
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "evidence/v03-clean-install-online/workspace/runs/20261028T133022Z-lab003-engineering-3003-e3861491/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T133022Z-lab003-engineering-3003-e3861491/replay.rrd",
+          "sha256": "6ded32f3e8e4ea2685b95d0d40d549eeec989282181009ab6d48018200fc14f8",
+          "bytes": 23765372
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T133022Z-lab003-engineering-3003-e3861491/video.mp4",
+        "sha256": "98cdfa9b7a88e02936715e8597f650f6c995a762fae080cf92e5d817a1f68ff5",
+        "bytes": 1477478
+      }
+    },
+    {
+      "run_id": "20261028T133212Z-external-relocation-engineering-4000-802785f3",
+      "group": "clean-install-engineering",
+      "source_directory": "evidence/v03-clean-install-online/workspace/runs/20261028T133212Z-external-relocation-engineering-4000-802785f3",
+      "export_directory": "runs/clean-install-engineering/20261028T133212Z-external-relocation-engineering-4000-802785f3",
+      "partial_artifact_export": true,
+      "scenario_id": "external-relocation",
+      "seed": 4000,
+      "mode": "engineering",
+      "status": "success",
+      "success": true,
+      "control_steps": 4472,
+      "simulated_seconds": 22.36,
+      "model": null,
+      "external_operator_model": null,
+      "external_decisions": 0,
+      "external_waiting_seconds": 0.0,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "3a62ad5f1307962543b111ee6fbb5c733cae5ea50bacae362bbbf635126f5cc7",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "0f6106b347b0d19a0c9f78b69a7ce2c222b1c53dbcba564138199a6323402ded",
+      "copied_files": {
+        "config.json": {
+          "sha256": "3b3f485c246d7418aa19af87a64408a49dd7f994c1084af9c13352a1c3c7c9cf",
+          "bytes": 68183,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "91210e80985b12a3efef6b2a457e235fbe5e46efb8a0232c4af0ece4056bda73",
+          "bytes": 70455,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "e46b9fdd190c1d4ae4d070914618fc5f159ccb22daa2cbb8fafca589796f9c0a",
+          "bytes": 59017,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "0fda1cd796bb619be71944bf3a934fad2d293fb5d95ffcd266484a5460970659",
+          "bytes": 16736,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "2bf03c6b262174c8565dfb0b8a6f7acde9960b9b71b609b4f534f97c616392af",
+        "selected_events": 2,
+        "original_events_sha256": "7b3f33bccfab59c435588e8f8f5719cba52acf212756365c36f1a702d253d771"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 461,
+        "events": 4932
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "evidence/v03-clean-install-online/workspace/runs/20261028T133212Z-external-relocation-engineering-4000-802785f3/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T133212Z-external-relocation-engineering-4000-802785f3/replay.rrd",
+          "sha256": "01de7711f8700df8956cc0f67fb06eecad349e11358670431a0e448327f13fbb",
+          "bytes": 10833014
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T133212Z-external-relocation-engineering-4000-802785f3/video.mp4",
+        "sha256": "83ebfaaf6c0de6d5ac9e61e210da16be188a59ffe874d0c7722b883cdfe6e823",
+        "bytes": 644639
+      }
+    },
+    {
+      "run_id": "20261028T133557Z-lab003-assistant-3003-4e19d7da",
+      "group": "independent-astra",
+      "source_directory": "evidence/v03-clean-install-online/workspace/runs/20261028T133557Z-lab003-assistant-3003-4e19d7da",
+      "export_directory": "runs/independent-astra/20261028T133557Z-lab003-assistant-3003-4e19d7da",
+      "partial_artifact_export": true,
+      "scenario_id": "lab003",
+      "seed": 3003,
+      "mode": "assistant",
+      "status": "success",
+      "success": true,
+      "control_steps": 9403,
+      "simulated_seconds": 47.015,
+      "model": "codex-session/external",
+      "external_operator_model": "gpt-6-astra",
+      "external_decisions": 4,
+      "external_waiting_seconds": 60.35871335399861,
+      "model_calls": 0,
+      "http_requests": 0,
+      "label": "",
+      "official_api_benchmark": false,
+      "source_sha256": "3a62ad5f1307962543b111ee6fbb5c733cae5ea50bacae362bbbf635126f5cc7",
+      "asset_sha256": "d875205d884281c02d67db09fe48dc4fd58a9273c29385b0e5ef8c3afb5ea491",
+      "physics_fingerprint_sha256": "4bf2ace22d4f9c7c42b347ad7ebe01bb228ee5c745f575fe68ea213a35586234",
+      "copied_files": {
+        "config.json": {
+          "sha256": "99913dcda816605576bff26d1be740b27b7e41ac68bb5b964a5486a4784c1df0",
+          "bytes": 69476,
+          "byte_identical": true
+        },
+        "result.json": {
+          "sha256": "dd42320210952a7ba05c3202b21f401a74e4dfad2a7f45a7e66e20f4e3b77274",
+          "bytes": 72685,
+          "byte_identical": true
+        },
+        "manifest.json": {
+          "sha256": "ae5b0a5b256d30d9244c8958801b459a614d66e35bf687069d567bea90eac7b7",
+          "bytes": 116550,
+          "byte_identical": true
+        },
+        "frames.json": {
+          "sha256": "2066e2c311e046a250ec771c9ca04665c19eef4931228601e75bf9f58b0dd981",
+          "bytes": 35313,
+          "byte_identical": true
+        }
+      },
+      "selected_public_actions": {
+        "path": "public-actions.json",
+        "sha256": "ecf23b2e8736a631642a51123dbdb9d38366874ee87ca066e1eef5d9e3d1a641",
+        "selected_events": 8,
+        "original_events_sha256": "e2c8d0d0f8c8c5f44c4a06cbd2807a377201b40152f32b5d736f2aca7cbd8443"
+      },
+      "raw_source_verification": {
+        "valid": true,
+        "files": 959,
+        "events": 10383
+      },
+      "native_rrd_verification": {
+        "command": [
+          ".venv/bin/rerun",
+          "rrd",
+          "verify",
+          "evidence/v03-clean-install-online/workspace/runs/20261028T133557Z-lab003-assistant-3003-4e19d7da/replay.rrd"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "1 file verified without error.\n",
+        "source": {
+          "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T133557Z-lab003-assistant-3003-4e19d7da/replay.rrd",
+          "sha256": "62d24275794a6b40cea6670e7f699ef09805ebd0c3fab66b9f99a8d329d95fe1",
+          "bytes": 22750248
+        },
+        "scope": "Native binary format validation; visual native playback remains unverified"
+      },
+      "raw_source_video": {
+        "source_path": "evidence/v03-clean-install-online/workspace/runs/20261028T133557Z-lab003-assistant-3003-4e19d7da/video.mp4",
+        "sha256": "4b9423eb489dfe8fbbd454e743674ac59697364dafd85a8412d0d74dfd1ee671",
+        "bytes": 1486654
+      }
+    }
+  ]
+}

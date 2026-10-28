@@ -143,7 +143,8 @@ invalidate compatibility even under an unchanged declared scenario ID/revision.
 
 For release acceptance, `scripts/accept_distribution.py` creates a fresh virtual
 environment, installs exact locked dependencies and separately built core/example
-wheels, changes to a directory outside the repository, and runs static/physical
-preflight plus complete engineering tasks. The release report records its actual
+wheels, changes to an isolated working directory, and runs the installed Python
+with `-I` so the checkout and working directory cannot supply imports. It then
+runs static/physical preflight plus complete engineering tasks. The release report records its actual
 results; the existence of the starter or unit tests alone is not installation or
 task-success evidence.

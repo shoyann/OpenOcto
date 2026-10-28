@@ -1,4 +1,13 @@
-# OpenOcto V0.2 architecture
+# OpenOcto architecture
+
+V0.3 retains the shared execution architecture and adds explicit installed-package
+loading before scenario settings are resolved, read-only verified trial inspection
+and comparison, and a scenario-owned LAB-003 world, evaluator and RGB-D reference.
+See [external packages](external-scenarios.md), [workbench workflow](workbench.md)
+and [LAB-003 design](lab003-design.md). External physical dependencies and assets
+are sealed alongside the model/controller/scorer fingerprint; full distribution
+provenance is recorded separately. There is no database or second evaluation
+lifecycle.
 
 Scenario definitions and the developer extension contract are documented in
 [scenarios.md](scenarios.md). The [pre-change assessment](v0.2-architecture-assessment.md)
@@ -13,7 +22,8 @@ scorer and `eval()` loop. It does not implement a replacement benchmark schedule
 provides construction hooks, the independent evaluator, public capabilities and
 the benchmark protocol. The runner has no LAB-specific imports or branches.
 `run_benchmark` uses the selected spec's seed set, fixed instruction and resolved
-budget: LAB-001 keeps 1000–1009/20,000 steps; LAB-002 uses 2000–2002/12,000 steps.
+budget: LAB-001 keeps 1000–1009/20,000 steps; LAB-002 uses 2000–2002/12,000 steps;
+LAB-003 uses 3000–3003/20,000 steps.
 Mixed scenarios, revisions, modes, models, scorers or protocols cannot contribute
 to one pooled success rate. Each record retains its resolved protocol snapshot;
 aggregation never consults today's registry to reinterpret historical results.

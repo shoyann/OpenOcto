@@ -1,0 +1,253 @@
+[
+  {
+    "id": "lab001",
+    "revision": "lab001-v0.1",
+    "name": "LAB-001 / Sample Sorting",
+    "contract_version": 1,
+    "supported_modes": [
+      "benchmark",
+      "sandbox",
+      "assistant",
+      "engineering"
+    ],
+    "description": "Sort two opaque colored vials into their matching physical trays.",
+    "instruction": "Identify the red and blue sample vials and place each into the tray matching its color.",
+    "benchmark_seeds": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009
+    ],
+    "control_step_budget": 20000,
+    "physics_dt": 0.005,
+    "robot": "MuJoCo Menagerie Franka Panda",
+    "backend": "mujoco",
+    "scoring_version": "lab001-stability-v2",
+    "capabilities": [
+      {
+        "name": "pick",
+        "operation": "pick",
+        "description": "Pick a visible vial. Select the centre of its top cap.",
+        "requires_target": true,
+        "manipulation": true,
+        "terminal": false
+      },
+      {
+        "name": "place",
+        "operation": "place",
+        "description": "Place the held vial. Select a flat interior point near the centre of the receiving tray.",
+        "requires_target": true,
+        "manipulation": true,
+        "terminal": false
+      },
+      {
+        "name": "observe_scene",
+        "operation": "observe",
+        "description": "Get an updated RGB camera observation.",
+        "requires_target": false,
+        "manipulation": false,
+        "terminal": false
+      },
+      {
+        "name": "get_robot_status",
+        "operation": "status",
+        "description": "Get current robot feedback and a fresh observation.",
+        "requires_target": false,
+        "manipulation": false,
+        "terminal": false
+      },
+      {
+        "name": "finish",
+        "operation": "finish",
+        "description": "Request a physical settling interval and independent evaluation; this does not declare success.",
+        "requires_target": false,
+        "manipulation": false,
+        "terminal": true
+      }
+    ],
+    "policy_guidance": "The gripper stays downward. For pick select a visible vial cap; for place select the flat interior of your chosen tray.",
+    "safety_constraints": [
+      "Cartesian workspace bounds",
+      "Joint limits and target-rate limits",
+      "Workspace object containment",
+      "Unsafe arm penetration limit",
+      "Finite state"
+    ],
+    "requirements": [
+      "Franka Panda parallel gripper",
+      "4D world XYZ and gripper command",
+      "Downward-facing grasp",
+      "Calibrated RGB-D camera",
+      "MuJoCo contact physics"
+    ]
+  },
+  {
+    "id": "lab002",
+    "revision": "lab002-v0.2",
+    "name": "LAB-002 / Object Relocation",
+    "contract_version": 1,
+    "supported_modes": [
+      "benchmark",
+      "sandbox",
+      "assistant",
+      "engineering"
+    ],
+    "description": "Move a rectangular block from its initial region onto a destination pad.",
+    "instruction": "Move the red rectangular block onto the blue destination pad and leave it supported and stable.",
+    "benchmark_seeds": [
+      2000,
+      2001,
+      2002
+    ],
+    "control_step_budget": 12000,
+    "physics_dt": 0.005,
+    "robot": "MuJoCo Menagerie Franka Panda",
+    "backend": "mujoco",
+    "scoring_version": "lab002-stability-v1",
+    "capabilities": [
+      {
+        "name": "pick",
+        "operation": "pick",
+        "description": "Pick the visible rectangular block. Select the centre of its flat top surface.",
+        "requires_target": true,
+        "manipulation": true,
+        "terminal": false
+      },
+      {
+        "name": "place",
+        "operation": "place",
+        "description": "Place the held block. Select a flat interior point near the centre of the destination pad.",
+        "requires_target": true,
+        "manipulation": true,
+        "terminal": false
+      },
+      {
+        "name": "observe_scene",
+        "operation": "observe",
+        "description": "Get an updated RGB camera observation.",
+        "requires_target": false,
+        "manipulation": false,
+        "terminal": false
+      },
+      {
+        "name": "get_robot_status",
+        "operation": "status",
+        "description": "Get current robot feedback and a fresh observation.",
+        "requires_target": false,
+        "manipulation": false,
+        "terminal": false
+      },
+      {
+        "name": "finish",
+        "operation": "finish",
+        "description": "Request a physical settling interval and independent evaluation; this does not declare success.",
+        "requires_target": false,
+        "manipulation": false,
+        "terminal": true
+      }
+    ],
+    "policy_guidance": "The gripper stays downward. Select the block's flat top for pick and the visible interior of the destination pad for place.",
+    "safety_constraints": [
+      "Cartesian workspace bounds",
+      "Joint limits and target-rate limits",
+      "Workspace object containment",
+      "Unsafe arm penetration limit",
+      "Finite state"
+    ],
+    "requirements": [
+      "Franka Panda parallel gripper",
+      "4D world XYZ and gripper command",
+      "Downward-facing grasp",
+      "Calibrated RGB-D camera",
+      "MuJoCo contact physics"
+    ]
+  },
+  {
+    "id": "lab003",
+    "revision": "lab003-v0.3",
+    "name": "LAB-003 / Relational Sorting",
+    "contract_version": 1,
+    "supported_modes": [
+      "benchmark",
+      "sandbox",
+      "assistant",
+      "engineering"
+    ],
+    "description": "Sort two identical red blocks by their initial relation to a protected green reference.",
+    "instruction": "Place the red block that starts closest to the green reference block onto the blue pad. Place the other red block onto the yellow pad. Leave the green block undisturbed throughout.",
+    "benchmark_seeds": [
+      3000,
+      3001,
+      3002,
+      3003
+    ],
+    "control_step_budget": 20000,
+    "physics_dt": 0.005,
+    "robot": "MuJoCo Menagerie Franka Panda",
+    "backend": "mujoco",
+    "scoring_version": "lab003-relational-stability-v1",
+    "capabilities": [
+      {
+        "name": "pick",
+        "operation": "pick",
+        "description": "Pick one visible block. Select the centre of its flat top surface.",
+        "requires_target": true,
+        "manipulation": true,
+        "terminal": false
+      },
+      {
+        "name": "place",
+        "operation": "place",
+        "description": "Place the held block. Select a flat interior point near the centre of the intended destination pad.",
+        "requires_target": true,
+        "manipulation": true,
+        "terminal": false
+      },
+      {
+        "name": "observe_scene",
+        "operation": "observe",
+        "description": "Get an updated RGB camera observation.",
+        "requires_target": false,
+        "manipulation": false,
+        "terminal": false
+      },
+      {
+        "name": "get_robot_status",
+        "operation": "status",
+        "description": "Get current robot feedback and a fresh observation.",
+        "requires_target": false,
+        "manipulation": false,
+        "terminal": false
+      },
+      {
+        "name": "finish",
+        "operation": "finish",
+        "description": "Request a physical settling interval and independent evaluation; this does not declare success.",
+        "requires_target": false,
+        "manipulation": false,
+        "terminal": true
+      }
+    ],
+    "policy_guidance": "The gripper stays downward. Determine the red blocks' initial relation to green before moving either red, and remember which remaining red belongs on the other pad. Use visible flat top surfaces for picks and pad interiors for placements.",
+    "safety_constraints": [
+      "Cartesian workspace bounds",
+      "Joint limits and target-rate limits",
+      "Workspace object containment",
+      "Unsafe arm penetration limit",
+      "Finite state"
+    ],
+    "requirements": [
+      "Franka Panda parallel gripper",
+      "4D world XYZ and gripper command",
+      "Downward-facing grasp",
+      "Calibrated RGB-D camera",
+      "MuJoCo contact physics"
+    ]
+  }
+]

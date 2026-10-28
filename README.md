@@ -3,29 +3,74 @@
 **A local laboratory for testing how language models control a robot through vision.**
 
 OpenOcto gives a model camera images and a small set of manipulation tools, runs
-its choices in contact physics, and independently scores the outcome. **V0.2**
-provides a scenario contract and registry, with two real Panda tasks sharing the
-same Inspect Robots runner, policy adapters, logging and replay.
+its choices in contact physics, and independently scores the outcome. **V0.3**
+adds explicitly enabled external scenario packages, verified result inspection
+and comparison, and three real Panda tasks sharing the same Inspect Robots
+runner, policy adapters, logging and replay.
 
 Built by **Rozooka Industries** on [Inspect Robots](https://github.com/robocurve/inspect-robots),
 [MuJoCo](https://mujoco.org/) and [Mink](https://github.com/kevinzakka/mink).
 
-## V0.2 scenarios
+## Scenarios and workbench
 
 | Scenario | Physical task | Default seeds | Physical-step budget |
 |---|---|---|---:|
 | `lab001` | Place red and blue vials into matching trays | 1000–1009 | 20,000 |
 | `lab002` | Move a rectangular block onto a destination pad | 2000–2002 | 12,000 |
+| `lab003` | Sort two identical red blocks by their initial distance to a protected green block | 3000–3003 | 20,000 |
 
 Select a scenario in the dashboard or use `--scenario lab002` on the CLI.
-Adding a conforming scenario requires its own implementation and registration;
-the shared runner and generic model policies do not need task-specific edits.
-See [scenario development](docs/scenarios.md) and the
-[V0.2 execution report](docs/v0.2-execution-report.md).
+The dashboard shows actual requirements and supported modes. Inspect a finalized
+trial to verify its manifest, event chain and physical identity, view its original
+configuration, and open its video or native replay. Select two to four trials for
+side-by-side comparison; incompatible records retain separate results and an
+explanation instead of pooled performance. See the [workbench guide](docs/workbench.md).
+
+An independently installed package can export a `ScenarioSpec` through the
+`openocto.scenarios` entry-point group. Loading requires an explicit selector:
+
+```bash
+uv pip install --python .venv/bin/python ./examples/external_scenario
+uv run --frozen openocto plugins  # metadata only; does not import plugins
+uv run --frozen openocto --plugin openocto-example-relocation:relocation scenarios
+uv run --frozen openocto --plugin openocto-example-relocation:relocation \
+  engineering --scenario external-relocation
+```
+
+Enabled plugins are trusted Python code, not sandboxed code. The standalone
+physical example doubles as a starter template; it needs no edits to the shared
+runner. See [external packages](docs/external-scenarios.md),
+[scenario development](docs/scenarios.md), [LAB-003's frozen design](docs/lab003-design.md),
+and the [V0.3 execution report](docs/v0.3-execution-report.md).
+
+## V0.3 real experiments
+
+[![GPT-6 Astra sorting by relation to the protected green block, 2x simulation speed](docs/media/v0.3/lab003-astra-3000-2x.gif)](docs/media/v0.3/lab003-astra-3000.mp4)
+
+**[Watch the actual Astra recording](docs/media/v0.3/lab003-astra-3000.mp4)** ·
+[Engineering reference video](docs/media/v0.3/lab003-engineering-3000.mp4) ·
+[Native Rerun recording](docs/media/v0.3/lab003-astra-3000.rrd)
+
+Four separately launched GPT-6 Astra operators, each with no inherited development
+context, completed LAB-003 seeds 3000–3003: **4/4 independent successes**, 16 visual
+decisions and 35,894 physics steps. These are external-assistant experiments;
+model identity comes from launch settings, and they are excluded from the official
+API benchmark. Application model API requests were **0**; Codex account usage was
+not measured. Four known layouts do not establish general robotics reliability.
+
+Separately, a clean wheel installation passed seven physical engineering trials:
+LAB-001, LAB-002, all four LAB-003 seeds and the independently installed example.
+Two deliberate swapped-target LAB-003 trials correctly failed. **292 offline
+tests passed**, including rendering; the CPU selection passed 281. Historical
+published artifacts are unchanged. See [all results and limits](docs/v0.3-execution-report.md),
+[evidence](docs/results/v0.3/README.md) and [media provenance](docs/media/v0.3/README.md).
+Videos follow simulation time; GIF previews run at 2× and omit operator waiting.
+
+## Historical V0.2 engineering validation
 
 V0.2 physical validation uses explicitly labeled **scripted engineering runs**.
 It is separate from the historical model-control result below. No paid model API
-call or new model-autonomy claim is part of this milestone.
+call or new model-autonomy claim was part of that milestone.
 
 [![LAB-002 real block relocation, scripted engineering at 2x simulation speed](docs/media/v0.2/lab002-engineering-preview.gif)](docs/media/v0.2/lab002-engineering-demo.mp4)
 
@@ -116,8 +161,9 @@ The [assistant protocol guide](docs/external-assistant.md) explains how an
 operator reads a camera frame and submits a request-bound visual command.
 That is the path used for the Astra demonstration.
 
-The dashboard supports start, pause, resume, cancel, reset, live camera frames
-and completed-run artifacts. An optional native MuJoCo viewer provides a 3D view.
+The dashboard supports start, pause, resume, cancel, reset, live camera frames,
+verified artifact inspection and read-only comparison. An optional native MuJoCo
+viewer provides a 3D view.
 
 ## How it works
 
@@ -133,7 +179,7 @@ and completed-run artifacts. An optional native MuJoCo viewer provides a 3D view
 | **Inspect Robots 0.60.0** | Task/scene contracts, evaluation lifecycle, action scheduling, budget enforcement, action bounds checks and native logs |
 | **MuJoCo 3.3.7 + Panda assets** | Contact physics, robot dynamics and RGB-D rendering |
 | **Mink 0.0.13** | Inverse kinematics for the motion controller |
-| **OpenOcto** | Scenario registration, LAB-001/LAB-002, visual grounding, manipulation skills, policy adapters, task predicates, dashboard and experiment reports |
+| **OpenOcto** | Explicit scenario packages, LAB-001/002/003, visual grounding, manipulation skills, policy adapters, task predicates, dashboard and experiment reports |
 
 The model does not receive object identities, exact object poses, matching-tray
 assignments or evaluator success. Objects move through contact and gravity;
@@ -152,6 +198,8 @@ uv run --frozen openocto doctor --output evidence/local-hardware.json
 uv run --frozen openocto scenarios
 uv run --frozen openocto engineering --scenario lab001 --seed 1000
 uv run --frozen openocto engineering --scenario lab002 --seed 2000
+uv run --frozen openocto engineering --scenario lab003 --seed 3000
+uv run --frozen openocto validate-scenario lab003 --physics
 
 # Check and replay one of your completed runs
 uv run --frozen openocto verify runs/YOUR_RUN
@@ -180,6 +228,10 @@ Token and call limits are not a dollar spending cap.
 
 ## Documentation
 
+- [V0.3 execution report and independent installation acceptance](docs/v0.3-execution-report.md)
+- [Workbench: run, inspect, compare and replay](docs/workbench.md)
+- [External scenario package and starter](docs/external-scenarios.md)
+- [LAB-003 task and frozen physical design](docs/lab003-design.md)
 - [Verified execution report](docs/execution-report.md)
 - [V0.2 execution report](docs/v0.2-execution-report.md)
 - [V0.2 physical results and validation evidence](docs/results/v0.2/README.md)
@@ -191,8 +243,8 @@ Token and call limits are not a dollar spending cap.
 - [Physics and manipulation](docs/PHYSICS.md)
 - [Tested environment and backend decision](docs/environment.md)
 
-V0.2 contains two physical tasks and one supported robot family. The registry is
-an extension point, not a claim of arbitrary robot support. Automatic failure
+V0.3 contains three built-in physical tasks and one supported robot family. The
+package contract is an extension point, not a claim of arbitrary robot support. Automatic failure
 discovery, Isaac Sim and RoboCasa integration are future work.
 
 ## License
