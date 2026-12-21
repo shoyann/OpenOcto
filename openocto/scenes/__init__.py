@@ -9,6 +9,7 @@ from .compiler import (
     register_scene_from_path,
 )
 from .presets import BUILTIN_3D_PRESETS, register_builtin_3d_scenes
+from .generator import synthesize_scene_from_prompt
 
 __all__ = [
     "MeshStats",
@@ -21,4 +22,5 @@ __all__ = [
     "register_scene_from_path",
     "BUILTIN_3D_PRESETS",
     "register_builtin_3d_scenes",
+    "synthesize_scene_from_prompt",
 ]

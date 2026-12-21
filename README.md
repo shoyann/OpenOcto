@@ -65,12 +65,13 @@ cd OpenOcto
 .\scripts\start.ps1
 ```
 
-Open **[localhost:8765](http://127.0.0.1:8765)** to access the 5-tab **OpenOcto Arena Mission Control**:
-1. **Live Arena** — Real-time MuJoCo camera + live HTML5 canvas bounding-box & 3D grounding overlay.
-2. **Leaderboard & Analytics** — Multi-model rankings, 95% Wilson CIs, 5-axis capability radar, Pareto cost-vs-accuracy chart, scenario heatmap, and automated failure taxonomy.
-3. **Matrix Suite Runner** — Dry-run USD cost estimator + parallel multi-model suite execution with hard dollar caps.
-4. **Forensic Records** — Cryptographic manifest verifier, interactive turn-by-turn grounding frame scrubber, side-by-side comparison, and `.zip` proof bundle sealing.
-5. **Data Flywheel & MCP** — One-click SFT / DPO / LeRobot dataset export + MCP & VLA integration snippets.
+Open **[localhost:8765](http://127.0.0.1:8765)** to access the bilingual (`中文 / EN`), WebSocket-powered 6-tab **OpenOcto Arena Mission Control** (with Quick Launch presets and keyboard shortcuts `Space` / `Esc` / `1–6`):
+1. **Live Arena** — Real-time MuJoCo RGB camera + live HTML5 canvas bounding-box & 3D grounding overlay + **Human Click-Teleop** (click directly to Pick / Place / 2-Click Push for Human Baselines & Gold Demo collection) + **Live 3D Depth & Reachability Probe** + **3/4 Perspective Studio View & 360° Interactive Browser Orbit Camera**.
+2. **3D Scene Studio** — **Text-to-3D-Benchmark Generator** (Chinese & English single-sentence scene compiler), **Visual 2D Drag-and-Drop Tabletop Layout Editor**, persistent custom scene library across restarts, and drag-and-drop `.glb`/`.gltf`/`.obj`/`.stl`/MJCF `.xml`/`.json` uploader.
+3. **Leaderboard & Analytics** — Multi-model & human rankings, 95% Wilson CIs, 5-axis capability radar, Pareto cost-vs-accuracy chart, scenario heatmap, and automated failure taxonomy.
+4. **Matrix Suite Runner** — Dry-run USD cost estimator + parallel multi-model suite execution with hard dollar caps.
+5. **Forensic & Battles** — Cryptographic manifest verifier, interactive turn-by-turn grounding frame scrubber, **Head-to-Head Battle Card** side-by-side HTML exporter, and `.zip` proof bundle sealing.
+6. **Data, MCP & Robots** — One-click SFT / DPO / LeRobot dataset export, MCP & VLA snippets, and the **Multi-Robot Embodiment Registry** (`franka_panda`, `ur5e_robotiq`, `xarm7`, `so101_lerobot`).
 
 ## OpenOcto-Core-v1 Benchmark Suite
 
@@ -151,17 +152,23 @@ openocto export-dataset runs --format lerobot --output data/lerobot_v21
 Drop ANY 3D model from Blender / Sketchfab / CAD / YCB / Objaverse / 3DGS-mesh OR any existing MuJoCo `.xml` environment — OpenOcto automatically normalizes units, extracts textures, mounts the Franka Panda arm + calibrated RGB-D & perspective cameras, compiles real MuJoCo contact physics, and seals all mesh/texture SHA-256 digests into `physics_fingerprint`:
 
 ```bash
+# Synthesize a complete PBR 3D physical benchmark scene from one Chinese or English sentence
+openocto generate-scene "橡木厨房台面，把红色咖啡杯放到蓝色杯垫上，不要碰倒旁边的绿色玻璃瓶" --preview
+
 # Import a .glb / .obj / .stl 3D model onto a textured tabletop and render previews
 openocto import-scene my_coffee_mug.glb --surface oak_wood --size 0.065 --preview
 
 # Auto-mount Franka Panda into ANY raw MuJoCo MJCF .xml 3D room
 openocto import-scene my_kitchen_room.xml --preview
 
-# Launch the Arena with your custom 3D scene loaded
+# Inspect decoupled robot arm embodiment profiles
+openocto robots
+
+# Launch the Arena with your custom 3D scene loaded (saved scenes also auto-reload across restarts)
 openocto --scene path/to/scene_my_coffee_mug.scene.json serve --scenario scene_my_coffee_mug
 ```
 
-Or open the **3D Scene Studio** tab at `http://127.0.0.1:8765` to drag-and-drop 3D files or author zero-code `openocto-scene-v1` blueprints with declarative independent predicates (`in_zone`, `on_top_of`, `upright`, `undisturbed`, `hazard_free`) directly in your browser.
+Or open the **3D Scene Studio** tab at `http://127.0.0.1:8765` to generate scenes from text, drag-and-drop objects/zones on the 2D workspace map, upload 3D meshes/MJCF rooms, or author declarative `openocto-scene-v1` blueprints with independent predicates (`in_zone`, `on_top_of`, `upright`, `undisturbed`, `hazard_free`). A ready-to-use GitHub Actions regression workflow is also included at `.github/workflows/benchmark-gate.yml`.
 
 ## External Scenario Packages & Commercial Architecture
 

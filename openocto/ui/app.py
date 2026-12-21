@@ -19,7 +19,7 @@ from typing import Annotated, Any, Literal
 from urllib.parse import quote, urlparse
 
 import numpy as np
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
@@ -98,6 +98,34 @@ class SceneComposeRequest(BaseModel):
     blueprint: dict[str, Any]
 
 
+class SceneGenerateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    prompt: str = Field(min_length=2, max_length=2000)
+    scene_id: str | None = Field(default=None, max_length=64)
+    name: str | None = Field(default=None, max_length=140)
+
+
+class DepthProbeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    point: tuple[float, float]
+    bbox: tuple[float, float, float, float] | None = None
+
+
+class OrbitCameraRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    scenario_id: str | None = Field(default=None, max_length=80)
+    seed: int | None = Field(default=None, ge=0, le=2**32 - 1)
+    azimuth: float = Field(default=135.0, ge=-360.0, le=360.0)
+    elevation: float = Field(default=-32.0, ge=-89.0, le=-5.0)
+    distance: float = Field(default=1.15, ge=0.45, le=2.8)
+
+
+class BattleCardRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    run_key_a: str = Field(min_length=1, max_length=1024)
+    run_key_b: str = Field(min_length=1, max_length=1024)
+
+
 class AssistantAction(BaseModel):
     """One image-grounded external decision, tied to the observed request."""
 
@@ -105,6 +133,8 @@ class AssistantAction(BaseModel):
     request_id: str = Field(min_length=1, max_length=160)
     operation: str = Field(min_length=1, max_length=64, pattern=r"^[a-z][a-z0-9_]*$")
     target: VisualTarget | None = None
+    start_target: VisualTarget | None = None
+    end_target: VisualTarget | None = None
     explanation: str = Field(min_length=1, max_length=500)
 
 
@@ -144,6 +174,7 @@ class DashboardService:
         scenario = get_scenario(self.settings.scenario_id)
         self.output_dir = Path(self.settings.output_dir).resolve()
         self.output_dir.mkdir(parents=True, exist_ok=True)
+        self._autoload_saved_scenes()
         self._lock = threading.RLock()
         self._worker: threading.Thread | None = None
         self._control = None
@@ -151,6 +182,8 @@ class DashboardService:
         self._suite_control = None
         self._suite_state: dict[str, Any] = {"active": False, "state": "idle", "completed": 0, "total": 0, "spent_usd": 0.0, "events": [], "summary": None, "error": None}
         self._frame: bytes | None = None
+        self._aux_frames: dict[str, bytes] = {}
+        self._last_rgbd: Any = None
         self._notes: deque[dict[str, Any]] = deque(maxlen=160)
         self._state: dict[str, Any] = {
             "state": "idle", "backend": scenario.backend, "seed": self.settings.seed,
@@ -408,12 +441,43 @@ class DashboardService:
             self._worker.start()
         return self.status()
 
+    def _autoload_saved_scenes(self) -> None:
+        """Persist custom imported/generated 3D scenes across Arena restarts."""
+        saved_dir = self.output_dir / "imported_scenes"
+        if not saved_dir.is_dir():
+            return
+        from openocto.scenes import register_scene_from_path
+
+        for path in sorted(saved_dir.glob("*.scene.json")):
+            try:
+                register_scene_from_path(path, overwrite=False)
+            except Exception:
+                continue
+
     def _preview(self) -> None:
         world = None
         try:
             settings = self._selected_settings
             world = get_scenario(settings.scenario_id).create_world(settings, render=True)
-            self.on_frame(world.render(), 0.0)
+            if hasattr(world, "observe_rgbd"):
+                rgbd = world.observe_rgbd()
+                with self._lock:
+                    self._last_rgbd = rgbd
+                self.on_frame(rgbd.rgb, 0.0)
+            else:
+                self.on_frame(world.render(), 0.0)
+            aux: dict[str, bytes] = {}
+            if hasattr(world, "observe_camera"):
+                for cam_name in ("front_iso", "wrist_rgb"):
+                    try:
+                        img = world.observe_camera(cam_name)
+                        buf = BytesIO()
+                        Image.fromarray(np.asarray(img)).save(buf, format="PNG")
+                        aux[cam_name] = buf.getvalue()
+                    except Exception:
+                        pass
+            with self._lock:
+                self._aux_frames = aux
         except Exception as exc:
             self.on_event("preview_error", {"error": f"{type(exc).__name__}: {exc}"})
         finally:
@@ -421,6 +485,71 @@ class DashboardService:
                 world.close()
             with self._lock:
                 self._state["state"] = "idle"
+
+    def aux_frame_png(self, camera_name: str) -> bytes | None:
+        with self._lock:
+            return self._aux_frames.get(camera_name)
+
+    def probe_depth(self, req: DepthProbeRequest) -> dict[str, Any]:
+        """Pure calibrated RGB-D 3D coordinate & workspace reachability probe (zero privileged lookup)."""
+        from openocto.perception import ground_target
+
+        with self._lock:
+            rgbd = self._last_rgbd
+            settings = self._selected_settings
+        if rgbd is None:
+            world = get_scenario(settings.scenario_id).create_world(settings, render=True)
+            try:
+                rgbd = world.observe_rgbd()
+                with self._lock:
+                    self._last_rgbd = rgbd
+            finally:
+                world.close()
+        u, v = req.point
+        bbox = req.bbox or (max(0.0, u - 0.03), max(0.0, v - 0.03), min(1.0, u + 0.03), min(1.0, v + 0.03))
+        try:
+            target = VisualTarget(bbox=bbox, point=(u, v))
+            grounded = ground_target(rgbd, target)
+            x, y, z = grounded.position
+            reachable = bool(0.26 <= x <= 0.74 and abs(y) <= 0.30 and -0.005 <= z <= 0.28)
+            return {
+                "valid": True,
+                "reachable": reachable,
+                "world_xyz": [round(x, 4), round(y, 4), round(z, 4)],
+                "depth_m": round(grounded.depth, 4),
+                "confidence": round(grounded.confidence, 4),
+                "pixel": list(grounded.pixel),
+            }
+        except Exception as exc:
+            return {"valid": False, "reachable": False, "error": str(exc)}
+
+    def render_orbit_png(self, req: OrbitCameraRequest) -> bytes:
+        """Render a live interactive 360-degree 3D MuJoCo camera view directly to PNG in-browser."""
+        import mujoco
+
+        with self._lock:
+            base = self._selected_settings
+        sid = req.scenario_id or base.scenario_id
+        seed = req.seed if req.seed is not None else base.seed
+        settings = type(base).model_validate(
+            {**base.model_dump(), "scenario_id": sid, "seed": seed, "mode": "engineering", "render_width": 520, "render_height": 390}
+        )
+        world = get_scenario(sid).create_world(settings, render=True)
+        try:
+            cam = mujoco.MjvCamera()
+            cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+            cam.lookat[:] = [0.46, 0.0, 0.06]
+            cam.distance = float(req.distance)
+            cam.azimuth = float(req.azimuth)
+            cam.elevation = float(req.elevation)
+            world.renderer.disable_depth_rendering()
+            world.renderer.update_scene(world.data, camera=cam)
+            rgb = world.renderer.render().copy()
+            buf = BytesIO()
+            Image.fromarray(rgb).save(buf, format="PNG")
+            return buf.getvalue()
+        finally:
+            world.close()
 
     # ---- Parallel Suite Runner Management ----
     def _build_suite_config(self, req: SuiteRequest):
@@ -688,6 +817,114 @@ def create_app(service: DashboardService | None = None) -> FastAPI:
             return _compile_and_preview_scene(bp, bp_file)
         except Exception as exc:
             raise HTTPException(409, f"3D scene compose failed: {exc}") from exc
+
+    @app.post("/api/scenes/generate")
+    def scenes_generate(payload: SceneGenerateRequest):
+        from openocto.scenes import synthesize_scene_from_prompt
+
+        try:
+            bp = synthesize_scene_from_prompt(payload.prompt, scene_id=payload.scene_id or None, name=payload.name or None)
+            dest_dir = service.output_dir / "imported_scenes"
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            bp_file = dest_dir / f"{bp.id}.scene.json"
+            bp_file.write_text(json.dumps(bp.model_dump(by_alias=True, mode="json"), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            res = _compile_and_preview_scene(bp, bp_file)
+            res["blueprint"] = bp.model_dump(by_alias=True, mode="json")
+            return res
+        except Exception as exc:
+            raise HTTPException(409, f"3D scene generation failed: {exc}") from exc
+
+    @app.get("/api/robots")
+    def robots():
+        from openocto.robots import list_robots
+
+        return list_robots()
+
+    @app.post("/api/probe-depth")
+    def probe_depth(payload: DepthProbeRequest):
+        try:
+            return service.probe_depth(payload)
+        except Exception as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.get("/api/camera/{camera_name}.png")
+    def aux_camera(camera_name: Literal["front_iso", "wrist_rgb"]):
+        pixels = service.aux_frame_png(camera_name) if hasattr(service, "aux_frame_png") else None
+        if pixels is None:
+            return Response(status_code=204, headers={"Cache-Control": "no-store"})
+        return Response(pixels, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/camera/orbit")
+    def orbit_camera(payload: OrbitCameraRequest):
+        try:
+            pixels = service.render_orbit_png(payload)
+            return Response(pixels, media_type="image/png", headers={"Cache-Control": "no-store"})
+        except Exception as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.post("/api/arena/battle-card")
+    def battle_card(payload: BattleCardRequest):
+        import html as html_lib
+
+        try:
+            a = inspect_run(service.output_dir, payload.run_key_a)
+            b = inspect_run(service.output_dir, payload.run_key_b)
+        except ValueError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        rel = f"exports/battle-{stamp}.html"
+        out_path = service.output_dir / rel
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+
+        def col_html(row: dict[str, Any], side: str) -> str:
+            r = row["result"]
+            t = row.get("telemetry") or {}
+            ok = r.get("success") is True
+            badge = '<span class="pass">PASS</span>' if ok else '<span class="fail">FAIL</span>'
+            vid = f'<video controls preload="metadata" src="{html_lib.escape(row["artifacts"]["video.mp4"])}"></video>' if row["artifacts"].get("video.mp4") else "<p>No video recorded</p>"
+            actor = r.get("external_operator_model") if r.get("mode") == "assistant" else (r.get("model") or r.get("mode"))
+            cost = f"${t['estimated_cost_usd']:.4f}" if t.get("estimated_cost_usd") is not None else "—"
+            fail_tag = (t.get("failure") or {}).get("primary_category") or "none"
+            return (
+                f'<div class="card"><h3>{side}: {html_lib.escape(str(actor))} {badge}</h3>{vid}'
+                f'<p>Scenario: <b>{html_lib.escape(str(r.get("scenario_id")))}</b> · Seed: <b>{r.get("seed")}</b> · Steps: <b>{r.get("control_steps")}</b></p>'
+                f'<p>Progress: <b>{float(t.get("progress_score", 0))*100:.0f}%</b> · Safety: <b>{float(t.get("safety_score", 1))*100:.0f}%</b> · Cost: <b>{cost}</b> · Root cause: <code>{html_lib.escape(str(fail_tag))}</code></p>'
+                f'<p><small>Physics SHA-256: <code>{html_lib.escape(str((row.get("physics") or {}).get("physics_fingerprint_sha256") or "unverified")[:18])}…</code></small></p></div>'
+            )
+
+        page = (
+            '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>OpenOcto Head-to-Head Arena Battle</title>'
+            '<style>body{font-family:Inter,system-ui,sans-serif;background:#0a1117;color:#e0ebf2;margin:0;padding:28px}'
+            '.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1360px;margin:auto}'
+            '.card{background:#131f2a;border:1px solid #294052;border-radius:10px;padding:18px}video{width:100%;border-radius:6px;background:#000}'
+            '.pass{background:#124436;color:#6ee7b7;padding:3px 9px;border-radius:999px;font-size:12px}.fail{background:#4c1d21;color:#fca5a5;padding:3px 9px;border-radius:999px;font-size:12px}'
+            'h1{text-align:center;margin:0 0 8px}p.sub{text-align:center;color:#88a4b6;margin:0 0 22px}</style></head>'
+            f'<body><h1>OpenOcto Arena · Head-to-Head Replay Battle</h1><p class="sub">Cryptographically verified MuJoCo physical comparison · {stamp}</p>'
+            f'<div class="grid">{col_html(a, "Model A")}{col_html(b, "Model B")}</div></body></html>'
+        )
+        out_path.write_text(page, encoding="utf-8")
+        fp_a = (a.get("physics") or {}).get("physics_fingerprint_sha256")
+        fp_b = (b.get("physics") or {}).get("physics_fingerprint_sha256")
+        return {"battle_url": f"/artifacts/{rel}", "same_physics": bool(fp_a and fp_a == fp_b)}
+
+    @app.websocket("/ws/arena")
+    async def arena_ws(ws: WebSocket):
+        origin = ws.headers.get("origin")
+        if origin and urlparse(origin).netloc != ws.headers.get("host"):
+            await ws.close(code=1008)
+            return
+        await ws.accept()
+        last_sig = ""
+        try:
+            while True:
+                st = service.status()
+                sig = f"{st.get('state')}|{st.get('frame_version')}|{st.get('control_steps')}|{st.get('model_calls')}|{len(st.get('notes', []))}|{st.get('termination_reason')}"
+                if sig != last_sig:
+                    await ws.send_json(st)
+                    last_sig = sig
+                await asyncio.sleep(0.15)
+        except WebSocketDisconnect:
+            return
 
     @app.get("/api/leaderboard")
     def leaderboard(include_engineering: bool = True, include_assistant: bool = True):

@@ -47,6 +47,7 @@ def _parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("scenarios", help="List registered scenarios, tiers, capabilities and benchmark protocols")
     sub.add_parser("suites", help="List official benchmark suites and perturbation profiles")
+    sub.add_parser("robots", help="List registered robot arm embodiments and hardware specifications")
     sub.add_parser("plugins", help="List installed scenario entry point metadata without importing plugins")
     validate = sub.add_parser("validate-scenario", help="Validate a selected scenario contract; no API calls")
     validate.add_argument("scenario_id", help="Registered scenario identifier")
@@ -133,6 +134,13 @@ def _parser() -> argparse.ArgumentParser:
     imp_cmd.add_argument("--size", type=float, default=0.064, help="Target max dimension in metres for raw mesh imports (default: 0.064m)")
     imp_cmd.add_argument("--output-dir", type=Path, help="Output directory for normalized blueprint and preview PNGs")
     imp_cmd.add_argument("--preview", action="store_true", help="Render overhead and 3/4 perspective PNG previews after compiling physics")
+
+    gen_cmd = sub.add_parser("generate-scene", help="Generate a runnable 3D physical benchmark scene from a natural-language prompt (Chinese or English)")
+    gen_cmd.add_argument("prompt", help="Natural-language scene & task description")
+    gen_cmd.add_argument("--id", dest="scene_id", help="Custom lowercase scenario ID")
+    gen_cmd.add_argument("--name", help="Human-readable scene title")
+    gen_cmd.add_argument("--output-dir", type=Path, help="Output directory for generated blueprint and previews")
+    gen_cmd.add_argument("--preview", action="store_true", help="Render multi-camera PNG previews after compiling physics")
 
     for command in sub.choices.values():
         command.add_argument(
@@ -231,6 +239,52 @@ def main() -> int:
         from openocto.worlds.perturbations import list_perturbation_profiles
 
         print(json.dumps({"suites": list_suites(), "perturbations": list_perturbation_profiles()}, indent=2))
+        return 0
+
+    if args.command == "robots":
+        from openocto.robots import list_robots
+
+        print(json.dumps(list_robots(), indent=2))
+        return 0
+
+    if args.command == "generate-scene":
+        from PIL import Image
+        from openocto.scenes import load_scene_scenario, synthesize_scene_from_prompt
+
+        bp = synthesize_scene_from_prompt(args.prompt, scene_id=args.scene_id, name=args.name)
+        out_dir = (args.output_dir or Path("runs/imported_scenes")).resolve()
+        out_dir.mkdir(parents=True, exist_ok=True)
+        bp_file = out_dir / f"{bp.id}.scene.json"
+        bp_file.write_text(json.dumps(bp.model_dump(by_alias=True, mode="json"), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        spec = load_scene_scenario(bp, base_dir=out_dir)
+        settings = Settings(scenario_id="lab001", seed=bp.benchmark_seeds[0], mode="engineering")
+        body = spec.create_embodiment(settings, checkpoint=lambda: None, on_capture=None)
+        previews: dict[str, str] = {}
+        try:
+            from inspect_robots import Scene as InspectScene
+            body.reset(InspectScene(id=f"{spec.id}-gen", instruction=bp.instruction, init_seed=bp.benchmark_seeds[0]))
+            fp = spec.capture_physics_fingerprint(body)
+            if args.preview:
+                for cam_name, img in body.world.observe_multiview().items():
+                    p = out_dir / f"{bp.id}_{cam_name}.png"
+                    Image.fromarray(img).save(p, format="PNG")
+                    previews[cam_name] = str(p)
+        finally:
+            body.close()
+        print(
+            json.dumps(
+                {
+                    "valid": True,
+                    "scenario_id": bp.id,
+                    "blueprint_path": str(bp_file),
+                    "physics_fingerprint_sha256": fp["sha256"],
+                    "previews": previews,
+                    "run_command": f"openocto --scene {bp_file} serve --scenario {bp.id}",
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
         return 0
 
     if args.command == "validate-scenario":

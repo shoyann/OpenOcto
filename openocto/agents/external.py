@@ -160,11 +160,11 @@ class ExternalPolicy(PolicyBase):
             snapshot = self.bridge.publish({**public, "external_decisions": self.external_decisions, "last_error": last_error})
             self.messages.append({"role": "user", "content": snapshot})
             self.emit("status", {"state": "waiting_for_operator", "request_id": snapshot["request_id"], "control_steps": public["control_steps"], "external_decisions": self.external_decisions})
-            start = time.monotonic()
+            start = time.perf_counter()
             try:
                 payload = self.bridge.wait_for_action()
             finally:
-                self.external_waiting_seconds += time.monotonic() - start
+                self.external_waiting_seconds += time.perf_counter() - start
             self.external_decisions += 1
             self.messages.append({"role": "assistant", "source": "external_visual_session", "content": redact(payload)})
             try:
@@ -173,11 +173,23 @@ class ExternalPolicy(PolicyBase):
                 explanation = payload.get("explanation")
                 if not isinstance(explanation, str) or not 1 <= len(explanation) <= 500:
                     raise ValueError("Provide a concise explanation of 1 to 500 characters")
-                allowed = {"request_id", "operation", "explanation", "target"}
+                allowed = {"request_id", "operation", "explanation", "target", "start_target", "end_target"}
                 if set(payload) - allowed:
                     raise ValueError("Unexpected command fields; only visual targets are accepted")
-                position = None
-                if capability.requires_target:
+                position: Any = None
+                if operation == "push":
+                    st = VisualTarget.model_validate(payload.get("start_target"))
+                    et = VisualTarget.model_validate(payload.get("end_target"))
+                    rgbd = self.frame()
+                    g0 = ground_target(rgbd, st)
+                    g1 = ground_target(rgbd, et)
+                    if min(g0.confidence, g1.confidence) < 0.5:
+                        raise ValueError("Unreliable depth; select clear visible start and end targets")
+                    position = (g0.position, g1.position)
+                    cal = rgbd.calibration
+                    for role, tgt, grd in (("push_start", st, g0), ("push_end", et, g1)):
+                        self.emit("visual_grounding", {"source": "external_visual_session", "role": role, "control_steps": public["control_steps"], "target": tgt.model_dump(mode="json"), "measured_depth_metres": grd.depth, "pixel": grd.pixel, "confidence": grd.confidence, "estimated_world_position": grd.position, "camera": {"width": cal.width, "height": cal.height, "fx": cal.fx, "fy": cal.fy, "cx": cal.cx, "cy": cal.cy, "world_from_camera": cal.world_from_camera.tolist()}})
+                elif capability.requires_target:
                     target = VisualTarget.model_validate(payload.get("target"))
                     rgbd = self.frame()
                     grounded = ground_target(rgbd, target)

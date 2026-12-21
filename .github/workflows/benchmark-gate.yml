@@ -1,0 +1,34 @@
+name: OpenOcto Embodied Benchmark Gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Benchmark suite ID"
+        default: "openocto-quick-v1"
+      models:
+        description: "Comma-separated model specs (e.g. engineering or openai:gpt-5.4)"
+        default: "engineering"
+      max_usd:
+        description: "Hard suite-wide USD cost cap"
+        default: "2.00"
+
+jobs:
+  benchmark-gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - name: Run deterministic physics & contract tests
+        env:
+          MUJOCO_GL: disable
+          OPENOCTO_ALLOW_PAID_API: "false"
+        run: uv run --frozen pytest -q -m "not live_api and not rendering"
+      - name: Dry-run suite budget check
+        run: |
+          uv run --frozen openocto suite \
+            --suite "${{ inputs.suite }}" \
+            --model engineering \
+            --max-usd "${{ inputs.max_usd }}" \
+            --dry-run

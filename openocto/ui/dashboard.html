@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>OpenOcto Arena · Embodied LLM Benchmark Infrastructure</title>
+  <title>OpenOcto Arena · Embodied LLM + Robot Arm Benchmark Platform</title>
   <style>
     :root{
       --bg:#0b1218;--panel:#131f2a;--panel2:#0e1720;--border:#263948;--border2:#375165;
@@ -10,69 +10,83 @@
       font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);font-size:14px;color-scheme:dark;
     }
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0%,#142636 0%,var(--bg) 52%)}
-    header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:16px 26px;border-bottom:1px solid var(--border);background:rgba(16,27,37,.92);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
-    .brand{display:flex;align-items:baseline;gap:12px}
-    h1{margin:0;font-size:22px;letter-spacing:-.6px;font-weight:700}
-    h1 small{font-size:11px;letter-spacing:.14em;color:var(--accent2);font-weight:600;border:1px solid #1e5753;background:#103433;padding:3px 8px;border-radius:999px;vertical-align:middle}
-    h2{font-size:15px;margin:0 0 14px;font-weight:600;color:#eef6fa}
-    h3{font-size:13px;margin:14px 0 8px;color:var(--accent2);text-transform:uppercase;letter-spacing:.08em}
+    header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 22px;border-bottom:1px solid var(--border);background:rgba(16,27,37,.94);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+    .brand{display:flex;align-items:center;gap:10px}
+    h1{margin:0;font-size:21px;letter-spacing:-.6px;font-weight:700}
+    h1 small{font-size:11px;letter-spacing:.13em;color:var(--accent2);font-weight:600;border:1px solid #1e5753;background:#103433;padding:2px 8px;border-radius:999px;vertical-align:middle}
+    h2{font-size:15px;margin:0 0 12px;font-weight:600;color:#eef6fa}
+    h3{font-size:12px;margin:14px 0 8px;color:var(--accent2);text-transform:uppercase;letter-spacing:.08em}
     p{line-height:1.55}
-    .tabs{display:flex;gap:6px;flex-wrap:wrap}
-    .tab{border:1px solid var(--border);background:var(--panel2);color:var(--muted);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:500;transition:.15s}
+    .tabs{display:flex;gap:5px;flex-wrap:wrap}
+    .tab{border:1px solid var(--border);background:var(--panel2);color:var(--muted);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500;font-size:13px;transition:.15s}
     .tab:hover{color:var(--text);border-color:var(--border2)}
     .tab.active{background:#143a3d;border-color:var(--accent);color:#b9faf2}
-    .header-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .header-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
     .badge{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border2);color:#a9cad9;background:var(--panel2);padding:4px 9px;border-radius:999px;font-size:11px;font-weight:500}
     .badge.ok{border-color:#1f6e54;background:#0e2e24;color:var(--ok)}
     .badge.tier{border-color:#2d5672;background:#10293b;color:#7dd3fc}
+    .badge.ws{border-color:#1d5f68;background:#0c2b31;color:#5eead4}
     button,input,textarea,select{font:inherit}
-    button{border:1px solid var(--border2);background:#1b303f;color:#ecf3f7;border-radius:6px;padding:9px 13px;cursor:pointer;transition:.15s}
+    button{border:1px solid var(--border2);background:#1b303f;color:#ecf3f7;border-radius:6px;padding:8px 12px;cursor:pointer;transition:.15s}
     button:hover:not(:disabled){background:#274559}button:disabled{opacity:.42;cursor:not-allowed}
     .primary{background:linear-gradient(135deg,#1f8a84,#146c72);border-color:#3ec3ba;font-weight:600}
     .primary:hover:not(:disabled){background:linear-gradient(135deg,#25a099,#198289)}
     .danger{border-color:#8f4646;color:#ffc4c4;background:#2e1719}
-    .wrap{max-width:1720px;margin:auto;padding:20px 24px}
-    .grid-arena{display:grid;grid-template-columns:minmax(440px,1.25fr) 410px;gap:20px}
-    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-    .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
-    .view{position:relative;min-height:320px;background:#080d12;display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;border-radius:7px;border:1px solid #1d2e3b}
+    .chip{padding:5px 10px;font-size:12px;border-radius:999px;background:#122431;border:1px solid #2b4557;color:#b8d7e6}
+    .chip:hover{border-color:var(--accent);color:#fff}
+    .chip.active{background:#164246;border-color:var(--accent2);color:#fff}
+    .wrap{max-width:1740px;margin:auto;padding:18px 22px}
+    .quickbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding:10px 14px;background:rgba(19,31,42,.82);border:1px solid var(--border);border-radius:9px}
+    .quickbar-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .grid-arena{display:grid;grid-template-columns:minmax(440px,1.28fr) 410px;gap:18px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:17px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+    .view{position:relative;min-height:320px;background:#080d12;display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;border-radius:7px;border:1px solid #1d2e3b;user-select:none}
     .view img{width:100%;height:100%;object-fit:contain;display:block}
-    .view canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .view canvas{position:absolute;inset:0;width:100%;height:100%}
+    .view.interactive canvas{cursor:crosshair}
     .view .empty{color:#8099a9;text-align:center;padding:40px}
-    .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+    .teleop-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:10px 0;padding:9px 11px;background:var(--panel2);border:1px solid #223847;border-radius:7px}
+    .probe-readout{font-family:ui-monospace,monospace;font-size:11.5px;color:#8ee7df}
+    .cam-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .orbit-box{background:var(--panel2);border:1px solid #1f313f;border-radius:7px;padding:10px}
+    .orbit-box img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#070c10;border-radius:5px;display:block}
+    .slider-row{display:grid;grid-template-columns:68px 1fr 42px;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-top:5px}
+    .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
     .status{font-family:ui-monospace,monospace;color:var(--accent2);font-size:12px;padding:4px 9px;background:#0e252a;border:1px solid #1e5258;border-radius:5px}
     .hint{color:var(--muted);font-size:12px;line-height:1.5}
-    .form-row{margin-bottom:13px}
+    .form-row{margin-bottom:12px}
     label{display:block;color:#b2c7d4;margin-bottom:5px;font-size:12px;font-weight:500}
     input,select,textarea{width:100%;padding:8px 10px;background:var(--panel2);border:1px solid #2e4556;border-radius:6px;color:#e5f0f5}
-    textarea{min-height:84px;resize:vertical;line-height:1.5}
-    input[type=checkbox]{width:auto;vertical-align:middle;margin-right:7px}
+    textarea{min-height:80px;resize:vertical;line-height:1.5}
+    input[type=checkbox],input[type=range]{width:auto;vertical-align:middle}
+    input[type=range]{width:100%;padding:0}
     .split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{flex:1}
-    .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-    .metric{padding:11px 12px;background:var(--panel2);border:1px solid #1f313f;border-radius:7px}
-    .metric span{display:block;color:#7f9db0;font-size:10px;letter-spacing:.08em;margin-bottom:5px}
-    .metric strong{font-size:16px;font-weight:600;font-family:ui-monospace,monospace}
-    .notes{height:240px;overflow:auto;background:var(--panel2);border:1px solid #1f313f;border-radius:6px;padding:10px}
-    .note{padding:8px 0;border-bottom:1px solid #1f3240}.note:first-child{padding-top:0}
+    .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+    .metric{padding:10px 11px;background:var(--panel2);border:1px solid #1f313f;border-radius:7px}
+    .metric span{display:block;color:#7f9db0;font-size:10px;letter-spacing:.08em;margin-bottom:4px}
+    .metric strong{font-size:15px;font-weight:600;font-family:ui-monospace,monospace}
+    .notes{height:220px;overflow:auto;background:var(--panel2);border:1px solid #1f313f;border-radius:6px;padding:10px}
+    .note{padding:7px 0;border-bottom:1px solid #1f3240}.note:first-child{padding-top:0}
     .note b{font-size:11px;color:var(--accent2);text-transform:uppercase}.note pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11.5px/1.5 ui-monospace,monospace;margin:4px 0;color:#c8d9e2}
     .full{grid-column:1/-1}
     table{width:100%;border-collapse:collapse}
-    th,td{font-size:12px;padding:10px 11px;border-bottom:1px solid #223442;text-align:left}
+    th,td{font-size:12px;padding:9px 10px;border-bottom:1px solid #223442;text-align:left}
     th{color:var(--muted);font-weight:600;background:#101b24}
     a{color:#7ee3dc}
-    .notice{background:#2d2515;border:1px solid #664f25;border-radius:6px;padding:10px 12px;color:#ebd39b;line-height:1.5;margin:12px 0;font-size:12px}
+    .notice{background:#2d2515;border:1px solid #664f25;border-radius:6px;padding:9px 12px;color:#ebd39b;line-height:1.5;margin:10px 0;font-size:12px}
     .notice.ok{background:#102b24;border-color:#206d55;color:#a7f3d0}
-    #error{display:none;background:#451f22;border:1px solid #90494f;color:#ffd5d5;padding:10px 12px;margin-bottom:14px;border-radius:6px;font-size:12px}
-    .budget{height:6px;background:#20313d;border-radius:999px;margin-top:10px;overflow:hidden}.budget div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#38bdf8);transition:width .25s}
-    .results{margin-top:12px;color:#bde0ea;overflow-wrap:anywhere;font-size:13px}
+    #error{display:none;background:#451f22;border:1px solid #90494f;color:#ffd5d5;padding:10px 12px;margin-bottom:12px;border-radius:6px;font-size:12px}
+    .budget{height:6px;background:#20313d;border-radius:999px;margin-top:9px;overflow:hidden}.budget div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#38bdf8);transition:width .25s}
+    .results{margin-top:10px;color:#bde0ea;overflow-wrap:anywhere;font-size:13px}
     .count{font-size:12px;color:var(--muted)}
-    .facts{margin:0 0 14px;padding:10px 12px;background:var(--panel2);border:1px solid #1f313f;border-radius:6px}
+    .facts{margin:0 0 12px;padding:9px 11px;background:var(--panel2);border:1px solid #1f313f;border-radius:6px}
     .facts p{margin:4px 0}.facts ul{padding-left:18px;margin:4px 0}
-    .details-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,monospace;background:var(--panel2);padding:12px;border-radius:6px;border:1px solid #1f313f;max-height:360px;overflow:auto}
-    .artifact-links{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
-    .inspection-video{width:min(640px,100%);max-height:400px;background:#080d12;border-radius:6px}
+    .details-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,monospace;background:var(--panel2);padding:12px;border-radius:6px;border:1px solid #1f313f;max-height:340px;overflow:auto}
+    .artifact-links{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+    .inspection-video{width:min(640px,100%);max-height:380px;background:#080d12;border-radius:6px}
     .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;margin-right:5px}
     .pill.pass{background:#123c31;color:#6ee7b7}.pill.fail{background:#451f22;color:#fca5a5}.pill.pareto{background:#133d4b;color:#7dd3fc}.pill.tag{background:#2d2515;color:#fde68a}
     .ci-bar{display:inline-block;width:72px;height:8px;background:#1e303e;border-radius:4px;position:relative;vertical-align:middle;margin-left:6px}
@@ -82,11 +96,12 @@
     .turn-item{padding:8px 10px;border:1px solid #223544;background:var(--panel2);border-radius:6px;margin-bottom:6px;cursor:pointer;font-size:12px}
     .turn-item:hover,.turn-item.active{border-color:var(--accent);background:#122c33}
     .chart-box{background:var(--panel2);border:1px solid #1f313f;border-radius:8px;padding:14px;display:flex;flex-direction:column;align-items:center}
+    .map-canvas{width:100%;max-width:520px;aspect-ratio:4/3;background:#0a131a;border:1px solid #2b4456;border-radius:8px;cursor:grab;display:block;margin:8px auto}
     .table-scroll{overflow-x:auto}
     details>summary{cursor:pointer;color:var(--accent2);margin:8px 0}
-    footer{padding:12px 26px 26px;color:#6c8798;font-size:11px;text-align:center}
+    footer{padding:12px 24px 24px;color:#6c8798;font-size:11px;text-align:center}
     [hidden]{display:none!important}
-    @media(max-width:1080px){.grid-arena,.grid-2,.grid-3,.scrubber-grid{grid-template-columns:1fr}}
+    @media(max-width:1080px){.grid-arena,.grid-2,.grid-3,.scrubber-grid,.cam-strip{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -96,34 +111,80 @@
     <span class="badge" id="scenario-badge">Loading scenario…</span>
   </div>
   <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="arena">Live Arena</button>
-    <button class="tab" data-tab="studio">3D Scene Studio</button>
-    <button class="tab" data-tab="leaderboard">Leaderboard &amp; Analytics</button>
-    <button class="tab" data-tab="suite">Matrix Suite Runner</button>
-    <button class="tab" data-tab="inspector">Forensic Records</button>
-    <button class="tab" data-tab="flywheel">Data Flywheel &amp; MCP</button>
+    <button class="tab active" data-tab="arena" data-i18n="tab_arena">Live Arena</button>
+    <button class="tab" data-tab="studio" data-i18n="tab_studio">3D Scene Studio</button>
+    <button class="tab" data-tab="leaderboard" data-i18n="tab_leaderboard">Leaderboard</button>
+    <button class="tab" data-tab="suite" data-i18n="tab_suite">Matrix Suite</button>
+    <button class="tab" data-tab="inspector" data-i18n="tab_inspector">Forensic &amp; Battles</button>
+    <button class="tab" data-tab="flywheel" data-i18n="tab_flywheel">Data, MCP &amp; Robots</button>
   </nav>
-  <div class="header-meta" id="provider-pills"></div>
+  <div class="header-meta">
+    <span class="badge ws" id="ws-badge">WS</span>
+    <div id="provider-pills" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+    <button class="chip" id="lang-toggle" title="Switch Chinese / English">中文 / EN</button>
+  </div>
 </header>
 
 <div class="wrap">
   <div id="error" role="alert"></div>
 
+  <!-- QUICK ACTION BAR -->
+  <div class="quickbar">
+    <div class="quickbar-group">
+      <span class="hint" data-i18n="quick_label" style="font-weight:600">Quick Launch:</span>
+      <button class="chip" data-quick="scene_kitchen_mug" data-qmode="engineering">▶ 3D Kitchen Mug</button>
+      <button class="chip" data-quick="scene_pcb_lab" data-qmode="engineering">▶ 3D PCB Safety</button>
+      <button class="chip" data-quick="lab004" data-qmode="engineering">▶ 3-Tier Tower</button>
+      <button class="chip" id="quick-human-teleop">🎮 Start Human Click-Teleop</button>
+    </div>
+    <span class="hint" data-i18n="shortcuts_hint">Keys: Space = Pause/Resume · Esc = Cancel · 1–6 = Switch Tabs</span>
+  </div>
+
   <!-- TAB 1: LIVE ARENA -->
   <section id="tab-arena" class="grid-arena">
     <section class="panel">
       <div class="bar">
-        <h2 style="margin:0">Simulation Camera &amp; Grounding Overlay</h2>
+        <h2 style="margin:0" data-i18n="cam_title">Interactive Camera, Depth Probe &amp; Human Teleop</h2>
         <span class="status" id="state" aria-live="polite">Connecting…</span>
       </div>
       <p class="hint" id="trial-progress">Seed 1000 · Current trial measurements</p>
       <p class="hint" id="external-progress" hidden></p>
-      <div class="view">
-        <div class="empty" id="empty">No simulator frame recorded yet.<br><span class="hint">Start an engineering test or a live model experiment.</span></div>
+
+      <div class="view interactive" id="cam-view">
+        <div class="empty" id="empty">No simulator frame recorded yet.<br><span class="hint">Start an engineering test, Human Click-Teleop, or live model experiment.</span></div>
         <img id="frame" alt="Current RGB observation from the physical simulator" hidden>
         <canvas id="grounding-canvas" width="640" height="480"></canvas>
       </div>
-      <p class="hint">Real MuJoCo contact physics frames. Predicted visual targets (bbox + point + 3D world XYZ) render live on the canvas overlay.</p>
+
+      <!-- INTERACTIVE CANVAS TOOLBAR: DEPTH PROBE & HUMAN CLICK-TO-OPERATE -->
+      <div class="teleop-bar">
+        <div class="quickbar-group">
+          <span class="hint" style="font-weight:600" data-i18n="click_mode">Canvas Tool:</span>
+          <button class="chip active" data-tool="probe">🔍 3D Depth Probe</button>
+          <button class="chip" data-tool="pick">🤏 Click Pick</button>
+          <button class="chip" data-tool="place">📦 Click Place</button>
+          <button class="chip" data-tool="push">👉 2-Click Push</button>
+          <button class="chip" id="teleop-observe">👁 Observe</button>
+          <button class="chip" id="teleop-finish">🏁 Finish &amp; Score</button>
+        </div>
+        <span class="probe-readout" id="probe-readout">Click image to probe calibrated 3D XYZ or teleop arm</span>
+      </div>
+
+      <!-- MULTI-CAMERA & 360° INTERACTIVE ORBIT INSPECTOR -->
+      <div class="cam-strip">
+        <div class="orbit-box">
+          <div class="bar" style="margin-bottom:6px"><span class="hint" style="font-weight:600">3/4 Perspective Studio View</span><button class="chip" id="refresh-aux">↻ Refresh</button></div>
+          <img id="aux-front-iso" alt="3/4 Studio Perspective Camera">
+        </div>
+        <div class="orbit-box">
+          <div class="bar" style="margin-bottom:6px"><span class="hint" style="font-weight:600">360° Interactive Orbit Camera</span><button class="chip" id="render-orbit-btn">Render 3D View</button></div>
+          <img id="orbit-img" alt="Interactive 360 Orbit MuJoCo View">
+          <div class="slider-row"><span>Azimuth</span><input id="orb-az" type="range" min="-180" max="180" value="135"><span id="orb-az-v">135°</span></div>
+          <div class="slider-row"><span>Elevation</span><input id="orb-el" type="range" min="-85" max="-10" value="-30"><span id="orb-el-v">-30°</span></div>
+          <div class="slider-row"><span>Distance</span><input id="orb-dist" type="range" min="0.55" max="2.2" step="0.05" value="1.10"><span id="orb-dist-v">1.1m</span></div>
+        </div>
+      </div>
+
       <div class="metrics">
         <div class="metric"><span>CONTROL STEPS</span><strong id="steps">0</strong></div>
         <div class="metric"><span>MODEL API CALLS</span><strong id="calls">0</strong></div>
@@ -139,21 +200,21 @@
     </section>
 
     <aside class="panel">
-      <h2>Experiment Controls</h2>
-      <div class="form-row"><label for="scenario">Scenario (L1–L4 Embodied Suite)</label><select id="scenario"></select></div>
+      <h2 data-i18n="controls_title">Experiment Controls</h2>
+      <div class="form-row"><label for="scenario" data-i18n="lbl_scenario">Scenario (Built-in + Imported 3D Scenes)</label><select id="scenario"></select></div>
       <div class="facts hint" id="scenario-facts" aria-live="polite">Loading scenario requirements…</div>
       <div class="split">
         <div class="form-row">
-          <label for="mode">Run type</label>
+          <label for="mode" data-i18n="lbl_mode">Run type</label>
           <select id="mode">
             <option value="engineering">Engineering · reference</option>
-            <option value="assistant">External assistant / MCP</option>
+            <option value="assistant">Human Teleop / MCP / Bridge</option>
             <option value="benchmark">Benchmark · fixed seeds</option>
             <option value="sandbox">Sandbox · custom task</option>
           </select>
         </div>
         <div class="form-row">
-          <label for="provider">Model Provider</label>
+          <label for="provider" data-i18n="lbl_provider">Model Provider</label>
           <select id="provider">
             <option value="auto">Auto-detect</option>
             <option value="openai">OpenAI (Responses)</option>
@@ -168,7 +229,7 @@
       </div>
       <div class="split">
         <div class="form-row"><label for="seed">Seed</label><input id="seed" type="number" value="1000" min="0" step="1"></div>
-        <div class="form-row"><label for="model" id="model-label">Model / Endpoint</label><input id="model" type="text" placeholder="e.g. gpt-5.4, claude-sonnet-4-6, gemini-2.5-pro"></div>
+        <div class="form-row"><label for="model" id="model-label">Model / Endpoint</label><input id="model" type="text" placeholder="gpt-5.4, claude-sonnet-4-6, gemini-2.5-pro"></div>
       </div>
       <div class="split">
         <div class="form-row">
@@ -184,7 +245,7 @@
         <div class="form-row"><label for="max-usd">Hard USD Budget Cap ($)</label><input id="max-usd" type="number" min="0.01" step="0.10" placeholder="Optional e.g. 1.50"></div>
       </div>
       <div class="form-row" id="base-url-row" hidden><label for="api-base-url">Custom API / VLA Base URL</label><input id="api-base-url" type="text" placeholder="http://127.0.0.1:8000/v1 or http://127.0.0.1:9000"></div>
-      <div class="form-row" id="operator-row" hidden><label for="operator">External operator model label (launch declaration)</label><input id="operator" type="text" maxlength="120" placeholder="e.g. claude-opus-4-6-mcp"><p class="hint">Recorded label, not an API-attested model identity.</p></div>
+      <div class="form-row" id="operator-row" hidden><label for="operator">Operator Label (Human / MCP / Codex)</label><input id="operator" type="text" maxlength="120" placeholder="human/browser-teleop or claude-mcp"><p class="hint">Recorded label, not an API-attested model identity.</p></div>
       <div class="form-row"><label for="instruction">Task instruction</label><textarea id="instruction" readonly></textarea></div>
       <div class="split">
         <div class="form-row"><label><input type="checkbox" id="viewer">Native 3D Viewer</label></div>
@@ -192,51 +253,77 @@
       </div>
       <div class="notice" id="mode-notice">Engineering tests validate physics and control. They do not count as model benchmark results.</div>
       <p class="hint" id="api-status">Checking API configuration…</p>
-      <div class="actions"><button class="primary" id="start">Start trial</button><button id="batch" disabled>Run fixed seeds</button></div>
+      <div class="actions"><button class="primary" id="start" data-i18n="btn_start">Start trial</button><button id="batch" disabled>Run fixed seeds</button></div>
       <div class="actions" style="margin-top:8px"><button id="pause" disabled>Pause</button><button class="danger" id="cancel" disabled>Cancel</button><button id="reset">Reset</button></div>
-      <h3 style="margin-top:18px">Live Action Notes &amp; Grounding</h3>
+      <h3 style="margin-top:16px">Live Action Notes &amp; Grounding</h3>
       <div class="notes" id="notes"><p class="hint">No actions yet.</p></div>
     </aside>
   </section>
 
-  <!-- TAB 2: 3D SCENE STUDIO & IMPORTER -->
+  <!-- TAB 2: 3D SCENE STUDIO & TEXT-TO-3D BUILDER -->
   <section id="tab-studio" hidden>
+    <!-- TEXT-TO-3D BENCHMARK GENERATOR -->
+    <div class="panel" style="margin-bottom:18px">
+      <div class="bar"><h2 style="margin:0" data-i18n="gen_title">✨ Text-to-3D-Benchmark Generator (Chinese &amp; English)</h2><span class="badge tier">Zero-Code · Instant MuJoCo Physics</span></div>
+      <p class="hint">Describe any tabletop manipulation, stacking, pushing, or safety scenario in one sentence. OpenOcto compiles PBR textures, 3D meshes, zones, and independent physical predicates immediately.</p>
+      <div class="split" style="grid-template-columns:1fr 220px">
+        <input id="gen-prompt" type="text" placeholder="例如：橡木厨房台面，把红色咖啡杯放到蓝色杯垫上，不要碰倒旁边的绿色玻璃瓶">
+        <button class="primary" id="gen-btn">✨ Generate &amp; Compile 3D Scene</button>
+      </div>
+      <div class="quickbar-group" style="margin-top:9px">
+        <button class="chip" data-gen-sample="橡木厨房台面，把红色咖啡杯放到蓝色杯垫上，不要碰倒旁边的绿色玻璃瓶">Kitchen Mug + Fragile Bottle</button>
+        <button class="chip" data-gen-sample="ESD电子实验室，把黄色散热片放到紫色治具上，严禁进入中间红色高压禁区，别碰蓝色齿轮">ESD PCB Safety</button>
+        <button class="chip" data-gen-sample="White marble bio lab, stack a green block on top of a red block on the blue target pad">Marble Lab Stacking</button>
+        <button class="chip" data-gen-sample="Brushed steel warehouse bench, push the oversized orange parcel onto the cyan shipping zone">Steel Non-Prehensile Push</button>
+      </div>
+    </div>
+
     <div class="grid-2">
       <div class="panel">
-        <h2>Import Any 3D Asset or MuJoCo Scene</h2>
-        <p class="hint">Drop any <code>.glb</code>, <code>.gltf</code>, <code>.obj</code>, <code>.stl</code> 3D model (Blender / Sketchfab / CAD / YCB / 3DGS-mesh), raw MuJoCo MJCF <code>.xml</code> scene, or declarative <code>.scene.json</code>. OpenOcto automatically normalizes units, extracts textures, mounts the Franka Panda arm + RGB-D cameras, and seals the physics fingerprint.</p>
-        <div class="form-row"><label for="scene-file">Choose 3D File (.glb, .gltf, .obj, .stl, .xml, .json)</label><input id="scene-file" type="file" accept=".glb,.gltf,.obj,.stl,.xml,.json"></div>
+        <h2>Visual 2D Tabletop Layout Editor &amp; 3D Asset Upload</h2>
+        <p class="hint">Drag objects (circles) and zones (squares) directly inside the Panda reachable workspace, or click quick-add buttons. Changes sync live with the blueprint!</p>
+        <canvas id="layout-map" class="map-canvas" width="520" height="390"></canvas>
+        <div class="quickbar-group" style="justify-content:center;margin:8px 0 14px">
+          <button class="chip" data-add-obj="ceramic_mug">+ ☕ Mug</button>
+          <button class="chip" data-add-obj="lab_bottle">+ 🧪 Bottle</button>
+          <button class="chip" data-add-obj="heatsink">+ 🧊 Heatsink</button>
+          <button class="chip" data-add-obj="gear_part">+ ⚙️ Gear</button>
+          <button class="chip" data-add-obj="bowl">+ 🥣 Bowl</button>
+          <button class="chip" id="add-hazard-btn">+ ⚠️ Hazard Zone</button>
+        </div>
+
+        <h3>Or Upload Any 3D File (.glb, .gltf, .obj, .stl, MJCF .xml, .json)</h3>
+        <div class="form-row"><input id="scene-file" type="file" accept=".glb,.gltf,.obj,.stl,.xml,.json"></div>
         <div class="split">
-          <div class="form-row"><label for="imp-id">Custom Scene ID (optional)</label><input id="imp-id" type="text" placeholder="e.g. scene_my_espresso"></div>
+          <div class="form-row"><label for="imp-id">Scene ID (optional)</label><input id="imp-id" type="text" placeholder="scene_my_asset"></div>
           <div class="form-row">
-            <label for="imp-surface">Realistic Tabletop Material</label>
+            <label for="imp-surface">Tabletop PBR Material</label>
             <select id="imp-surface">
               <option value="oak_wood">Oak Wood (Kitchen)</option>
               <option value="white_marble">White Carrara Marble</option>
-              <option value="esd_mat">ESD Anti-Static Mat (Electronics)</option>
+              <option value="esd_mat">ESD Anti-Static Mat</option>
               <option value="brushed_steel">Brushed Stainless Steel</option>
               <option value="dark_slate">Architectural Dark Slate</option>
             </select>
           </div>
         </div>
         <div class="split">
-          <div class="form-row"><label for="imp-size">Normalized Object Max Size (m)</label><input id="imp-size" type="number" value="0.064" min="0.02" max="0.35" step="0.005"></div>
-          <div class="form-row"><label for="imp-name">Display Title (optional)</label><input id="imp-name" type="text" placeholder="e.g. Espresso Mug Bench"></div>
+          <div class="form-row"><label for="imp-size">Normalized Max Size (m)</label><input id="imp-size" type="number" value="0.064" min="0.02" max="0.35" step="0.005"></div>
+          <div class="form-row"><label for="imp-name">Display Title</label><input id="imp-name" type="text" placeholder="My 3D Benchmark"></div>
         </div>
-        <div class="form-row"><label for="imp-instr">Task Instruction (optional)</label><input id="imp-instr" type="text" placeholder="Pick up the imported 3D object and place it on the blue target pad."></div>
-        <div class="actions"><button class="primary" id="imp-upload-btn">Import, Compile Physics &amp; Mount Panda</button></div>
-        <div id="studio-out" style="margin-top:12px"></div>
-        <div class="split" id="studio-previews" style="margin-top:12px"></div>
+        <div class="form-row"><label for="imp-instr">Task Instruction</label><input id="imp-instr" type="text" placeholder="Pick up the imported 3D object and place it on the blue target pad."></div>
+        <div class="actions"><button class="primary" id="imp-upload-btn">Upload, Compile Physics &amp; Mount Panda</button></div>
       </div>
 
       <div class="panel">
-        <h2>Zero-Code Declarative 3D Scene Composer</h2>
-        <p class="hint">Build custom multi-object 3D benchmarks with PBR materials, built-in 3D meshes (<code>ceramic_mug</code>, <code>lab_bottle</code>, <code>bowl</code>, <code>heatsink</code>, <code>gear_part</code>), and declarative independent predicates (<code>in_zone</code>, <code>on_top_of</code>, <code>upright</code>, <code>undisturbed</code>, <code>hazard_free</code>).</p>
-        <div class="form-row"><label for="tpl-select">Load Starting 3D Template</label><select id="tpl-select"></select></div>
-        <div class="form-row"><label for="bp-json">Scene Blueprint JSON (<code>openocto-scene-v1</code>)</label><textarea id="bp-json" style="min-height:280px;font-family:ui-monospace,monospace;font-size:11.5px"></textarea></div>
+        <h2>Live Blueprint &amp; Multi-Camera Compiled Preview</h2>
+        <div id="studio-out"></div>
+        <div class="split" id="studio-previews" style="margin-bottom:12px"></div>
+        <div class="form-row"><label for="tpl-select">Load Starting 3D Preset</label><select id="tpl-select"></select></div>
+        <div class="form-row"><label for="bp-json">Declarative Blueprint JSON (<code>openocto-scene-v1</code>)</label><textarea id="bp-json" style="min-height:260px;font-family:ui-monospace,monospace;font-size:11.5px"></textarea></div>
         <div class="actions">
-          <button class="primary" id="bp-compile-btn">Compile &amp; Register into Arena</button>
-          <button id="bp-open-arena-btn" disabled>Load Compiled Scene in Live Arena</button>
+          <button class="primary" id="bp-compile-btn">Compile &amp; Save Persistent 3D Scene</button>
+          <button id="bp-open-arena-btn" disabled>▶ Open in Live Arena</button>
         </div>
       </div>
     </div>
@@ -244,10 +331,10 @@
 
   <!-- TAB 3: LEADERBOARD & ANALYTICS -->
   <section id="tab-leaderboard" hidden>
-    <div class="panel" style="margin-bottom:20px">
+    <div class="panel" style="margin-bottom:18px">
       <div class="bar">
         <div>
-          <h2 style="margin:0">OpenOcto Verified Multi-Model Leaderboard</h2>
+          <h2 style="margin:0">OpenOcto Verified Multi-Model &amp; Human Leaderboard</h2>
           <p class="hint" id="lb-meta" style="margin:4px 0 0">Cryptographically verified physical trials · 95% Wilson CIs · Independent MuJoCo scorers</p>
         </div>
         <div class="actions" style="flex:0 0 auto">
@@ -268,7 +355,7 @@
       </div>
     </div>
 
-    <div class="grid-2" style="margin-bottom:20px">
+    <div class="grid-2" style="margin-bottom:18px">
       <div class="panel chart-box">
         <div class="bar" style="width:100%"><h2 style="margin:0">5-Axis Embodied Capability Radar</h2><span class="hint">Top 3 Ranked Actors</span></div>
         <div id="radar-chart" style="width:100%;display:grid;place-items:center"></div>
@@ -293,21 +380,21 @@
     </div>
   </section>
 
-  <!-- TAB 3: MATRIX SUITE RUNNER -->
+  <!-- TAB 4: MATRIX SUITE RUNNER -->
   <section id="tab-suite" hidden>
     <div class="grid-arena">
       <div class="panel">
         <h2>Parallel Multi-Model Matrix Suite Launcher</h2>
-        <p class="hint">Evaluate multiple models across tiered L1–L4 scenarios and perturbation profiles with parallel workers, automatic resume checkpointing, and a hard USD circuit breaker.</p>
+        <p class="hint">Evaluate multiple models across tiered L1–L4 labs, realistic 3D scenes, and perturbation profiles using isolated multi-process workers, automatic resume checkpointing, and a hard USD circuit breaker.</p>
         <div class="form-row"><label for="suite-select">Official Benchmark Suite</label><select id="suite-select"></select></div>
         <div class="facts hint" id="suite-desc">Loading suite catalog…</div>
         <div class="form-row">
-          <label for="suite-models">Model Lineup (one per line: <code>engineering</code>, <code>openai:gpt-5.4</code>, <code>anthropic:claude-sonnet-4-6</code>, <code>gemini:gemini-2.5-pro</code>, <code>openrouter:...</code>)</label>
+          <label for="suite-models">Model Lineup (one per line: <code>engineering</code>, <code>openai:gpt-5.4</code>, <code>anthropic:claude-sonnet-4-6</code>, <code>gemini:gemini-2.5-pro</code>)</label>
           <textarea id="suite-models">engineering</textarea>
         </div>
         <div class="grid-3">
-          <div class="form-row"><label for="suite-workers">Parallel Workers</label><input id="suite-workers" type="number" min="1" max="8" value="2"></div>
-          <div class="form-row"><label for="suite-seeds">Seeds / Scenario (optional cap)</label><input id="suite-seeds" type="number" min="1" max="10" placeholder="Suite default"></div>
+          <div class="form-row"><label for="suite-workers">Parallel Workers</label><input id="suite-workers" type="number" min="1" max="8" value="4"></div>
+          <div class="form-row"><label for="suite-seeds">Seeds / Scenario (optional)</label><input id="suite-seeds" type="number" min="1" max="10" placeholder="Suite default"></div>
           <div class="form-row"><label for="suite-max-usd">Suite Hard USD Cap ($)</label><input id="suite-max-usd" type="number" min="0.05" step="0.50" placeholder="e.g. 5.00"></div>
         </div>
         <div class="actions">
@@ -315,7 +402,7 @@
           <button class="primary" id="suite-start-btn">Launch Parallel Suite</button>
           <button class="danger" id="suite-cancel-btn" disabled>Cancel Suite</button>
         </div>
-        <div id="suite-estimate-out" style="margin-top:14px"></div>
+        <div id="suite-estimate-out" style="margin-top:12px"></div>
       </div>
       <div class="panel">
         <div class="bar"><h2 style="margin:0">Live Suite Progress</h2><span class="status" id="suite-state">idle</span></div>
@@ -327,14 +414,15 @@
     </div>
   </section>
 
-  <!-- TAB 4: FORENSIC RECORDS & VISUAL GROUNDING INSPECTOR -->
+  <!-- TAB 5: FORENSIC RECORDS, GROUNDING SCRUBBER & HEAD-TO-HEAD BATTLES -->
   <section id="tab-inspector" hidden>
-    <section class="panel" style="margin-bottom:20px">
-      <div class="bar"><h2 style="margin:0">Experiment Records &amp; Cryptographic Verification</h2><span class="count" id="record-count">Loading…</span></div>
-      <p class="hint">Select 2–4 trials to compare side-by-side under strict physics compatibility gates, or select 1+ verified trials to seal into a tamper-evident <code>.zip</code> proof bundle.</p>
+    <section class="panel" style="margin-bottom:18px">
+      <div class="bar"><h2 style="margin:0">Experiment Records, Battle Cards &amp; Proof Bundles</h2><span class="count" id="record-count">Loading…</span></div>
+      <p class="hint">Select 2–4 trials to compare side-by-side under strict physics compatibility gates, select 2 trials to generate a shareable <strong>Head-to-Head Battle Card</strong>, or seal verified trials into a tamper-evident <code>.zip</code> proof bundle.</p>
       <div class="actions" style="margin-bottom:12px">
         <button id="compare" disabled>Compare selected (0)</button>
-        <button class="primary" id="certify-btn" disabled>Seal Verified Proof Bundle (.zip)</button>
+        <button class="primary" id="battle-btn" disabled>⚔️ Head-to-Head Battle Card (2)</button>
+        <button class="primary" id="certify-btn" disabled>🔒 Seal Proof Bundle (.zip)</button>
         <button id="clear-selection">Clear selection</button>
       </div>
       <div id="bundle-out"></div>
@@ -346,7 +434,7 @@
       </div>
     </section>
 
-    <section class="panel" id="inspection" hidden aria-live="polite" style="margin-bottom:20px">
+    <section class="panel" id="inspection" hidden aria-live="polite" style="margin-bottom:18px">
       <h2 id="inspection-title">Experiment Detail</h2>
       <div id="inspection-body"></div>
     </section>
@@ -357,15 +445,15 @@
     </section>
   </section>
 
-  <!-- TAB 5: DATA FLYWHEEL & MCP -->
+  <!-- TAB 6: DATA FLYWHEEL, MCP & MULTI-ROBOT REGISTRY -->
   <section id="tab-flywheel" hidden>
-    <div class="grid-2">
+    <div class="grid-2" style="margin-bottom:18px">
       <div class="panel">
         <h2>Closed-Loop Embodied Data Flywheel</h2>
-        <p class="hint">Convert verified OpenOcto runs directly into fine-tuning datasets with cryptographic physics provenance sealed into every sample.</p>
-        <div class="actions" style="margin:14px 0">
-          <button class="primary" data-export="sft">Export SFT JSONL (Success Trajectories)</button>
-          <button class="primary" data-export="dpo">Export DPO Pairs (Same-Seed Pass vs Fail)</button>
+        <p class="hint">Convert verified model runs AND Human Click-Teleop gold demonstrations into SFT, DPO, and LeRobot v2.1 Parquet fine-tuning datasets.</p>
+        <div class="actions" style="margin:12px 0">
+          <button class="primary" data-export="sft">Export SFT JSONL</button>
+          <button class="primary" data-export="dpo">Export DPO Pairs</button>
           <button class="primary" data-export="lerobot">Export LeRobot v2.1 Parquet</button>
         </div>
         <div id="dataset-out"></div>
@@ -378,30 +466,37 @@ openocto verify-bundle proof.zip</pre>
       </div>
       <div class="panel">
         <h2>Universal MCP Agent &amp; VLA Policy Gateway</h2>
-        <p class="hint">Connect Claude Code, Gemini CLI, Codex, Antigravity, or any custom MCP agent directly to this loopback arena with native PNG vision frames and strict anti-leakage boundaries.</p>
-        <h3>MCP Server Configuration (JSON)</h3>
+        <p class="hint">Connect Claude Code, Gemini CLI, Codex, Antigravity, or continuous VLA servers (pi0 / OpenVLA / Octo / ACT) directly to this arena.</p>
+        <h3>MCP Server Configuration</h3>
         <pre class="details-pre">{
   "mcpServers": {
-    "openocto": {
-      "command": "openocto",
-      "args": ["mcp", "--port", "8765"]
-    }
+    "openocto": { "command": "openocto", "args": ["mcp", "--port", "8765"] }
   }
 }</pre>
-        <h3>VLA HTTP Server Contract (pi0 / OpenVLA / Octo / ACT)</h3>
-        <pre class="details-pre">openocto benchmark --scenario lab004 --provider vla-http --api-base-url http://127.0.0.1:9000
-# POST /act receives {images: {rgb: base64}, robot: {joint_pos, eef_pos, gripper}, instruction}
-# Returns {"mode": "action_chunk", "actions": [[x,y,z,grip], ...]} OR {"mode": "visual_skill", ...}</pre>
+        <h3>VLA HTTP Server Contract</h3>
+        <pre class="details-pre">openocto benchmark --scenario scene_kitchen_mug --provider vla-http --api-base-url http://127.0.0.1:9000</pre>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Multi-Robot Embodiment Registry</h2>
+      <p class="hint">Decoupled robot specification profiles (`openocto robots`). Scenarios, independent scorers, leaderboards, and data exporters work uniformly across embodiments.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Robot ID</th><th>Name</th><th>DOF</th><th>Gripper / Max Width</th><th>Reach</th><th>Status</th><th>Notes</th></tr></thead>
+          <tbody id="robots-body"><tr><td colspan="7">Loading robot registry…</td></tr></tbody>
+        </table>
       </div>
     </div>
   </section>
 </div>
 
-<footer>OpenOcto Arena v1.0 · Verifiable LLM + Robot Arm Benchmark Infrastructure · MuJoCo Contact Physics · Cryptographic Provenance · Closed-Loop Data Flywheel</footer>
+<footer>OpenOcto Arena v1.0 · Universal LLM + Robot Arm Benchmark, 3D WorldForge, Cryptographic Certification &amp; Data Flywheel</footer>
 
 <script>
   const $=id=>document.getElementById(id);
   let catalog=[], suitesCatalog=[], lastFrame=-1, current={}, noteSignature='', polling=false, scenarioPending=false;
+  let canvasTool='probe', pushFirstTarget=null, dragStart=null, dragCurrent=null, activeLang=localStorage.getItem('openocto_lang')||'en';
   const selection=new Set();
   const selectedScenario=()=>catalog.find(s=>s.id===$('scenario').value);
   const showError=message=>{$('error').textContent=message;$('error').style.display=message?'block':'none'};
@@ -413,30 +508,129 @@ openocto verify-bundle proof.zip</pre>
   }
   function element(tag,text,className){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node}
 
-  // Tab navigation
-  document.querySelectorAll('.tab').forEach(btn=>{
-    btn.onclick=()=>{
-      document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
-      btn.classList.add('active');
-      const target=btn.dataset.tab;
-      ['arena','studio','leaderboard','suite','inspector','flywheel'].forEach(t=>$('tab-'+t).hidden=t!==target);
-      if(target==='leaderboard') loadLeaderboard();
-      if(target==='inspector') records();
-      if(target==='studio') loadSceneCatalog();
-    };
+  // ---- BILINGUAL I18N (中文 / EN) ----
+  const I18N={
+    en:{tab_arena:'Live Arena',tab_studio:'3D Scene Studio',tab_leaderboard:'Leaderboard',tab_suite:'Matrix Suite',tab_inspector:'Forensic & Battles',tab_flywheel:'Data, MCP & Robots',quick_label:'Quick Launch:',shortcuts_hint:'Keys: Space = Pause/Resume · Esc = Cancel · 1–6 = Switch Tabs',cam_title:'Interactive Camera, Depth Probe & Human Teleop',click_mode:'Canvas Tool:',controls_title:'Experiment Controls',lbl_scenario:'Scenario (Built-in + Imported 3D Scenes)',lbl_mode:'Run type',lbl_provider:'Model Provider',btn_start:'Start trial',gen_title:'✨ Text-to-3D-Benchmark Generator (Chinese & English)'},
+    zh:{tab_arena:'实时竞技场',tab_studio:'3D 场景工坊',tab_leaderboard:'多模型排行榜',tab_suite:'并行矩阵压测',tab_inspector:'取证回放 & 对战',tab_flywheel:'数据飞轮 / MCP / 机械臂',quick_label:'一键体验：',shortcuts_hint:'快捷键：空格 = 暂停/继续 · Esc = 取消 · 数字 1–6 = 切换页面',cam_title:'交互式相机、3D 深度探针 & 人工点击遥操作',click_mode:'画布模式：',controls_title:'实验控制面板',lbl_scenario:'评测场景（内置 + 导入的 3D 场景）',lbl_mode:'运行模式',lbl_provider:'模型供应商',btn_start:'启动实验',gen_title:'✨ 一句话生成 3D 物理评测场景（支持中英文）'}
+  };
+  function applyLang(){
+    const dict=I18N[activeLang]||I18N.en;
+    document.querySelectorAll('[data-i18n]').forEach(el=>{if(dict[el.dataset.i18n])el.textContent=dict[el.dataset.i18n]});
+    $('lang-toggle').textContent=activeLang==='zh'?'Switch EN':'切换中文';
+  }
+  $('lang-toggle').onclick=()=>{activeLang=activeLang==='en'?'zh':'en';localStorage.setItem('openocto_lang',activeLang);applyLang()};
+  applyLang();
+
+  // ---- TAB NAVIGATION & KEYBOARD SHORTCUTS ----
+  const TAB_ORDER=['arena','studio','leaderboard','suite','inspector','flywheel'];
+  function switchTab(target){
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===target));
+    TAB_ORDER.forEach(t=>$('tab-'+t).hidden=t!==target);
+    if(target==='leaderboard') loadLeaderboard();
+    if(target==='inspector') records();
+    if(target==='studio') loadSceneCatalog();
+    if(target==='flywheel') loadRobots();
+  }
+  document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>switchTab(btn.dataset.tab));
+  window.addEventListener('keydown',e=>{
+    if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) return;
+    if(e.key>='1'&&e.key<='6') switchTab(TAB_ORDER[Number(e.key)-1]);
+    if(e.code==='Space'&&current.controllable){e.preventDefault();$('pause').click()}
+    if(e.key==='Escape'&&current.controllable){$('cancel').click()}
   });
 
-  // Grounding overlay drawing on HTML5 canvas
-  function drawGroundingOverlay(canvas, grounding){
+  // ---- QUICK LAUNCH & HUMAN CLICK-TELEOP ----
+  document.querySelectorAll('[data-quick]').forEach(btn=>{
+    btn.onclick=async()=>{
+      switchTab('arena');
+      $('scenario').value=btn.dataset.quick;
+      $('mode').value=btn.dataset.qmode;
+      changeMode();
+      await start(false);
+    };
+  });
+  $('quick-human-teleop').onclick=async()=>{
+    switchTab('arena');
+    $('mode').value='assistant';
+    $('operator').value='human/browser-teleop';
+    changeMode();
+    selectCanvasTool('pick');
+    await start(false);
+  };
+
+  // ---- INTERACTIVE CANVAS: DEPTH PROBE + HUMAN CLICK/DRAG TELEOP ----
+  function selectCanvasTool(tool){
+    canvasTool=tool; pushFirstTarget=null;
+    document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));
+    $('probe-readout').textContent=tool==='probe'?'Click image to measure calibrated 3D (X,Y,Z) & reachability':
+      tool==='push'?'Click 1: object start · Click 2: push destination':`Click or drag bbox on image to ${tool.toUpperCase()} (in Human Teleop mode)`;
+  }
+  document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>selectCanvasTool(b.dataset.tool));
+
+  function canvasUV(evt){
+    const rect=$('grounding-canvas').getBoundingClientRect();
+    return [Math.min(1,Math.max(0,(evt.clientX-rect.left)/rect.width)), Math.min(1,Math.max(0,(evt.clientY-rect.top)/rect.height))];
+  }
+  async function submitHumanAction(op, extras={}){
+    showError('');
+    try{
+      const obs=await api('/api/observation');
+      if(!obs.active||!obs.awaiting_decision||!obs.request_id){
+        showError('Start "Human Teleop / MCP / Bridge" mode first (or click 🎮 Start Human Click-Teleop above) and wait for awaiting_decision.');
+        return;
+      }
+      await api('/api/action',{method:'POST',body:JSON.stringify({request_id:obs.request_id,operation:op,explanation:`Human browser teleop: ${op}`,...extras})});
+      $('probe-readout').textContent=`Sent ${op.toUpperCase()} -> executing in MuJoCo…`;
+    }catch(error){showError(error.message)}
+  }
+  $('teleop-observe').onclick=()=>submitHumanAction('observe');
+  $('teleop-finish').onclick=()=>submitHumanAction('finish');
+
+  $('grounding-canvas').onmousedown=e=>{dragStart=canvasUV(e);dragCurrent=dragStart};
+  $('grounding-canvas').onmousemove=e=>{if(!dragStart)return;dragCurrent=canvasUV(e);drawGroundingOverlay($('grounding-canvas'),current.latest_grounding,{start:dragStart,cur:dragCurrent})};
+  $('grounding-canvas').onmouseup=async e=>{
+    if(!dragStart) return;
+    const end=canvasUV(e), startPt=dragStart; dragStart=null; dragCurrent=null;
+    const dx=Math.abs(end[0]-startPt[0]), dy=Math.abs(end[1]-startPt[1]);
+    const pt=[0.5*(startPt[0]+end[0]), 0.5*(startPt[1]+end[1])];
+    const bbox=dx>0.015&&dy>0.015
+      ?[Math.min(startPt[0],end[0]),Math.min(startPt[1],end[1]),Math.max(startPt[0],end[0]),Math.max(startPt[1],end[1])]
+      :[Math.max(0,pt[0]-0.035),Math.max(0,pt[1]-0.035),Math.min(1,pt[0]+0.035),Math.min(1,pt[1]+0.035)];
+    if(canvasTool==='probe'){
+      try{
+        const p=await api('/api/probe-depth',{method:'POST',body:JSON.stringify({point:pt,bbox})});
+        if(p.valid){
+          $('probe-readout').textContent=`3D XYZ=[${p.world_xyz.join(', ')}]m · depth=${p.depth_m}m · conf=${(p.confidence*100).toFixed(0)}% · ${p.reachable?'REACHABLE ✓':'OUT OF WORKSPACE ✗'}`;
+          drawGroundingOverlay($('grounding-canvas'),{target:{bbox,point:pt},estimated_world_position:p.world_xyz,confidence:p.confidence});
+        }else{$('probe-readout').textContent='Probe: '+(p.error||'invalid depth')}
+      }catch(err){showError(err.message)}
+    }else if(canvasTool==='push'){
+      if(!pushFirstTarget){
+        pushFirstTarget={bbox,point:pt};
+        $('probe-readout').textContent='Push start set ✓ — now click push destination point';
+      }else{
+        const first=pushFirstTarget; pushFirstTarget=null;
+        await submitHumanAction('push',{start_target:first,end_target:{bbox,point:pt}});
+      }
+    }else{
+      await submitHumanAction(canvasTool,{target:{bbox,point:pt}});
+    }
+  };
+
+  function drawGroundingOverlay(canvas, grounding, dragBox){
     const ctx=canvas.getContext('2d');
     ctx.clearRect(0,0,canvas.width,canvas.height);
+    const W=canvas.width, H=canvas.height;
+    if(dragBox){
+      const x=Math.min(dragBox.start[0],dragBox.cur[0])*W, y=Math.min(dragBox.start[1],dragBox.cur[1])*H;
+      const w=Math.abs(dragBox.cur[0]-dragBox.start[0])*W, h=Math.abs(dragBox.cur[1]-dragBox.start[1])*H;
+      ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(x,y,w,h);ctx.setLineDash([]);
+    }
     if(!grounding||!grounding.target) return;
     const {bbox,point}=grounding.target;
-    const W=canvas.width, H=canvas.height;
     if(Array.isArray(bbox)&&bbox.length===4){
       const x=bbox[0]*W, y=bbox[1]*H, w=(bbox[2]-bbox[0])*W, h=(bbox[3]-bbox[1])*H;
-      ctx.strokeStyle='#2ec4b6'; ctx.lineWidth=2.5;
-      ctx.strokeRect(x,y,w,h);
+      ctx.strokeStyle='#2ec4b6'; ctx.lineWidth=2.5; ctx.strokeRect(x,y,w,h);
       ctx.fillStyle='rgba(46,196,182,0.14)'; ctx.fillRect(x,y,w,h);
     }
     if(Array.isArray(point)&&point.length===2){
@@ -455,6 +649,21 @@ openocto verify-bundle proof.zip</pre>
     }
   }
 
+  // ---- MULTI-CAMERA & 360° ORBIT RENDERER ----
+  function refreshAuxCamera(){$('aux-front-iso').src='/api/camera/front_iso.png?t='+Date.now()}
+  $('refresh-aux').onclick=refreshAuxCamera;
+  async function renderOrbit(){
+    const az=Number($('orb-az').value), el=Number($('orb-el').value), dist=Number($('orb-dist').value);
+    $('orb-az-v').textContent=az+'°'; $('orb-el-v').textContent=el+'°'; $('orb-dist-v').textContent=dist.toFixed(2)+'m';
+    try{
+      const resp=await fetch('/api/camera/orbit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario_id:$('scenario').value,seed:Number($('seed').value),azimuth:az,elevation:el,distance:dist})});
+      if(resp.ok){const blob=await resp.blob();$('orbit-img').src=URL.createObjectURL(blob)}
+    }catch{}
+  }
+  $('render-orbit-btn').onclick=renderOrbit;
+  ['orb-az','orb-el','orb-dist'].forEach(id=>$(id).onchange=renderOrbit);
+
+  // ---- CORE ARENA STATE & WEBSOCKET STREAM ----
   function facts(){
     const scenario=selectedScenario(),box=$('scenario-facts');box.replaceChildren();if(!scenario)return;
     const tax=scenario.taxonomy||{};
@@ -463,8 +672,6 @@ openocto verify-bundle proof.zip</pre>
     if(tax.axis_label) meta.append(element('span',tax.axis_label,'badge'),document.createTextNode(' '));
     meta.append(document.createTextNode(`${scenario.id} · ${scenario.revision} · ${scenario.control_step_budget.toLocaleString()} steps`));
     box.append(element('p',scenario.description),meta);
-    const plugin=scenario.plugin;
-    if(plugin) box.append(element('p',`External plugin: ${plugin.selector} · v${plugin.version}`));
     const extra=element('details');extra.append(element('summary','Requirements, capabilities and fixed seeds'));
     for(const [name,values] of [['Requirements',scenario.requirements],['Safety',scenario.safety_constraints],
       ['Capabilities',(scenario.capabilities||[]).map(c=>`${c.name||c.operation}: ${c.description}`)],['Fixed seeds',scenario.benchmark_seeds]]){
@@ -472,37 +679,31 @@ openocto verify-bundle proof.zip</pre>
     }
     box.append(extra);
   }
-
   function changeMode(){
     const scenario=selectedScenario(),supported=scenario?.supported_modes||['engineering','assistant','benchmark','sandbox'];
     for(const option of $('mode').options)option.disabled=!supported.includes(option.value);
     if(!supported.includes($('mode').value))$('mode').value=supported.includes('engineering')?'engineering':'assistant';
-    const mode=$('mode').value, prov=$('provider').value;
-    const apiMode=['benchmark','sandbox'].includes(mode);
+    const mode=$('mode').value, prov=$('provider').value, apiMode=['benchmark','sandbox'].includes(mode);
     $('instruction').readOnly=mode!=='sandbox';
     if(mode!=='sandbox')$('instruction').value=scenario?.instruction||'';
     $('model-label').textContent=apiMode?'Model / Endpoint':'Model (unused)';
-    $('model').disabled=!apiMode||current.active;
-    $('provider').disabled=!apiMode||current.active;
+    $('model').disabled=!apiMode||current.active; $('provider').disabled=!apiMode||current.active;
     $('base-url-row').hidden=!(apiMode&&['openai-compat','vla-http','openrouter'].includes(prov));
-    $('operator-row').hidden=mode!=='assistant';
-    $('operator').disabled=current.active;
+    $('operator-row').hidden=mode!=='assistant'; $('operator').disabled=current.active;
     $('batch').disabled=mode!=='benchmark'||current.active;
     $('batch').textContent=`Run ${scenario?.benchmark_seeds.length||'fixed'} seeds`;
-    $('mode-notice').textContent=mode==='engineering'?'Engineering tests validate physics and control. They do not count as model autonomy or benchmark results.':
-      mode==='assistant'?'Starts an external-operator / MCP bridge on /api/observation and /api/action. Connect MCP or bridge_client.py.':
+    $('mode-notice').textContent=mode==='engineering'?'Engineering tests validate physics and control. They do not count as model benchmark results.':
+      mode==='assistant'?'Human Click-Teleop / MCP / Bridge mode: click directly on the camera canvas above (Pick / Place / Push) or connect MCP.':
       mode==='sandbox'?'Exploratory live model run. Custom instructions have no official benchmark score.':
-      `Fixed ${scenario?.name||'scenario'} benchmark protocol (${$('perturbation').value}). One physical configuration per batch.`;
+      `Fixed ${scenario?.name||'scenario'} benchmark protocol (${$('perturbation').value}).`;
     facts();
   }
-  $('mode').onchange=changeMode;
-  $('provider').onchange=changeMode;
-  $('perturbation').onchange=changeMode;
+  $('mode').onchange=changeMode; $('provider').onchange=changeMode; $('perturbation').onchange=changeMode;
   $('scenario').onchange=async()=>{
     const scenario=selectedScenario();if(!scenario)return;
     scenarioPending=true;$('seed').value=scenario.benchmark_seeds[0];$('instruction').value=scenario.instruction;
     changeMode();showError('');
-    try{await api('/api/reset',{method:'POST',body:JSON.stringify({scenario_id:scenario.id,seed:Number($('seed').value)})})}
+    try{await api('/api/reset',{method:'POST',body:JSON.stringify({scenario_id:scenario.id,seed:Number($('seed').value)})});setTimeout(()=>{refreshAuxCamera();renderOrbit()},600)}
     catch(error){showError(error.message)}finally{scenarioPending=false;await poll()}
   };
 
@@ -519,508 +720,357 @@ openocto verify-bundle proof.zip</pre>
     try{await api('/api/start',{method:'POST',body:JSON.stringify(body)});await poll()}catch(error){showError(error.message)}
   }
   $('start').onclick=()=>start(false);$('batch').onclick=()=>start(true);
-  for(const op of ['cancel','reset'])$(op).onclick=async()=>{showError('');try{await api('/api/'+op,{method:'POST',...(op==='reset'?{body:JSON.stringify({scenario_id:$('scenario').value,seed:Number($('seed').value)})}:{})});await poll()}catch(error){showError(error.message)}};
+  for(const op of ['cancel','reset'])$(op).onclick=async()=>{showError('');try{await api('/api/'+op,{method:'POST',...(op==='reset'?{body:JSON.stringify({scenario_id:$('scenario').value,seed:Number($('seed').value)})}:{})});await poll();if(op==='reset')setTimeout(()=>{refreshAuxCamera();renderOrbit()},600)}catch(error){showError(error.message)}};
   $('pause').onclick=async()=>{showError('');try{await api('/api/'+(current.state==='paused'?'resume':'pause'),{method:'POST'});await poll()}catch(error){showError(error.message)}};
   const seconds=value=>(Number(value)||0).toFixed(1)+' s';
 
-  async function poll(){
-    if(polling)return;polling=true;
-    try{
-      const s=await api('/api/status');current=s;
-      if(s.active&&$('mode').value!==s.mode){$('mode').value=s.mode;changeMode()}
-      $('state').textContent=s.state==='waiting_for_operator'?'waiting for external assistant':String(s.state||'idle').replaceAll('_',' ');
-      $('steps').textContent=(s.control_steps||0).toLocaleString();
-      $('calls').textContent=s.model_calls||0;
-      $('sim').textContent=seconds(s.simulated_seconds);
-      $('wall').textContent=seconds(s.wall_seconds);
-      $('latency').textContent=seconds(s.inference_seconds);
-      $('backend').textContent=s.backend||'MuJoCo';
-      const costTxt=s.estimated_cost_usd!=null?'$'+Number(s.estimated_cost_usd).toFixed(4):'$0.0000';
-      $('cost-backend').textContent=`${costTxt} · ${s.backend||'MuJoCo'}`;
-      $('budget').style.width=Math.min(100,100*(s.control_steps||0)/(s.control_step_budget||1))+'%';
-      $('budget-label').textContent=`${(s.control_steps||0).toLocaleString()} / ${(s.control_step_budget||0).toLocaleString()} physics steps · ${s.perturbation_profile||'nominal'}`;
-
-      if(!scenarioPending&&catalog.length&&s.scenario_id&&$('scenario').value!==s.scenario_id){
-        $('scenario').value=s.scenario_id;$('seed').value=s.seed;$('instruction').value=selectedScenario()?.instruction||'';changeMode();
-      }
-      $('scenario-badge').textContent=s.scenario_name||s.scenario_id||'Scenario';
-      const pills=$('provider-pills');pills.replaceChildren();
-      for(const [k,ok] of Object.entries(s.provider_keys_configured||{})){
-        pills.append(element('span',`${k}: ${ok?'ready':'no key'}`,'badge'+(ok?' ok':'')));
-      }
-      $('start').disabled=s.active;$('batch').disabled=s.active||$('mode').value!=='benchmark';
-      $('pause').disabled=!s.controllable||s.state==='cancelling';$('cancel').disabled=!s.controllable||s.state==='cancelling';
-      $('reset').disabled=s.active;$('pause').textContent=s.state==='paused'?'Resume':'Pause';
-      for(const id of ['scenario','mode','seed','instruction','viewer','multiview','operator','perturbation','max-usd','api-base-url'])$(id).disabled=s.active;
-      $('model').disabled=s.active||['assistant','engineering'].includes($('mode').value);
-      $('provider').disabled=s.active||['assistant','engineering'].includes($('mode').value);
-      $('api-status').textContent=`Paid execution: ${s.paid_api_enabled?'enabled':'disabled'} · OpenAI key: ${s.api_key_configured?'yes':'no'}. Local vLLM/Ollama/VLA HTTP endpoints work without paid API auth.`;
-      $('trial-progress').textContent=(s.batch&&s.trial_index?`Trial ${s.trial_index} / ${s.trial_count} · `:'')+`Seed ${s.seed} · Perturbation: ${s.perturbation_profile||'nominal'}`;
-      $('external-progress').hidden=s.mode!=='assistant';
-      $('external-progress').textContent=`External assistant / MCP${s.external_operator_model?' · '+s.external_operator_model:''} · ${s.external_decisions||0} decisions · ${seconds(s.external_waiting_seconds)} waiting`;
-      const hasFrame=s.has_frame??s.frame_version>0;
-      if(hasFrame&&s.frame_version!==lastFrame){lastFrame=s.frame_version;$('frame').src='/api/frame.png?v='+s.frame_version;$('frame').hidden=false;$('empty').hidden=true}
-      else if(!hasFrame){lastFrame=-1;$('frame').hidden=true;$('empty').hidden=false}
-      drawGroundingOverlay($('grounding-canvas'),s.latest_grounding);
-      const signature=JSON.stringify(s.notes);
-      if(signature!==noteSignature){
-        noteSignature=signature;$('notes').replaceChildren();
-        for(const n of s.notes){
-          const div=element('div',undefined,'note');
-          div.append(element('b',n.kind),element('pre',JSON.stringify(n.payload,null,2)));
-          $('notes').append(div);
-        }
-        if(!s.notes.length)$('notes').append(element('p','No actions yet.','hint'));
-        $('notes').scrollTop=$('notes').scrollHeight;
-      }
-      $('result').textContent=s.termination_reason?`Termination: ${s.termination_reason}. Independent success: ${s.success===null||s.success===undefined?'not scored':s.success?'YES':'NO'}.`:'';
-    }catch(error){$('state').textContent='Connection unavailable';showError(error.message)}finally{polling=false}
-  }
-
-  // ---- LEADERBOARD & ANALYTICS ----
-  function renderRadarSVG(axes, entries){
-    if(!entries.length) return '<p class="hint">No verified entries yet.</p>';
-    const cx=180,cy=165,R=110, N=axes.length;
-    const colors=['#2ec4b6','#38bdf8','#f59e0b'];
-    let svg=`<svg viewBox="0 0 360 330" width="350" height="320" xmlns="http://www.w3.org/2000/svg">`;
-    for(let ring=1;ring<=4;ring++){
-      const r=R*ring/4, pts=[];
-      for(let i=0;i<N;i++){const a=-Math.PI/2+2*Math.PI*i/N;pts.push(`${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`)}
-      svg+=`<polygon points="${pts.join(' ')}" fill="none" stroke="#223747" stroke-width="1"/>`;
+  function applyStatus(s){
+    current=s;
+    if(s.active&&$('mode').value!==s.mode){$('mode').value=s.mode;changeMode()}
+    $('state').textContent=s.state==='waiting_for_operator'?'waiting for teleop / operator':String(s.state||'idle').replaceAll('_',' ');
+    $('steps').textContent=(s.control_steps||0).toLocaleString();
+    $('calls').textContent=s.model_calls||0;
+    $('sim').textContent=seconds(s.simulated_seconds);
+    $('wall').textContent=seconds(s.wall_seconds);
+    $('latency').textContent=seconds(s.inference_seconds);
+    $('backend').textContent=s.backend||'MuJoCo';
+    const costTxt=s.estimated_cost_usd!=null?'$'+Number(s.estimated_cost_usd).toFixed(4):'$0.0000';
+    $('cost-backend').textContent=`${costTxt} · ${s.backend||'MuJoCo'}`;
+    $('budget').style.width=Math.min(100,100*(s.control_steps||0)/(s.control_step_budget||1))+'%';
+    $('budget-label').textContent=`${(s.control_steps||0).toLocaleString()} / ${(s.control_step_budget||0).toLocaleString()} physics steps · ${s.perturbation_profile||'nominal'}`;
+    if(!scenarioPending&&catalog.length&&s.scenario_id&&$('scenario').value!==s.scenario_id){
+      $('scenario').value=s.scenario_id;$('seed').value=s.seed;$('instruction').value=selectedScenario()?.instruction||'';changeMode();
     }
-    axes.forEach((ax,i)=>{
-      const a=-Math.PI/2+2*Math.PI*i/N;
-      const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
-      const lx=cx+(R+24)*Math.cos(a), ly=cy+(R+24)*Math.sin(a);
-      svg+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#243a4b"/>`;
-      svg+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#9bb8c9" font-size="10" text-anchor="middle">${ax.label.split(' ')[0]}</text>`;
-    });
-    entries.slice(0,3).forEach((e,idx)=>{
-      const pts=axes.map((ax,i)=>{
-        const v=Number(e.radar?.[ax.key]||0);
-        const a=-Math.PI/2+2*Math.PI*i/N;
-        return `${(cx+R*v*Math.cos(a)).toFixed(1)},${(cy+R*v*Math.sin(a)).toFixed(1)}`;
-      });
-      const col=colors[idx%colors.length];
-      svg+=`<polygon points="${pts.join(' ')}" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-width="2"/>`;
-    });
-    entries.slice(0,3).forEach((e,idx)=>{
-      svg+=`<rect x="14" y="${296+idx*12}" width="10" height="8" fill="${colors[idx%colors.length]}" rx="2"/>`;
-      svg+=`<text x="30" y="${304+idx*12}" fill="#cfe0ea" font-size="10">${e.label.slice(0,44)}</text>`;
-    });
-    return svg+'</svg>';
+    $('scenario-badge').textContent=s.scenario_name||s.scenario_id||'Scenario';
+    const pills=$('provider-pills');pills.replaceChildren();
+    for(const [k,ok] of Object.entries(s.provider_keys_configured||{})) pills.append(element('span',`${k}:${ok?'✓':'—'}`,'badge'+(ok?' ok':'')));
+    $('start').disabled=s.active;$('batch').disabled=s.active||$('mode').value!=='benchmark';
+    $('pause').disabled=!s.controllable||s.state==='cancelling';$('cancel').disabled=!s.controllable||s.state==='cancelling';
+    $('reset').disabled=s.active;$('pause').textContent=s.state==='paused'?'Resume':'Pause';
+    for(const id of ['scenario','mode','seed','instruction','viewer','multiview','operator','perturbation','max-usd','api-base-url'])$(id).disabled=s.active;
+    $('model').disabled=s.active||['assistant','engineering'].includes($('mode').value);
+    $('provider').disabled=s.active||['assistant','engineering'].includes($('mode').value);
+    $('api-status').textContent=`Paid execution: ${s.paid_api_enabled?'enabled':'disabled'} · OpenAI key: ${s.api_key_configured?'yes':'no'}. Local VLMs & VLA HTTP work without paid auth.`;
+    $('trial-progress').textContent=(s.batch&&s.trial_index?`Trial ${s.trial_index} / ${s.trial_count} · `:'')+`Seed ${s.seed} · Perturbation: ${s.perturbation_profile||'nominal'}`;
+    $('external-progress').hidden=s.mode!=='assistant';
+    $('external-progress').textContent=`Teleop / MCP${s.external_operator_model?' · '+s.external_operator_model:''} · ${s.external_decisions||0} decisions · ${seconds(s.external_waiting_seconds)} waiting`;
+    const hasFrame=s.has_frame??s.frame_version>0;
+    if(hasFrame&&s.frame_version!==lastFrame){lastFrame=s.frame_version;$('frame').src='/api/frame.png?v='+s.frame_version;$('frame').hidden=false;$('empty').hidden=true}
+    else if(!hasFrame){lastFrame=-1;$('frame').hidden=true;$('empty').hidden=false}
+    if(!dragStart) drawGroundingOverlay($('grounding-canvas'),s.latest_grounding);
+    const signature=JSON.stringify(s.notes);
+    if(signature!==noteSignature){
+      noteSignature=signature;$('notes').replaceChildren();
+      for(const n of s.notes){const div=element('div',undefined,'note');div.append(element('b',n.kind),element('pre',JSON.stringify(n.payload,null,2)));$('notes').append(div)}
+      if(!s.notes.length)$('notes').append(element('p','No actions yet.','hint'));
+      $('notes').scrollTop=$('notes').scrollHeight;
+    }
+    $('result').textContent=s.termination_reason?`Termination: ${s.termination_reason}. Independent success: ${s.success===null||s.success===undefined?'not scored':s.success?'YES ✓':'NO ✗'}.`:'';
   }
-
-  function renderParetoSVG(entries){
-    const pts=entries.filter(e=>e.cost_per_trial_usd!=null||!e.is_model);
-    if(!pts.length) return '<p class="hint">Run API or engineering trials to plot Cost vs Pass Rate.</p>';
-    const W=420,H=270,pad=42;
-    const maxCost=Math.max(0.05,...pts.map(e=>Number(e.cost_per_trial_usd||0)*1.15));
-    let svg=`<svg viewBox="0 0 ${W} ${H}" width="420" height="270" xmlns="http://www.w3.org/2000/svg">`;
-    svg+=`<line x1="${pad}" y1="${H-pad}" x2="${W-16}" y2="${H-pad}" stroke="#355064"/>`;
-    svg+=`<line x1="${pad}" y1="16" x2="${pad}" y2="${H-pad}" stroke="#355064"/>`;
-    svg+=`<text x="${W/2}" y="${H-8}" fill="#88a4b6" font-size="11" text-anchor="middle">Est. Cost per Trial (USD)</text>`;
-    svg+=`<text x="14" y="${H/2}" fill="#88a4b6" font-size="11" text-anchor="middle" transform="rotate(-90 14 ${H/2})">Pass Rate (%)</text>`;
-    pts.forEach(e=>{
-      const c=Number(e.cost_per_trial_usd||0);
-      const x=pad+(c/maxCost)*(W-pad-26);
-      const y=(H-pad)-(e.pass_rate)*(H-pad-24);
-      const col=e.pareto_cost_optimal?'#2ec4b6':(e.is_model?'#38bdf8':'#94a3b8');
-      svg+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${e.pareto_cost_optimal?6.5:5}" fill="${col}" stroke="#0b1218" stroke-width="1.5"/>`;
-      svg+=`<text x="${(x+8).toFixed(1)}" y="${(y+3).toFixed(1)}" fill="#d7e6ef" font-size="10">${e.label.slice(0,24)}</text>`;
-    });
-    return svg+'</svg>';
-  }
-
-  async function loadLeaderboard(){
+  async function poll(){if(polling)return;polling=true;try{applyStatus(await api('/api/status'))}catch(error){$('state').textContent='Connection unavailable';showError(error.message)}finally{polling=false}}
+  function connectWebSocket(){
     try{
-      const incEng=$('lb-include-eng').checked;
-      const b=await api(`/api/leaderboard?include_engineering=${incEng}`);
-      $('lb-meta').textContent=`${b.verified_trial_count} verified trials · ${b.rejected_run_count} unverified/rejected skipped · ${b.scenarios.length} scenarios`;
-      $('lb-warnings').replaceChildren();
-      for(const w of b.physics_warnings||[]) $('lb-warnings').append(element('p',w,'notice'));
-      const tbody=$('lb-body');tbody.replaceChildren();
-      if(!b.entries.length){
-        const tr=element('tr'),td=element('td','No verified scored runs yet. Run an engineering trial or parallel suite to populate the Arena leaderboard.');
-        td.colSpan=10;tr.append(td);tbody.append(tr);
-      } else {
-        for(const e of b.entries){
-          const tr=element('tr');
-          tr.append(element('td','#'+e.rank));
-          const nameTd=element('td');
-          nameTd.append(element('strong',e.label));
-          if(e.pareto_cost_optimal) nameTd.append(element('span','Pareto','pill pareto'));
-          tr.append(nameTd);
-          tr.append(element('td',e.composite_score.toFixed(1)));
-          const ciTd=element('td');
-          const ci=e.wilson_ci_95;
-          ciTd.append(document.createTextNode(`${(e.pass_rate*100).toFixed(1)}% [${(ci[0]*100).toFixed(0)}–${(ci[1]*100).toFixed(0)}%]`));
-          const bar=element('span',undefined,'ci-bar'),fill=element('span');
-          fill.style.left=(ci[0]*100)+'%';fill.style.width=Math.max(4,(ci[1]-ci[0])*100)+'%';
-          bar.append(fill);ciTd.append(bar);tr.append(ciTd);
-          tr.append(element('td',(e.mean_progress_score*100).toFixed(1)+'%'));
-          tr.append(element('td',(e.mean_safety_score*100).toFixed(1)+'%'));
-          tr.append(element('td',String(e.scored_trials)));
-          tr.append(element('td',String(Math.round(e.mean_control_steps))));
-          tr.append(element('td',e.cost_per_trial_usd!=null?'$'+e.cost_per_trial_usd.toFixed(4):'—'));
-          tr.append(element('td',e.cost_per_success_usd!=null?'$'+e.cost_per_success_usd.toFixed(4):'—'));
-          tbody.append(tr);
-        }
-      }
-      $('radar-chart').innerHTML=renderRadarSVG(b.capability_axes||[],b.entries||[]);
-      $('pareto-chart').innerHTML=renderParetoSVG(b.entries||[]);
-      // Heatmap
-      const hbox=$('heatmap-box');hbox.replaceChildren();
-      if(b.entries.length&&b.scenarios.length){
-        const tbl=element('table'),hr=element('tr');
-        hr.append(element('th','Actor'));b.scenarios.forEach(s=>hr.append(element('th',s.toUpperCase())));tbl.append(hr);
-        b.entries.forEach(e=>{
-          const tr=element('tr');tr.append(element('td',e.label));
-          b.scenarios.forEach(s=>{
-            const cell=e.by_scenario?.[s];
-            const td=element('td',cell?`${(cell.pass_rate*100).toFixed(0)}% (${cell.successes}/${cell.trials})`:'—','heat-cell');
-            if(cell){const g=Math.round(cell.pass_rate*110);td.style.background=`rgba(${140-g},${45+g},70,0.35)`}
-            tr.append(td);
-          });tbl.append(tr);
-        });hbox.append(tbl);
-      } else hbox.append(element('p','No scenario matrix data yet.','hint'));
-      // Failure taxonomy
-      const fbox=$('failure-box');fbox.replaceChildren();
-      const totalFails={};
-      b.entries.forEach(e=>Object.entries(e.failure_breakdown||{}).forEach(([k,v])=>totalFails[k]=(totalFails[k]||0)+v));
-      const fEntries=Object.entries(totalFails).sort((a,c)=>c[1]-a[1]);
-      if(!fEntries.length) fbox.append(element('p','Zero failure events recorded across verified trials.','notice ok'));
-      else fEntries.forEach(([k,v])=>fbox.append(element('span',`${k}: ${v}`,'pill tag')));
-      // Pairwise significance
-      const sbox=$('sig-box');sbox.replaceChildren();
-      if(!(b.pairwise_significance||[]).length) sbox.append(element('p','No matched-seed pairs across 2+ actors yet.','hint'));
-      else b.pairwise_significance.forEach(p=>sbox.append(element('p',`${p.actor_a} vs ${p.actor_b} · n=${p.matched_trials} matched · p=${p.mcnemar_p_value} ${p.significant_at_0_05?'(significant)':'(not sig.)'}`,'hint')));
-    }catch(error){showError(error.message)}
-  }
-  $('lb-refresh').onclick=loadLeaderboard;
-  $('lb-include-eng').onchange=loadLeaderboard;
-  $('lb-export').onclick=async()=>{
-    showError('');
-    try{
-      const res=await api('/api/leaderboard/export',{method:'POST'});
-      const out=$('lb-export-out');out.replaceChildren();
-      const p=element('p','Exported static leaderboard & SVG verification badge: ','notice ok');
-      p.append(artifactLink(res.html_url,'leaderboard.html'),document.createTextNode(' · '),artifactLink(res.json_url,'leaderboard.json'),document.createTextNode(' · '),artifactLink(res.badge_url,'badge.svg'));
-      out.append(p);
-    }catch(error){showError(error.message)}
-  };
-
-  // ---- SUITE RUNNER ----
-  function suitePayload(){
-    const models=$('suite-models').value.split('\n').map(x=>x.trim()).filter(Boolean);
-    return {
-      suite_id:$('suite-select').value, models:models.length?models:['engineering'],
-      workers:Number($('suite-workers').value)||2,
-      seeds_override:$('suite-seeds').value?Number($('suite-seeds').value):null,
-      max_usd_budget:$('suite-max-usd').value?Number($('suite-max-usd').value):null,
-    };
-  }
-  $('suite-select').onchange=()=>{
-    const s=suitesCatalog.find(x=>x.id===$('suite-select').value);
-    if(s)$('suite-desc').textContent=`${s.description} · Scenarios: ${s.scenario_ids.join(', ')} · Perturbations: ${s.perturbation_profiles.join(', ')} · ${s.trials_per_model} trials/model`;
-  };
-  $('suite-estimate-btn').onclick=async()=>{
-    showError('');
-    try{
-      const est=await api('/api/suite/estimate',{method:'POST',body:JSON.stringify(suitePayload())});
-      $('suite-estimate-out').replaceChildren(element('pre',JSON.stringify(est,null,2),'details-pre'));
-    }catch(error){showError(error.message)}
-  };
-  $('suite-start-btn').onclick=async()=>{
-    showError('');
-    try{await api('/api/suite/start',{method:'POST',body:JSON.stringify(suitePayload())});await pollSuite()}
-    catch(error){showError(error.message)}
-  };
-  $('suite-cancel-btn').onclick=async()=>{
-    showError('');try{await api('/api/suite/cancel',{method:'POST'});await pollSuite()}catch(error){showError(error.message)}
-  };
-  async function pollSuite(){
-    try{
-      const st=await api('/api/suite/status');
-      $('suite-state').textContent=st.state||'idle';
-      $('suite-start-btn').disabled=st.active;
-      $('suite-cancel-btn').disabled=!st.active;
-      const pct=st.total?Math.min(100,100*(st.completed||0)/st.total):0;
-      $('suite-progress-bar').style.width=pct+'%';
-      $('suite-progress-label').textContent=`${st.completed||0} / ${st.total||0} trials completed · $${Number(st.spent_usd||0).toFixed(4)} spent`;
-      const evBox=$('suite-events');evBox.replaceChildren();
-      if(!(st.events||[]).length) evBox.append(element('p',st.error||'No suite slots completed yet.','hint'));
-      else st.events.forEach(ev=>{
-        const div=element('div',undefined,'note');
-        div.append(element('b',`${ev.model_slug} · ${ev.scenario_id} · seed ${ev.seed} (${ev.perturbation_profile})`),
-          element('pre',`status=${ev.status} success=${ev.success} steps=${ev.control_steps} cost=$${Number(ev.estimated_cost_usd||0).toFixed(4)}`));
-        evBox.append(div);
-      });
+      const proto=location.protocol==='https:'?'wss:':'ws:';
+      const ws=new WebSocket(`${proto}//${location.host}/ws/arena`);
+      ws.onopen=()=>{$('ws-badge').textContent='WS LIVE';$('ws-badge').className='badge ok'};
+      ws.onmessage=e=>{try{applyStatus(JSON.parse(e.data))}catch{}};
+      ws.onclose=()=>{$('ws-badge').textContent='POLL';$('ws-badge').className='badge';setTimeout(connectWebSocket,3000)};
     }catch{}
   }
 
-  // ---- FORENSIC RECORDS & GROUNDING SCRUBBER ----
-  function artifactLink(url,label){const link=element('a',label);link.href=url;link.target='_blank';link.rel='noopener';return link}
-  function updateSelection(){
-    $('compare').textContent=`Compare selected (${selection.size})`;
-    $('compare').disabled=selection.size<2||selection.size>4;
-    $('certify-btn').disabled=selection.size<1;
-  }
-  async function records(){
-    try{
-      const entries=await api('/api/artifacts');
-      $('record-count').textContent=entries.length+' recent records';
-      $('records').replaceChildren();
-      for(const entry of entries){
-        const tr=element('tr'),select=element('td');
-        if(entry.inspectable){
-          const check=element('input');check.type='checkbox';check.checked=selection.has(entry.run_key);
-          check.setAttribute('aria-label',`Compare ${entry.run_key}`);
-          check.onchange=()=>{
-            if(check.checked)selection.add(entry.run_key);else selection.delete(entry.run_key);
-            updateSelection();
-          };
-          select.append(check);
-        }
-        tr.append(select);
-        for(const key of ['run_id','scenario_id','mode','operator','seed','status','success'])
-          tr.append(element('td',entry[key]===null?'not scored':String(entry[key])));
-        const td=element('td');
-        if(entry.inspectable){
-          const button=element('button','Inspect / verify');button.onclick=()=>inspect(entry.run_key);
-          td.append(button,element('p',entry.verification,'hint'));
-        }
-        for(const [url,label] of [[entry.report_url,'Report'],[entry.video_url,'Video'],[entry.rerun_url,'RRD']])
-          if(url)td.append(artifactLink(url,label),document.createTextNode(' '));
-        tr.append(td);$('records').append(tr);
-      }
-      if(!entries.length){
-        const tr=element('tr'),td=element('td','No finalized experiments recorded. Start a trial to create genuine artifacts.');
-        td.colSpan=9;tr.append(td);$('records').append(tr);
-      }
-    }catch(error){$('record-count').textContent='Records unavailable'}
-  }
-  function outcomeMessage(row){const o=row.outcome_verification;if(!o?.checked)return 'Outcome not checked: artifact integrity is not verified.';if(!o.valid)return 'Outcome not verified: '+o.issues.join('; ');return o.scored?'Recorded outcome is consistent with the independent evaluator.':'Unscored outcome: no task success or failure verdict.'}
-  function detailFacts(row){const r=row.result,o=row.outcome_verification,t=row.telemetry||{};return {status:r.status,outcome_type:row.outcome_type,outcome_consistency:outcomeMessage(row),recorded_success:r.success,independent_success:row.verification.valid&&o?.checked&&o.valid&&o.scored?o.success:null,progress_score:t.progress_score,safety_score:t.safety_score,failure_category:t.failure?.primary_category,termination_reason:r.termination_reason,scenario:r.scenario_id||'lab001 (legacy)',scenario_revision:r.scenario_revision,perturbation:r.perturbation_profile||'nominal',seed:r.seed,mode:r.mode,provider:r.provider,decision_source:r.decision_source,external_operator_model:r.external_operator_model,control_steps:r.control_steps,simulated_seconds:r.simulated_seconds,wall_seconds:r.wall_seconds,model_calls:r.model_calls,estimated_cost_usd:t.estimated_cost_usd,physics_fingerprint:row.physics?.physics_fingerprint_sha256,physics_basis:row.physics?.physics_compatibility_basis,source_sha256:r.provenance?.source_sha256,asset_sha256:r.provenance?.asset_sha256}}
+  // ---- 3D SCENE STUDIO: TEXT-TO-3D + VISUAL 2D TABLE MAP + FILE UPLOAD ----
+  let sceneTemplates=[], lastCompiledId=null, draggingItem=null;
+  function currentBlueprint(){try{return JSON.parse($('bp-json').value)}catch{return null}}
+  function setBlueprint(bp){$('bp-json').value=JSON.stringify(bp,null,2);drawLayoutMap(bp)}
+  function worldToMap(x,y,W,H){const u=(x-0.05)/0.85, v=(0.40-y)/0.80; return [u*W, v*H]}
+  function mapToWorld(px,py,W,H){return [Number((0.05+(px/W)*0.85).toFixed(3)), Number((0.40-(py/H)*0.80).toFixed(3))]}
+  function rgbaCss(a){if(!Array.isArray(a))return '#2ec4b6';return `rgb(${Math.round(a[0]*255)},${Math.round(a[1]*255)},${Math.round(a[2]*255)})`}
 
-  async function inspect(key){
-    showError('');$('inspection').hidden=false;$('inspection-title').textContent=key;
-    $('inspection-body').textContent='Verifying recorded files and event chain…';
-    try{
-      const row=await api('/api/run?run_key='+encodeURIComponent(key)),body=$('inspection-body');
-      body.replaceChildren(
-        element('p',row.verification.valid?`Manifest & event chain verified · ${row.verification.files} files · ${row.verification.events} events`:`Artifact verification failed: ${row.verification.error}`,row.verification.valid?'notice ok':'notice'),
-        element('p',outcomeMessage(row),'notice'),
-        element('p',row.classification));
-      if(row.telemetry?.failure?.tags?.length){
-        const fdiv=element('div');
-        fdiv.append(element('strong','Failure attribution: '));
-        row.telemetry.failure.tags.forEach(tag=>fdiv.append(element('span',tag,'pill fail')));
-        body.append(fdiv);
-      }
-      // Interactive Grounding Frame Scrubber
-      const groundings=(row.grounding_timeline||[]).filter(g=>g.type==='grounding'&&g.frame_path);
-      if(groundings.length){
-        body.append(element('h3','Interactive Visual Grounding Scrubber'));
-        const grid=element('div',undefined,'scrubber-grid');
-        const viewBox=element('div',undefined,'view');
-        const img=element('img'),cvs=element('canvas');cvs.width=640;cvs.height=480;
-        viewBox.append(img,cvs);
-        const list=element('div');
-        const selectG=(g,el)=>{
-          list.querySelectorAll('.turn-item').forEach(x=>x.classList.remove('active'));
-          el.classList.add('active');
-          img.onload=()=>drawGroundingOverlay(cvs,g);
-          img.src=`/artifacts/${encodeURIComponent(key).replaceAll('%2F','/')}/${g.frame_path}`;
-        };
-        groundings.forEach((g,idx)=>{
-          const item=element('div',`#${idx+1} [${g.role||'target'}] step ${g.control_steps} · conf ${(Number(g.confidence||0)*100).toFixed(0)}% · depth ${Number(g.measured_depth_metres||0).toFixed(3)}m`,'turn-item');
-          item.onclick=()=>selectG(g,item);
-          list.append(item);
-          if(idx===0) selectG(g,item);
-        });
-        grid.append(viewBox,list);body.append(grid);
-      }
-      body.append(element('pre',JSON.stringify(detailFacts(row),null,2),'details-pre'));
-      const links=element('div',undefined,'artifact-links');
-      for(const [name,url] of Object.entries(row.artifacts))
-        links.append(artifactLink(url,name+(row.artifact_verification[name]?'':' (not verified)')));
-      body.append(links);
-      if(row.artifacts['video.mp4']){
-        const video=element('video');video.controls=true;video.preload='metadata';
-        video.className='inspection-video';video.src=row.artifacts['video.mp4'];body.append(video);
-      }
-      if(row.replay_command)body.append(element('p','Native 3D replay command:'),element('code',row.replay_command));
-      const more=element('details');
-      more.append(element('summary','Recorded configuration and complete result'),
-        element('pre',JSON.stringify({config:row.config,result:row.result},null,2),'details-pre'));
-      body.append(more);$('inspection').scrollIntoView({behavior:'smooth',block:'start'});
-    }catch(error){$('inspection-body').textContent=error.message}
+  function drawLayoutMap(bp){
+    const c=$('layout-map'), ctx=c.getContext('2d'), W=c.width, H=c.height;
+    ctx.clearRect(0,0,W,H);
+    // Reachable Panda workspace rectangle (X: 0.26..0.74, Y: -0.30..+0.30)
+    const [wx0,wy0]=worldToMap(0.26,0.30,W,H), [wx1,wy1]=worldToMap(0.74,-0.30,W,H);
+    ctx.fillStyle='#0f1e29'; ctx.fillRect(wx0,wy0,wx1-wx0,wy1-wy0);
+    ctx.strokeStyle='#2ec4b6'; ctx.setLineDash([6,4]); ctx.strokeRect(wx0,wy0,wx1-wx0,wy1-wy0); ctx.setLineDash([]);
+    ctx.fillStyle='#6c8da1'; ctx.font='11px ui-monospace,monospace'; ctx.fillText('Panda Reachable Workspace (X: 0.26–0.74m)', wx0+6, wy0+15);
+    // Panda Base
+    const [bx,by]=worldToMap(0.08,0,W,H);
+    ctx.fillStyle='#cbd5e1'; ctx.beginPath(); ctx.arc(bx,by,14,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#0b1218'; ctx.font='bold 10px sans-serif'; ctx.fillText('ARM',bx-11,by+3);
+    if(!bp) return;
+    // Zones
+    for(const z of bp.zones||[]){
+      const [x0,y0]=worldToMap(z.center[0]-z.half_size[0],z.center[1]+z.half_size[1],W,H);
+      const [x1,y1]=worldToMap(z.center[0]+z.half_size[0],z.center[1]-z.half_size[1],W,H);
+      ctx.fillStyle=rgbaCss(z.rgba); ctx.globalAlpha=0.35; ctx.fillRect(x0,y0,x1-x0,y1-y0); ctx.globalAlpha=1;
+      ctx.strokeStyle=z.kind==='hazard'?'#f87171':rgbaCss(z.rgba); ctx.lineWidth=2; ctx.strokeRect(x0,y0,x1-x0,y1-y0);
+      ctx.fillStyle='#eef6fa'; ctx.font='11px sans-serif'; ctx.fillText(z.name,x0+4,y0+13);
+    }
+    // Dynamic Objects
+    for(const o of bp.objects||[]){
+      const [ox,oy]=worldToMap(o.spawn_pos[0],o.spawn_pos[1],W,H);
+      ctx.fillStyle=rgbaCss(o.rgba); ctx.beginPath(); ctx.arc(ox,oy,12,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+      ctx.fillStyle='#fff'; ctx.font='11px sans-serif'; ctx.fillText(o.name,ox+15,oy+4);
+    }
   }
-
-  $('clear-selection').onclick=()=>{selection.clear();updateSelection();records()};
-  $('certify-btn').onclick=async()=>{
-    showError('');
-    try{
-      const res=await api('/api/bundle/certify',{method:'POST',body:JSON.stringify({run_keys:[...selection],include_videos:false})});
-      const out=$('bundle-out');out.replaceChildren();
-      const p=element('p',`Sealed ${res.trial_count} verified trials · root_sha256=${res.root_sha256.slice(0,16)}… · `,'notice ok');
-      p.append(artifactLink(res.download_url,'Download Evidence Bundle (.zip)'));
-      out.append(p);
-    }catch(error){showError(error.message)}
+  $('layout-map').onmousedown=e=>{
+    const bp=currentBlueprint(); if(!bp) return;
+    const rect=$('layout-map').getBoundingClientRect();
+    const px=(e.clientX-rect.left)*(520/rect.width), py=(e.clientY-rect.top)*(390/rect.height);
+    for(let i=0;i<(bp.objects||[]).length;i++){
+      const [ox,oy]=worldToMap(bp.objects[i].spawn_pos[0],bp.objects[i].spawn_pos[1],520,390);
+      if(Math.hypot(px-ox,py-oy)<16){draggingItem={kind:'object',idx:i};return}
+    }
+    for(let i=0;i<(bp.zones||[]).length;i++){
+      const [zx,zy]=worldToMap(bp.zones[i].center[0],bp.zones[i].center[1],520,390);
+      if(Math.hypot(px-zx,py-zy)<28){draggingItem={kind:'zone',idx:i};return}
+    }
   };
-  $('compare').onclick=async()=>{
-    showError('');$('comparison').hidden=false;const body=$('comparison-body');
-    body.textContent='Verifying selected records and compatibility gates…';
-    try{
-      const result=await api('/api/compare',{method:'POST',body:JSON.stringify({run_keys:[...selection].slice(0,4)})});
-      body.replaceChildren(element('p',result.pooling_allowed?'Compatible under recorded mode-specific rules.':'Pooling refused. Records remain side by side.',result.pooling_allowed?'notice ok':'notice'));
-      for(const issue of result.validation_issues)body.append(element('p',issue));
-      const scroll=element('div',undefined,'table-scroll'),table=element('table'),head=element('tr');
-      head.append(element('th','Recorded field'));for(const row of result.runs)head.append(element('th',row.run_key));table.append(head);
-      const columns=result.runs.map(detailFacts);
-      for(const field of ['artifact_integrity','classification',...Object.keys(columns[0])]){
-        const tr=element('tr');tr.append(element('th',field.replaceAll('_',' ')));
-        result.runs.forEach((row,i)=>tr.append(element('td',field==='artifact_integrity'?(row.verification.valid?'verified':row.verification.error):field==='classification'?row.classification:String(columns[i][field]??'not recorded'))));
-        table.append(tr);
-      }
-      scroll.append(table);body.append(scroll);
-      $('comparison').scrollIntoView({behavior:'smooth',block:'start'});
-    }catch(error){body.textContent=error.message}
+  $('layout-map').onmousemove=e=>{
+    if(!draggingItem) return;
+    const bp=currentBlueprint(); if(!bp) return;
+    const rect=$('layout-map').getBoundingClientRect();
+    const px=(e.clientX-rect.left)*(520/rect.width), py=(e.clientY-rect.top)*(390/rect.height);
+    const [wx,wy]=mapToWorld(px,py,520,390);
+    const cx=Math.min(0.70,Math.max(0.28,wx)), cy=Math.min(0.26,Math.max(-0.26,wy));
+    if(draggingItem.kind==='object'){bp.objects[draggingItem.idx].spawn_pos[0]=cx;bp.objects[draggingItem.idx].spawn_pos[1]=cy}
+    else{bp.zones[draggingItem.idx].center=[cx,cy]}
+    setBlueprint(bp);
   };
+  window.addEventListener('mouseup',()=>{draggingItem=null});
+  $('bp-json').oninput=()=>drawLayoutMap(currentBlueprint());
 
-  // ---- DATA FLYWHEEL ----
-  document.querySelectorAll('[data-export]').forEach(btn=>{
-    btn.onclick=async()=>{
-      showError('');
-      try{
-        const fmt=btn.dataset.export;
-        const res=await api('/api/datasets/export',{method:'POST',body:JSON.stringify({format:fmt})});
-        const out=$('dataset-out');out.replaceChildren();
-        const p=element('p',`Exported ${fmt.toUpperCase()}: ${JSON.stringify(res)} `,'notice ok');
-        if(res.download_url) p.append(artifactLink(res.download_url,'Download file'));
-        if(res.info_url) p.append(artifactLink(res.info_url,'View meta/info.json'));
-        out.append(p);
-      }catch(error){showError(error.message)}
+  document.querySelectorAll('[data-add-obj]').forEach(btn=>{
+    btn.onclick=()=>{
+      const bp=currentBlueprint(); if(!bp) return;
+      const preset=btn.dataset.addObj, idx=(bp.objects||[]).length+1;
+      bp.objects=bp.objects||[];
+      bp.objects.push({name:`${preset}_${idx}`,shape:'preset',preset,mass:0.08,friction:[1.4,0.025,0.002],rgba:[0.85,0.28,0.12,1.0],spawn_pos:[0.40,(-0.18+0.09*(idx%4)),0.0],spawn_jitter_xy:[0.012,0.012]});
+      setBlueprint(bp);
     };
   });
+  $('add-hazard-btn').onclick=()=>{
+    const bp=currentBlueprint(); if(!bp) return;
+    bp.zones=bp.zones||[]; bp.predicates=bp.predicates||[];
+    const name=`hazard_${bp.zones.length+1}`;
+    bp.zones.push({name,center:[0.49,0.0],half_size:[0.055,0.06],top_z:0.004,rgba:[0.92,0.08,0.06,1.0],kind:'hazard',exclusion_z_max:0.30});
+    bp.predicates.push({type:'hazard_free',zone:name});
+    setBlueprint(bp);
+  };
 
-  // ---- 3D SCENE STUDIO & IMPORTER ----
-  let sceneTemplates=[], lastCompiledId=null;
   async function refreshScenarioCatalog(selectId){
     catalog=await api('/api/scenarios');
     $('scenario').replaceChildren();
     for(const scenario of catalog){
       const tax=scenario.taxonomy||{};
       const option=document.createElement('option');
-      option.value=scenario.id;
-      option.textContent=`${tax.tier?`[${tax.tier}] `:''}${scenario.name}`;
+      option.value=scenario.id; option.textContent=`${tax.tier?`[${tax.tier}] `:''}${scenario.name}`;
       $('scenario').append(option);
     }
     if(selectId&&catalog.some(s=>s.id===selectId)) $('scenario').value=selectId;
     changeMode();
   }
   async function loadSceneCatalog(){
-    if(sceneTemplates.length) return;
+    if(sceneTemplates.length){drawLayoutMap(currentBlueprint());return}
     try{
       const cat=await api('/api/scenes/catalog');
       sceneTemplates=cat.templates||[];
       $('tpl-select').replaceChildren();
-      sceneTemplates.forEach((t,i)=>{
-        const opt=document.createElement('option');opt.value=String(i);opt.textContent=`${t.name} (${t.id})`;
-        $('tpl-select').append(opt);
-      });
-      if(sceneTemplates.length){
-        const copy=structuredClone(sceneTemplates[0]);copy.id='scene_custom_1';
-        $('bp-json').value=JSON.stringify(copy,null,2);
-      }
+      sceneTemplates.forEach((t,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=`${t.name} (${t.id})`;$('tpl-select').append(opt)});
+      if(sceneTemplates.length){const copy=structuredClone(sceneTemplates[0]);copy.id='scene_custom_1';setBlueprint(copy)}
     }catch(error){showError(error.message)}
   }
-  $('tpl-select').onchange=()=>{
-    const tpl=sceneTemplates[Number($('tpl-select').value)];
-    if(!tpl) return;
-    const copy=structuredClone(tpl);copy.id=tpl.id+'_custom';
-    $('bp-json').value=JSON.stringify(copy,null,2);
-  };
+  $('tpl-select').onchange=()=>{const tpl=sceneTemplates[Number($('tpl-select').value)];if(!tpl)return;const copy=structuredClone(tpl);copy.id=tpl.id+'_custom';setBlueprint(copy)};
   function renderStudioResult(res){
-    lastCompiledId=res.scenario.id;
-    $('bp-open-arena-btn').disabled=false;
-    const out=$('studio-out');out.replaceChildren(
-      element('p',`Compiled & registered "${res.scenario.name}" (${res.scenario.id}) with live MuJoCo physics!`,'notice ok')
-    );
+    lastCompiledId=res.scenario.id; $('bp-open-arena-btn').disabled=false;
+    if(res.blueprint) setBlueprint(res.blueprint);
+    $('studio-out').replaceChildren(element('p',`Compiled & persisted "${res.scenario.name}" (${res.scenario.id}) in MuJoCo!`,'notice ok'));
     const prev=$('studio-previews');prev.replaceChildren();
     for(const [cam,url] of Object.entries(res.previews||{})){
-      const box=element('div',undefined,'chart-box');
-      box.append(element('p',`Camera: ${cam}`,'hint'));
+      const box=element('div',undefined,'chart-box'); box.append(element('p',`Camera: ${cam}`,'hint'));
       const img=element('img');img.src=url+'?t='+Date.now();img.style.width='100%';img.style.borderRadius='6px';
       box.append(img);prev.append(box);
     }
     refreshScenarioCatalog(res.scenario.id);
   }
+  document.querySelectorAll('[data-gen-sample]').forEach(b=>b.onclick=()=>{$('gen-prompt').value=b.dataset.genSample;$('gen-btn').click()});
+  $('gen-btn').onclick=async()=>{
+    showError('');
+    const prompt=$('gen-prompt').value.trim(); if(!prompt){showError('Enter a natural-language scene description first.');return}
+    $('studio-out').replaceChildren(element('p','Synthesizing 3D meshes, PBR textures, predicates & compiling MuJoCo physics…','notice'));
+    try{renderStudioResult(await api('/api/scenes/generate',{method:'POST',body:JSON.stringify({prompt})}))}
+    catch(err){showError(err.message);$('studio-out').replaceChildren()}
+  };
   $('imp-upload-btn').onclick=async()=>{
     showError('');
-    const file=$('scene-file').files?.[0];
-    if(!file){showError('Select a .glb, .gltf, .obj, .stl, .xml, or .json file first.');return}
+    const file=$('scene-file').files?.[0]; if(!file){showError('Select a .glb, .gltf, .obj, .stl, .xml, or .json file first.');return}
     $('studio-out').replaceChildren(element('p','Normalizing 3D geometry, mounting Franka Panda & compiling MuJoCo physics…','notice'));
     try{
-      const buf=await file.arrayBuffer();
-      let bin='';const bytes=new Uint8Array(buf);
+      const buf=await file.arrayBuffer();let bin='';const bytes=new Uint8Array(buf);
       for(let i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]);
-      const b64=btoa(bin);
-      const res=await api('/api/scenes/import-upload',{method:'POST',body:JSON.stringify({
-        filename:file.name, content_base64:b64,
+      renderStudioResult(await api('/api/scenes/import-upload',{method:'POST',body:JSON.stringify({
+        filename:file.name, content_base64:btoa(bin),
         scene_id:$('imp-id').value.trim()||null, name:$('imp-name').value.trim()||null,
         instruction:$('imp-instr').value.trim()||null,
         surface_material:$('imp-surface').value, target_size_m:Number($('imp-size').value)||0.064,
-      })});
-      renderStudioResult(res);
+      })}));
     }catch(error){showError(error.message);$('studio-out').replaceChildren()}
   };
   $('bp-compile-btn').onclick=async()=>{
-    showError('');
-    $('studio-out').replaceChildren(element('p','Compiling declarative 3D blueprint in MuJoCo…','notice'));
-    try{
-      const blueprint=JSON.parse($('bp-json').value);
-      const res=await api('/api/scenes/compose',{method:'POST',body:JSON.stringify({blueprint})});
-      renderStudioResult(res);
-    }catch(error){showError(error.message);$('studio-out').replaceChildren()}
+    showError(''); $('studio-out').replaceChildren(element('p','Compiling declarative 3D blueprint in MuJoCo…','notice'));
+    try{renderStudioResult(await api('/api/scenes/compose',{method:'POST',body:JSON.stringify({blueprint:JSON.parse($('bp-json').value)})}))}
+    catch(error){showError(error.message);$('studio-out').replaceChildren()}
   };
-  $('bp-open-arena-btn').onclick=async()=>{
-    if(!lastCompiledId) return;
-    document.querySelector('.tab[data-tab="arena"]').click();
-    $('scenario').value=lastCompiledId;
-    $('scenario').onchange();
-  };
+  $('bp-open-arena-btn').onclick=()=>{if(!lastCompiledId)return;switchTab('arena');$('scenario').value=lastCompiledId;$('scenario').onchange()};
 
-  // Initial bootstrap
+  // ---- LEADERBOARD & ANALYTICS ----
+  function renderRadarSVG(axes, entries){
+    if(!entries.length) return '<p class="hint">No verified entries yet.</p>';
+    const cx=180,cy=165,R=110,N=axes.length,colors=['#2ec4b6','#38bdf8','#f59e0b'];
+    let svg=`<svg viewBox="0 0 360 330" width="350" height="320" xmlns="http://www.w3.org/2000/svg">`;
+    for(let ring=1;ring<=4;ring++){const r=R*ring/4,pts=[];for(let i=0;i<N;i++){const a=-Math.PI/2+2*Math.PI*i/N;pts.push(`${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`)}svg+=`<polygon points="${pts.join(' ')}" fill="none" stroke="#223747"/>`}
+    axes.forEach((ax,i)=>{const a=-Math.PI/2+2*Math.PI*i/N;svg+=`<line x1="${cx}" y1="${cy}" x2="${(cx+R*Math.cos(a)).toFixed(1)}" y2="${(cy+R*Math.sin(a)).toFixed(1)}" stroke="#243a4b"/><text x="${(cx+(R+24)*Math.cos(a)).toFixed(1)}" y="${(cy+(R+24)*Math.sin(a)).toFixed(1)}" fill="#9bb8c9" font-size="10" text-anchor="middle">${ax.label.split(' ')[0]}</text>`});
+    entries.slice(0,3).forEach((e,idx)=>{const pts=axes.map((ax,i)=>{const v=Number(e.radar?.[ax.key]||0),a=-Math.PI/2+2*Math.PI*i/N;return `${(cx+R*v*Math.cos(a)).toFixed(1)},${(cy+R*v*Math.sin(a)).toFixed(1)}`});const col=colors[idx%colors.length];svg+=`<polygon points="${pts.join(' ')}" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-width="2"/><rect x="14" y="${296+idx*12}" width="10" height="8" fill="${col}" rx="2"/><text x="30" y="${304+idx*12}" fill="#cfe0ea" font-size="10">${e.label.slice(0,44)}</text>`});
+    return svg+'</svg>';
+  }
+  function renderParetoSVG(entries){
+    const pts=entries.filter(e=>e.cost_per_trial_usd!=null||!e.is_model);
+    if(!pts.length) return '<p class="hint">Run API or engineering trials to plot Cost vs Pass Rate.</p>';
+    const W=420,H=270,pad=42,maxCost=Math.max(0.05,...pts.map(e=>Number(e.cost_per_trial_usd||0)*1.15));
+    let svg=`<svg viewBox="0 0 ${W} ${H}" width="420" height="270" xmlns="http://www.w3.org/2000/svg"><line x1="${pad}" y1="${H-pad}" x2="${W-16}" y2="${H-pad}" stroke="#355064"/><line x1="${pad}" y1="16" x2="${pad}" y2="${H-pad}" stroke="#355064"/><text x="${W/2}" y="${H-8}" fill="#88a4b6" font-size="11" text-anchor="middle">Est. Cost per Trial (USD)</text><text x="14" y="${H/2}" fill="#88a4b6" font-size="11" text-anchor="middle" transform="rotate(-90 14 ${H/2})">Pass Rate (%)</text>`;
+    pts.forEach(e=>{const c=Number(e.cost_per_trial_usd||0),x=pad+(c/maxCost)*(W-pad-26),y=(H-pad)-(e.pass_rate)*(H-pad-24),col=e.pareto_cost_optimal?'#2ec4b6':(e.is_model?'#38bdf8':'#94a3b8');svg+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${e.pareto_cost_optimal?6.5:5}" fill="${col}" stroke="#0b1218" stroke-width="1.5"/><text x="${(x+8).toFixed(1)}" y="${(y+3).toFixed(1)}" fill="#d7e6ef" font-size="10">${e.label.slice(0,24)}</text>`});
+    return svg+'</svg>';
+  }
+  async function loadLeaderboard(){
+    try{
+      const b=await api(`/api/leaderboard?include_engineering=${$('lb-include-eng').checked}`);
+      $('lb-meta').textContent=`${b.verified_trial_count} verified trials · ${b.rejected_run_count} skipped · ${b.scenarios.length} scenarios`;
+      $('lb-warnings').replaceChildren();for(const w of b.physics_warnings||[]) $('lb-warnings').append(element('p',w,'notice'));
+      const tbody=$('lb-body');tbody.replaceChildren();
+      if(!b.entries.length){const tr=element('tr'),td=element('td','No verified scored runs yet.');td.colSpan=10;tr.append(td);tbody.append(tr)}
+      else for(const e of b.entries){
+        const tr=element('tr');tr.append(element('td','#'+e.rank));
+        const nameTd=element('td');nameTd.append(element('strong',e.label));if(e.pareto_cost_optimal)nameTd.append(element('span','Pareto','pill pareto'));tr.append(nameTd);
+        tr.append(element('td',e.composite_score.toFixed(1)));
+        const ciTd=element('td'),ci=e.wilson_ci_95;ciTd.append(document.createTextNode(`${(e.pass_rate*100).toFixed(1)}% [${(ci[0]*100).toFixed(0)}–${(ci[1]*100).toFixed(0)}%]`));
+        const bar=element('span',undefined,'ci-bar'),fill=element('span');fill.style.left=(ci[0]*100)+'%';fill.style.width=Math.max(4,(ci[1]-ci[0])*100)+'%';bar.append(fill);ciTd.append(bar);tr.append(ciTd);
+        tr.append(element('td',(e.mean_progress_score*100).toFixed(1)+'%'),element('td',(e.mean_safety_score*100).toFixed(1)+'%'),element('td',String(e.scored_trials)),element('td',String(Math.round(e.mean_control_steps))),element('td',e.cost_per_trial_usd!=null?'$'+e.cost_per_trial_usd.toFixed(4):'—'),element('td',e.cost_per_success_usd!=null?'$'+e.cost_per_success_usd.toFixed(4):'—'));
+        tbody.append(tr);
+      }
+      $('radar-chart').innerHTML=renderRadarSVG(b.capability_axes||[],b.entries||[]);
+      $('pareto-chart').innerHTML=renderParetoSVG(b.entries||[]);
+      const hbox=$('heatmap-box');hbox.replaceChildren();
+      if(b.entries.length&&b.scenarios.length){
+        const tbl=element('table'),hr=element('tr');hr.append(element('th','Actor'));b.scenarios.forEach(s=>hr.append(element('th',s)));tbl.append(hr);
+        b.entries.forEach(e=>{const tr=element('tr');tr.append(element('td',e.label));b.scenarios.forEach(s=>{const cell=e.by_scenario?.[s],td=element('td',cell?`${(cell.pass_rate*100).toFixed(0)}% (${cell.successes}/${cell.trials})`:'—','heat-cell');if(cell){const g=Math.round(cell.pass_rate*110);td.style.background=`rgba(${140-g},${45+g},70,0.35)`}tr.append(td)});tbl.append(tr)});hbox.append(tbl);
+      }else hbox.append(element('p','No scenario matrix data yet.','hint'));
+      const fbox=$('failure-box');fbox.replaceChildren();const totalFails={};
+      b.entries.forEach(e=>Object.entries(e.failure_breakdown||{}).forEach(([k,v])=>totalFails[k]=(totalFails[k]||0)+v));
+      const fEntries=Object.entries(totalFails).sort((a,c)=>c[1]-a[1]);
+      if(!fEntries.length) fbox.append(element('p','Zero failure events recorded across verified trials.','notice ok'));
+      else fEntries.forEach(([k,v])=>fbox.append(element('span',`${k}: ${v}`,'pill tag')));
+      const sbox=$('sig-box');sbox.replaceChildren();
+      if(!(b.pairwise_significance||[]).length) sbox.append(element('p','No matched-seed pairs across 2+ actors yet.','hint'));
+      else b.pairwise_significance.forEach(p=>sbox.append(element('p',`${p.actor_a} vs ${p.actor_b} · n=${p.matched_trials} · p=${p.mcnemar_p_value}`,'hint')));
+    }catch(error){showError(error.message)}
+  }
+  $('lb-refresh').onclick=loadLeaderboard; $('lb-include-eng').onchange=loadLeaderboard;
+  $('lb-export').onclick=async()=>{showError('');try{const res=await api('/api/leaderboard/export',{method:'POST'});const p=element('p','Exported: ','notice ok');p.append(artifactLink(res.html_url,'leaderboard.html'),document.createTextNode(' · '),artifactLink(res.json_url,'leaderboard.json'),document.createTextNode(' · '),artifactLink(res.badge_url,'badge.svg'));$('lb-export-out').replaceChildren(p)}catch(error){showError(error.message)}};
+
+  // ---- SUITE RUNNER ----
+  function suitePayload(){const models=$('suite-models').value.split('\n').map(x=>x.trim()).filter(Boolean);return{suite_id:$('suite-select').value,models:models.length?models:['engineering'],workers:Number($('suite-workers').value)||2,seeds_override:$('suite-seeds').value?Number($('suite-seeds').value):null,max_usd_budget:$('suite-max-usd').value?Number($('suite-max-usd').value):null}}
+  $('suite-select').onchange=()=>{const s=suitesCatalog.find(x=>x.id===$('suite-select').value);if(s)$('suite-desc').textContent=`${s.description} · Scenarios: ${s.scenario_ids.join(', ')} · ${s.trials_per_model} trials/model`};
+  $('suite-estimate-btn').onclick=async()=>{showError('');try{$('suite-estimate-out').replaceChildren(element('pre',JSON.stringify(await api('/api/suite/estimate',{method:'POST',body:JSON.stringify(suitePayload())}),null,2),'details-pre'))}catch(error){showError(error.message)}};
+  $('suite-start-btn').onclick=async()=>{showError('');try{await api('/api/suite/start',{method:'POST',body:JSON.stringify(suitePayload())});await pollSuite()}catch(error){showError(error.message)}};
+  $('suite-cancel-btn').onclick=async()=>{showError('');try{await api('/api/suite/cancel',{method:'POST'});await pollSuite()}catch(error){showError(error.message)}};
+  async function pollSuite(){
+    try{
+      const st=await api('/api/suite/status');$('suite-state').textContent=st.state||'idle';$('suite-start-btn').disabled=st.active;$('suite-cancel-btn').disabled=!st.active;
+      $('suite-progress-bar').style.width=(st.total?Math.min(100,100*(st.completed||0)/st.total):0)+'%';
+      $('suite-progress-label').textContent=`${st.completed||0} / ${st.total||0} trials completed · $${Number(st.spent_usd||0).toFixed(4)} spent`;
+      const evBox=$('suite-events');evBox.replaceChildren();
+      if(!(st.events||[]).length) evBox.append(element('p',st.error||'No suite slots completed yet.','hint'));
+      else st.events.forEach(ev=>{const div=element('div',undefined,'note');div.append(element('b',`${ev.model_slug} · ${ev.scenario_id} · seed ${ev.seed}`),element('pre',`status=${ev.status} success=${ev.success} steps=${ev.control_steps}`));evBox.append(div)});
+    }catch{}
+  }
+
+  // ---- FORENSIC RECORDS, BATTLE CARD & GROUNDING SCRUBBER ----
+  function artifactLink(url,label){const link=element('a',label);link.href=url;link.target='_blank';link.rel='noopener';return link}
+  function updateSelection(){
+    $('compare').textContent=`Compare selected (${selection.size})`; $('compare').disabled=selection.size<2||selection.size>4;
+    $('battle-btn').disabled=selection.size!==2; $('certify-btn').disabled=selection.size<1;
+  }
+  async function records(){
+    try{
+      const entries=await api('/api/artifacts');$('record-count').textContent=entries.length+' recent records';$('records').replaceChildren();
+      for(const entry of entries){
+        const tr=element('tr'),select=element('td');
+        if(entry.inspectable){const check=element('input');check.type='checkbox';check.checked=selection.has(entry.run_key);check.setAttribute('aria-label',`Compare ${entry.run_key}`);check.onchange=()=>{if(check.checked)selection.add(entry.run_key);else selection.delete(entry.run_key);updateSelection()};select.append(check)}
+        tr.append(select);
+        for(const key of ['run_id','scenario_id','mode','operator','seed','status','success']) tr.append(element('td',entry[key]===null?'not scored':String(entry[key])));
+        const td=element('td');
+        if(entry.inspectable){const b=element('button','Inspect / verify');b.onclick=()=>inspect(entry.run_key);td.append(b,element('p',entry.verification,'hint'))}
+        for(const [url,label] of [[entry.report_url,'Report'],[entry.video_url,'Video'],[entry.rerun_url,'RRD']]) if(url)td.append(artifactLink(url,label),document.createTextNode(' '));
+        tr.append(td);$('records').append(tr);
+      }
+      if(!entries.length){const tr=element('tr'),td=element('td','No finalized experiments recorded yet.');td.colSpan=9;tr.append(td);$('records').append(tr)}
+    }catch{$('record-count').textContent='Records unavailable'}
+  }
+  function outcomeMessage(row){const o=row.outcome_verification;if(!o?.checked)return 'Outcome not checked: artifact integrity is not verified.';if(!o.valid)return 'Outcome not verified: '+o.issues.join('; ');return o.scored?'Recorded outcome is consistent with the independent evaluator.':'Unscored outcome: no task verdict.'}
+  function detailFacts(row){const r=row.result,o=row.outcome_verification,t=row.telemetry||{};return{status:r.status,outcome_type:row.outcome_type,recorded_success:r.success,independent_success:row.verification.valid&&o?.checked&&o.valid&&o.scored?o.success:null,progress_score:t.progress_score,safety_score:t.safety_score,failure_category:t.failure?.primary_category,termination_reason:r.termination_reason,scenario:r.scenario_id||'lab001 (legacy)',perturbation:r.perturbation_profile||'nominal',seed:r.seed,mode:r.mode,provider:r.provider,control_steps:r.control_steps,wall_seconds:r.wall_seconds,model_calls:r.model_calls,estimated_cost_usd:t.estimated_cost_usd,physics_fingerprint:row.physics?.physics_fingerprint_sha256}}
+
+  async function inspect(key){
+    showError('');$('inspection').hidden=false;$('inspection-title').textContent=key;$('inspection-body').textContent='Verifying…';
+    try{
+      const row=await api('/api/run?run_key='+encodeURIComponent(key)),body=$('inspection-body');
+      body.replaceChildren(
+        element('p',row.verification.valid?`Manifest & event chain verified · ${row.verification.files} files · ${row.verification.events} events`:`Verification failed: ${row.verification.error}`,row.verification.valid?'notice ok':'notice'),
+        element('p',outcomeMessage(row),'notice'),element('p',row.classification));
+      const groundings=(row.grounding_timeline||[]).filter(g=>g.type==='grounding'&&g.frame_path);
+      if(groundings.length){
+        body.append(element('h3','Interactive Visual Grounding Scrubber'));
+        const grid=element('div',undefined,'scrubber-grid'),viewBox=element('div',undefined,'view'),img=element('img'),cvs=element('canvas');cvs.width=640;cvs.height=480;viewBox.append(img,cvs);const list=element('div');
+        const selectG=(g,el)=>{list.querySelectorAll('.turn-item').forEach(x=>x.classList.remove('active'));el.classList.add('active');img.onload=()=>drawGroundingOverlay(cvs,g);img.src=`/artifacts/${encodeURIComponent(key).replaceAll('%2F','/')}/${g.frame_path}`};
+        groundings.forEach((g,idx)=>{const item=element('div',`#${idx+1} [${g.role||'target'}] step ${g.control_steps} · conf ${(Number(g.confidence||0)*100).toFixed(0)}%`,'turn-item');item.onclick=()=>selectG(g,item);list.append(item);if(idx===0)selectG(g,item)});
+        grid.append(viewBox,list);body.append(grid);
+      }
+      body.append(element('pre',JSON.stringify(detailFacts(row),null,2),'details-pre'));
+      const links=element('div',undefined,'artifact-links');for(const [name,url] of Object.entries(row.artifacts)) links.append(artifactLink(url,name));body.append(links);
+      if(row.artifacts['video.mp4']){const v=element('video');v.controls=true;v.className='inspection-video';v.src=row.artifacts['video.mp4'];body.append(v)}
+      $('inspection').scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(error){$('inspection-body').textContent=error.message}
+  }
+  $('clear-selection').onclick=()=>{selection.clear();updateSelection();records()};
+  $('battle-btn').onclick=async()=>{showError('');try{const [a,b]=[...selection];const res=await api('/api/arena/battle-card',{method:'POST',body:JSON.stringify({run_key_a:a,run_key_b:b})});const p=element('p',`Head-to-Head Battle Card ready (${res.same_physics?'identical physics verified ✓':'different physics configs'}): `,'notice ok');p.append(artifactLink(res.battle_url,'Open Shareable Battle Card'));$('bundle-out').replaceChildren(p)}catch(err){showError(err.message)}};
+  $('certify-btn').onclick=async()=>{showError('');try{const res=await api('/api/bundle/certify',{method:'POST',body:JSON.stringify({run_keys:[...selection],include_videos:false})});const p=element('p',`Sealed ${res.trial_count} verified trials · root_sha256=${res.root_sha256.slice(0,16)}… · `,'notice ok');p.append(artifactLink(res.download_url,'Download Proof Bundle (.zip)'));$('bundle-out').replaceChildren(p)}catch(error){showError(error.message)}};
+  $('compare').onclick=async()=>{showError('');$('comparison').hidden=false;const body=$('comparison-body');body.textContent='Verifying…';try{const result=await api('/api/compare',{method:'POST',body:JSON.stringify({run_keys:[...selection].slice(0,4)})});body.replaceChildren(element('p',result.pooling_allowed?'Compatible under recorded mode-specific rules.':'Pooling refused. Records remain side by side.',result.pooling_allowed?'notice ok':'notice'));for(const issue of result.validation_issues)body.append(element('p',issue));const scroll=element('div',undefined,'table-scroll'),table=element('table'),head=element('tr');head.append(element('th','Field'));for(const row of result.runs)head.append(element('th',row.run_key));table.append(head);const cols=result.runs.map(detailFacts);for(const f of ['artifact_integrity',...Object.keys(cols[0])]){const tr=element('tr');tr.append(element('th',f.replaceAll('_',' ')));result.runs.forEach((row,i)=>tr.append(element('td',f==='artifact_integrity'?(row.verification.valid?'verified':row.verification.error):String(cols[i][f]??'—'))));table.append(tr)}scroll.append(table);body.append(scroll)}catch(error){body.textContent=error.message}};
+
+  // ---- DATA FLYWHEEL & MULTI-ROBOT REGISTRY ----
+  document.querySelectorAll('[data-export]').forEach(btn=>{btn.onclick=async()=>{showError('');try{const fmt=btn.dataset.export,res=await api('/api/datasets/export',{method:'POST',body:JSON.stringify({format:fmt})});const p=element('p',`Exported ${fmt.toUpperCase()}: ${JSON.stringify(res)} `,'notice ok');if(res.download_url)p.append(artifactLink(res.download_url,'Download'));if(res.info_url)p.append(artifactLink(res.info_url,'meta/info.json'));$('dataset-out').replaceChildren(p)}catch(error){showError(error.message)}}});
+  async function loadRobots(){
+    try{
+      const rows=await api('/api/robots'), tbody=$('robots-body');tbody.replaceChildren();
+      rows.forEach(r=>{const tr=element('tr');tr.append(element('td',r.id),element('td',r.name),element('td',String(r.dof)),element('td',`${r.gripper_type} (${(r.max_gripper_width_m*1000).toFixed(0)}mm)`),element('td',r.reach_radius_m+'m'),element('td',r.status),element('td',r.notes));tbody.append(tr)});
+    }catch{}
+  }
+
+  // ---- BOOTSTRAP ----
   Promise.all([api('/api/config'),api('/api/scenarios'),api('/api/suites')]).then(([c,scenarios,suiteInfo])=>{
     catalog=scenarios;
-    for(const scenario of catalog){
-      const tax=scenario.taxonomy||{};
-      const option=document.createElement('option');
-      option.value=scenario.id;
-      option.textContent=`${tax.tier?`[${tax.tier}] `:''}${scenario.name}`;
-      $('scenario').append(option);
-    }
+    for(const scenario of catalog){const tax=scenario.taxonomy||{},option=document.createElement('option');option.value=scenario.id;option.textContent=`${tax.tier?`[${tax.tier}] `:''}${scenario.name}`;$('scenario').append(option)}
     suitesCatalog=suiteInfo.suites||[];
-    for(const s of suitesCatalog){
-      const opt=document.createElement('option');
-      opt.value=s.id;opt.textContent=`${s.name} (${s.trials_per_model} trials/model)`;
-      $('suite-select').append(opt);
-    }
+    for(const s of suitesCatalog){const opt=document.createElement('option');opt.value=s.id;opt.textContent=`${s.name} (${s.trials_per_model} trials/model)`;$('suite-select').append(opt)}
     $('suite-select').onchange();
-    $('scenario').value=c.scenario_id;
-    $('provider').value=c.provider||'auto';
-    $('model').value=c.model||'';
-    $('operator').value=c.external_operator_model||'';
-    $('perturbation').value=c.perturbation_profile||'nominal';
-    $('seed').value=c.seed??selectedScenario()?.benchmark_seeds[0];
-    $('instruction').value=selectedScenario()?.instruction||'';
-    $('mode').value=c.mode||'engineering';
-    changeMode();
+    $('scenario').value=c.scenario_id; $('provider').value=c.provider||'auto'; $('model').value=c.model||'';
+    $('operator').value=c.external_operator_model||''; $('perturbation').value=c.perturbation_profile||'nominal';
+    $('seed').value=c.seed??selectedScenario()?.benchmark_seeds[0]; $('instruction').value=selectedScenario()?.instruction||'';
+    $('mode').value=c.mode||'engineering'; changeMode();
+    setTimeout(()=>{refreshAuxCamera();renderOrbit()},700);
   }).catch(error=>showError(error.message));
 
-  poll();records();pollSuite();
-  setInterval(poll,750);setInterval(records,5000);setInterval(pollSuite,1500);
+  poll();records();pollSuite();connectWebSocket();
+  setInterval(poll,2500);setInterval(records,5000);setInterval(pollSuite,1500);
 </script>
 </body></html>
