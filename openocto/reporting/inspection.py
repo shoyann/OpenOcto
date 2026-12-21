@@ -126,11 +126,22 @@ def inspect_run(output_dir: str | Path, run_key: str) -> dict[str, Any]:
     links = {name: f"/artifacts/{quote(run_key, safe='/')}/{quote(name, safe='/')}"
              for name in names if (path / name).is_file() and (path / name).resolve().is_relative_to(path)}
     replay = f"openocto replay {shlex.quote(str(path / 'replay.rrd'))}" if "replay.rrd" in links else None
+    telemetry = None
+    grounding_timeline = []
+    if verification["valid"]:
+        try:
+            from openocto.analytics.taxonomy import extract_grounding_timeline, summarize_run_telemetry
+            telemetry = summarize_run_telemetry(path, result)
+            grounding_timeline = extract_grounding_timeline(path)
+        except Exception:
+            telemetry = None
+            grounding_timeline = []
     return sanitize({"run_key": run_key, "verification": verification, "classification": classification,
                      "outcome_type": outcome_type, "outcome_verification": outcome,
                      "physics": physics, "result": result, "config": config, "artifacts": links,
                      "artifact_verification": {name: bool(verification["valid"] and name in manifest.get("files", {}))
                                                for name in links},
+                     "telemetry": telemetry, "grounding_timeline": grounding_timeline,
                      "replay_command": replay}, tuple(filter(None, [os.environ.get("OPENAI_API_KEY")])))
 
 

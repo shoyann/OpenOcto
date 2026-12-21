@@ -27,6 +27,13 @@ def diagnose() -> dict:
             key, value = line.split(":", 1)
             if key in ("MemTotal", "MemAvailable", "SwapTotal"):
                 mem[key + "_KiB"] = int(value.split()[0])
+    else:
+        try:
+            import psutil
+            vm = psutil.virtual_memory()
+            mem = {"MemTotal_KiB": int(vm.total // 1024), "MemAvailable_KiB": int(vm.available // 1024)}
+        except ImportError:
+            pass
     packages = {}
     for name in ("openocto", "inspect-robots", "inspect-robots-agent", "mujoco", "mink", "numpy", "scipy", "pydantic", "httpx", "imageio", "imageio-ffmpeg", "fastapi", "uvicorn"):
         try:

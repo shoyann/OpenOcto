@@ -25,7 +25,12 @@ def _load_builtins():
         from .lab001 import SCENARIO as lab001
         from .lab002 import SCENARIO as lab002
         from .lab003 import SCENARIO as lab003
-        for spec in (lab001, lab002, lab003):
+        from .lab004 import SCENARIO as lab004
+        from .lab005 import SCENARIO as lab005
+        from .lab006 import SCENARIO as lab006
+        from .lab007 import SCENARIO as lab007
+        from .lab008 import SCENARIO as lab008
+        for spec in (lab001, lab002, lab003, lab004, lab005, lab006, lab007, lab008):
             _insert(spec)
         _loaded = True
 

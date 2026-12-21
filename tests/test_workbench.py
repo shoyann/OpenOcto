@@ -68,7 +68,12 @@ def test_required_artifact_symlink_cannot_expose_outside_json(tmp_path):
     outside.write_text('{"private":"OUTSIDE_SENTINEL"}')
     run = root / "trial"
     run.mkdir()
-    (run / "result.json").symlink_to(outside)
+    try:
+        (run / "result.json").symlink_to(outside)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Windows symlink privilege unavailable without Developer Mode or admin")
+        raise
     row = inspect_run(root, "trial")
     assert not row["verification"]["valid"]
     assert "OUTSIDE_SENTINEL" not in json.dumps(row)

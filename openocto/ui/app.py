@@ -1,10 +1,14 @@
-"""Loopback-only dashboard. Simulation and model work run outside request handlers."""
+"""Loopback-only OpenOcto Arena & control dashboard.
 
+Simulation, suite execution, and model calls run outside request handlers.
+All mutating endpoints enforce strict local-origin checks and zero secret exposure.
+"""
 from __future__ import annotations
 
 from collections import deque
 from contextlib import asynccontextmanager
 import asyncio
+from datetime import datetime, timezone
 from io import BytesIO
 import json
 import os
@@ -23,7 +27,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from openocto.reporting.recorder import PUBLIC_CONFIG_KEYS, sanitize
 from openocto.reporting.protocol import LEGACY_SEEDS
-from openocto.reporting.inspection import compare_runs, inspect_run
+from openocto.reporting.inspection import compare_runs, inspect_run, resolve_run
 from openocto.perception import VisualTarget
 from openocto.scenarios import DEFAULT_SCENARIO_ID, get_scenario, list_scenarios
 
@@ -34,8 +38,13 @@ class StartRequest(BaseModel):
     scenario_id: str | None = Field(default=None, min_length=1, max_length=80)
     seed: int | None = Field(default=None, ge=0, le=2**32 - 1)
     instruction: str = Field(default="", max_length=8000)
-    model: str | None = Field(default=None, max_length=120)
+    provider: Literal["auto", "openai", "openai-chat", "anthropic", "gemini", "openrouter", "openai-compat", "vla-http"] | None = None
+    model: str | None = Field(default=None, max_length=160)
+    api_base_url: str | None = Field(default=None, max_length=320)
     external_operator_model: str | None = Field(default=None, max_length=120)
+    perturbation_profile: Literal["nominal", "lighting_shift", "physics_drift", "camera_jitter", "stress_test"] | None = None
+    max_usd_budget: float | None = Field(default=None, gt=0.0, le=10000.0)
+    multiview: bool = False
     batch: bool = False
     viewer: bool = False
 
@@ -49,6 +58,28 @@ class PreviewRequest(BaseModel):
 class CompareRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     run_keys: list[Annotated[str, Field(min_length=1, max_length=1024)]] = Field(min_length=2, max_length=4)
+
+
+class SuiteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    suite_id: str = Field(default="openocto-quick-v1", min_length=1, max_length=80)
+    models: list[Annotated[str, Field(min_length=1, max_length=160)]] = Field(default_factory=lambda: ["engineering"], min_length=1, max_length=16)
+    workers: int = Field(default=2, ge=1, le=8)
+    max_usd_budget: float | None = Field(default=None, gt=0.0, le=10000.0)
+    seeds_override: int | None = Field(default=None, ge=1, le=20)
+    perturbations: list[Literal["nominal", "lighting_shift", "physics_drift", "camera_jitter", "stress_test"]] | None = None
+
+
+class DatasetExportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    format: Literal["sft", "dpo", "lerobot"] = "sft"
+    include_failures: bool = False
+
+
+class BundleCertifyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    run_keys: list[Annotated[str, Field(min_length=1, max_length=1024)]] = Field(min_length=1, max_length=50)
+    include_videos: bool = False
 
 
 class AssistantAction(BaseModel):
@@ -69,8 +100,25 @@ _BRIDGE_ROBOT_KEYS = frozenset({"joint_pos", "eef_pos", "gripper"})
 _BRIDGE_FEEDBACK_KEYS = frozenset({"code", "grasp_detected", "aperture", "position_error", "operation", "message"})
 
 
+def _all_env_secrets() -> tuple[str, ...]:
+    return tuple(
+        filter(
+            None,
+            (
+                os.environ.get("OPENAI_API_KEY"),
+                os.environ.get("ANTHROPIC_API_KEY"),
+                os.environ.get("GEMINI_API_KEY"),
+                os.environ.get("GOOGLE_API_KEY"),
+                os.environ.get("OPENROUTER_API_KEY"),
+                os.environ.get("OPENOCTO_COMPAT_API_KEY"),
+                os.environ.get("OPENOCTO_VLA_API_KEY"),
+            ),
+        )
+    )
+
+
 class DashboardService:
-    """Single active run. Cancel/pause signals are checked by the runtime."""
+    """Single active trial + background matrix suite runner. Cancel/pause checked at runtime."""
 
     def __init__(self, settings: Any = None):
         from openocto.config import Settings
@@ -83,14 +131,20 @@ class DashboardService:
         self._lock = threading.RLock()
         self._worker: threading.Thread | None = None
         self._control = None
+        self._suite_worker: threading.Thread | None = None
+        self._suite_control = None
+        self._suite_state: dict[str, Any] = {"active": False, "state": "idle", "completed": 0, "total": 0, "spent_usd": 0.0, "events": [], "summary": None, "error": None}
         self._frame: bytes | None = None
         self._notes: deque[dict[str, Any]] = deque(maxlen=160)
         self._state: dict[str, Any] = {
             "state": "idle", "backend": scenario.backend, "seed": self.settings.seed,
             "scenario_id": scenario.id, "scenario_revision": scenario.revision, "scenario_name": scenario.name,
+            "provider": getattr(self.settings, "provider", "auto"),
+            "perturbation_profile": getattr(self.settings, "perturbation_profile", "nominal"),
             "model": self.settings.model, "mode": self.settings.mode,
             "control_steps": 0, "model_calls": 0, "simulated_seconds": 0,
-            "wall_seconds": 0, "inference_seconds": 0, "frame_version": 0,
+            "wall_seconds": 0, "inference_seconds": 0, "estimated_cost_usd": None,
+            "frame_version": 0, "latest_grounding": None,
             "control_step_budget": self.settings.control_step_budget,
             "termination_reason": None, "success": None, "result": None,
         }
@@ -106,12 +160,18 @@ class DashboardService:
                 state["wall_seconds"] = time.monotonic() - self._started
             state["notes"] = list(self._notes)
             key_configured = bool(os.environ.get("OPENAI_API_KEY"))
+            provider_keys = {
+                "openai": key_configured,
+                "anthropic": bool(os.environ.get("ANTHROPIC_API_KEY")),
+                "gemini": bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")),
+                "openrouter": bool(os.environ.get("OPENROUTER_API_KEY")),
+            }
             state["paid_api_enabled"] = bool(self.settings.allow_paid_api)
             state["output_dir"] = str(self.output_dir)
-            safe = sanitize(state, tuple(filter(None, [os.environ.get("OPENAI_API_KEY")])))
-            # This explicitly constructed boolean is safe; do not pass a secret
-            # value through the otherwise strict key-name redaction rule.
+            safe = sanitize(state, _all_env_secrets())
+            # Explicitly constructed booleans only; never pass secrets through redaction keys.
             safe["api_key_configured"] = key_configured
+            safe["provider_keys_configured"] = provider_keys
             return safe
 
     def public_config(self) -> dict[str, Any]:
@@ -123,13 +183,18 @@ class DashboardService:
                 "scenario_id": scenario.id, "benchmark_instruction": scenario.instruction}
 
     def on_event(self, kind: str, payload: dict[str, Any]) -> None:
-        safe = sanitize(payload, tuple(filter(None, [os.environ.get("OPENAI_API_KEY")])))
+        safe = sanitize(payload, _all_env_secrets())
         with self._lock:
             for key in ("control_steps", "model_calls", "simulated_seconds", "wall_seconds",
                         "inference_seconds", "termination_reason", "success", "seed", "backend",
-                        "backend_version", "high_level_attempts", "manipulation_attempts", "recovery_actions", "token_usage", "external_decisions", "external_waiting_seconds"):
+                        "backend_version", "high_level_attempts", "manipulation_attempts", "recovery_actions",
+                        "token_usage", "external_decisions", "external_waiting_seconds", "estimated_cost_usd", "provider"):
                 if key in safe:
                     self._state[key] = safe[key]
+            if "estimated_spent_usd" in safe:
+                self._state["estimated_cost_usd"] = safe["estimated_spent_usd"]
+            if kind == "visual_grounding":
+                self._state["latest_grounding"] = safe
             if kind in {"status", "progress"} and "state" in safe and self._state["state"] not in {"cancelling", "paused"}:
                 self._state["state"] = safe["state"]
             if kind == "benchmark_progress":
@@ -144,7 +209,7 @@ class DashboardService:
                 note = safe
                 if kind == "completed":
                     note = {k: safe[k] for k in ("status", "termination_reason", "success", "control_steps",
-                            "model_calls", "simulated_seconds", "wall_seconds", "live_model") if k in safe}
+                            "model_calls", "simulated_seconds", "wall_seconds", "live_model", "estimated_cost_usd") if k in safe}
                 self._notes.append({"kind": kind, "payload": note})
 
     def on_frame(self, rgb: np.ndarray, sim_time: float) -> None:
@@ -170,7 +235,6 @@ class DashboardService:
             return {"active": bool(active), "awaiting_decision": False, "request_id": None,
                     "state": "initializing" if active else "inactive", "frame_version": frame_version,
                     "frame_url": "/api/frame.png"}
-        # Whitelist again at the HTTP boundary, including nested containers.
         public = {key: value for key, value in snapshot.items() if key in _BRIDGE_KEYS}
         public["robot"] = {k: v for k, v in snapshot.get("robot", {}).items() if k in _BRIDGE_ROBOT_KEYS}
         public["feedback"] = {k: v for k, v in snapshot.get("feedback", {}).items() if k in _BRIDGE_FEEDBACK_KEYS}
@@ -180,14 +244,13 @@ class DashboardService:
                                   for capability in snapshot.get("capabilities", []) if isinstance(capability, dict)]
         public.update(active=True, frame_version=frame_version,
                       frame_url=f"/api/frame.png?request_id={snapshot.get('request_id', '')}")
-        return sanitize(public, tuple(filter(None, [os.environ.get("OPENAI_API_KEY")])))
+        return sanitize(public, _all_env_secrets())
 
     def submit_action(self, payload: AssistantAction) -> dict[str, Any]:
         with self._lock:
             if not self._active() or self._state.get("mode") != "assistant" or self._control is None:
                 raise ValueError("No active external-assistant trial")
             control = self._control
-        # The RunControl lock atomically rejects stale or already queued requests.
         ack = control.submit_action(payload.model_dump(mode="json", exclude_none=True))
         return {"accepted": bool(ack["accepted"]), "request_id": ack["request_id"]}
 
@@ -215,9 +278,17 @@ class DashboardService:
             values = {"mode": request.mode, "scenario_id": scenario.id, "seed": seed, "instruction": instruction,
                       "control_step_budget": self.settings.control_step_budget if use_configured_defaults else scenario.control_step_budget,
                       "physics_dt": self.settings.physics_dt if use_configured_defaults else scenario.physics_dt,
-                      "viewer": request.viewer, "output_dir": self.output_dir}
+                      "viewer": request.viewer, "multiview": request.multiview, "output_dir": self.output_dir}
+            if request.provider:
+                values["provider"] = request.provider
             if request.model:
                 values["model"] = request.model.strip()
+            if request.api_base_url:
+                values["api_base_url"] = request.api_base_url.strip()
+            if request.perturbation_profile:
+                values["perturbation_profile"] = request.perturbation_profile
+            if request.max_usd_budget is not None:
+                values["max_usd_budget"] = request.max_usd_budget
             if request.external_operator_model:
                 values["external_operator_model"] = request.external_operator_model.strip()
             settings = type(self.settings).model_validate({**self.settings.model_dump(), **values})
@@ -227,9 +298,11 @@ class DashboardService:
             self._started = time.monotonic()
             self._state.update(state="starting", seed=settings.seed, mode=request.mode,
                                scenario_id=scenario.id, scenario_revision=scenario.revision, scenario_name=scenario.name,
+                               provider=settings.provider, perturbation_profile=settings.perturbation_profile,
                                backend=scenario.backend, control_step_budget=settings.control_step_budget,
                                model=settings.model, control_steps=0, model_calls=0,
-                               simulated_seconds=0, inference_seconds=0, wall_seconds=0,
+                               simulated_seconds=0, inference_seconds=0, wall_seconds=0, estimated_cost_usd=None,
+                               latest_grounding=None,
                                termination_reason=None, success=None, result=None, batch=request.batch, external_decisions=0,
                                backend_version=None, high_level_attempts=0, manipulation_attempts=0,
                                recovery_actions=0, token_usage=None, trial_index=None, trial_count=None,
@@ -302,17 +375,17 @@ class DashboardService:
             self._state.update(state="resetting", control_steps=0, model_calls=0, simulated_seconds=0,
                                scenario_id=scenario.id, scenario_revision=scenario.revision, scenario_name=scenario.name,
                                seed=self._selected_settings.seed, backend=scenario.backend,
+                               provider=getattr(self._selected_settings, "provider", "auto"),
+                               perturbation_profile=getattr(self._selected_settings, "perturbation_profile", "nominal"),
                                mode=self._selected_settings.mode, model=self._selected_settings.model,
                                backend_version=None, external_operator_model=None,
                                external_decisions=0, external_waiting_seconds=0, high_level_attempts=0,
                                control_step_budget=self._selected_settings.control_step_budget,
-                               wall_seconds=0, inference_seconds=0, success=None,
-                               termination_reason=None, result=None, batch=False, trial_index=None,
+                               wall_seconds=0, inference_seconds=0, estimated_cost_usd=None, latest_grounding=None,
+                               success=None, termination_reason=None, result=None, batch=False, trial_index=None,
                                trial_count=None, manipulation_attempts=0, recovery_actions=0, token_usage=None)
             self._notes.clear()
             self._frame = None
-            # Keep the revision monotonic: a polling client may miss the empty
-            # reset interval and must still notice the next scenario's frame.
             self._control = None
             self._started = 0.0
             self._worker = threading.Thread(target=self._preview, name="openocto-scene-preview", daemon=True)
@@ -332,6 +405,88 @@ class DashboardService:
                 world.close()
             with self._lock:
                 self._state["state"] = "idle"
+
+    # ---- Parallel Suite Runner Management ----
+    def _build_suite_config(self, req: SuiteRequest):
+        from openocto.cli import _parse_model_spec
+        from openocto.evaluation.suite import SuiteConfig
+
+        return SuiteConfig(
+            suite_id=req.suite_id,
+            models=tuple(_parse_model_spec(m) for m in req.models),
+            output_dir=self.output_dir / "suites",
+            workers=req.workers,
+            max_usd_budget=req.max_usd_budget,
+            allow_paid_api=bool(self.settings.allow_paid_api),
+            render_width=self.settings.render_width,
+            render_height=self.settings.render_height,
+            seeds_override=req.seeds_override,
+            perturbation_override=tuple(req.perturbations) if req.perturbations else None,
+        )
+
+    def estimate_suite(self, req: SuiteRequest) -> dict[str, Any]:
+        from openocto.evaluation.suite import estimate_suite
+
+        return estimate_suite(self._build_suite_config(req))
+
+    def start_suite(self, req: SuiteRequest) -> dict[str, Any]:
+        from openocto.evaluation.runner import RunControl
+        from openocto.evaluation.suite import build_trial_matrix
+
+        with self._lock:
+            if self._suite_worker and self._suite_worker.is_alive():
+                raise ValueError("A benchmark suite job is already running")
+            cfg = self._build_suite_config(req)
+            total = len(build_trial_matrix(cfg))
+            self._suite_control = RunControl()
+            self._suite_state = {
+                "active": True,
+                "state": "running",
+                "suite_id": req.suite_id,
+                "completed": 0,
+                "total": total,
+                "spent_usd": 0.0,
+                "events": [],
+                "summary": None,
+                "error": None,
+            }
+            self._suite_worker = threading.Thread(target=self._run_suite_thread, args=(cfg,), name="openocto-suite", daemon=True)
+            self._suite_worker.start()
+        return self.suite_status()
+
+    def _run_suite_thread(self, cfg) -> None:
+        from openocto.evaluation.suite import run_suite
+
+        def on_progress(info: dict[str, Any]) -> None:
+            with self._lock:
+                self._suite_state["completed"] = info["completed"]
+                self._suite_state["total"] = info["total"]
+                self._suite_state["spent_usd"] = info["spent_usd"]
+                events = list(self._suite_state["events"])
+                events.append(info["latest"])
+                self._suite_state["events"] = events[-50:]
+
+        try:
+            summary = run_suite(cfg, control=self._suite_control, on_progress=on_progress)
+            with self._lock:
+                self._suite_state.update(active=False, state="completed", summary=summary)
+        except Exception as exc:
+            with self._lock:
+                self._suite_state.update(active=False, state="error", error=f"{type(exc).__name__}: {exc}")
+
+    def suite_status(self) -> dict[str, Any]:
+        with self._lock:
+            st = dict(self._suite_state)
+            st["active"] = bool(self._suite_worker and self._suite_worker.is_alive())
+            return sanitize(st, _all_env_secrets())
+
+    def cancel_suite(self) -> dict[str, Any]:
+        with self._lock:
+            if not (self._suite_worker and self._suite_worker.is_alive()) or self._suite_control is None:
+                raise ValueError("No running suite to cancel")
+            self._suite_control.cancel()
+            self._suite_state["state"] = "cancelling"
+        return self.suite_status()
 
     def artifacts(self) -> list[dict[str, Any]]:
         items = []
@@ -353,7 +508,9 @@ class DashboardService:
                 elif result.get("mode") == "engineering":
                     operator = "Scripted engineering test"
                 else:
-                    operator = f"OpenAI API / {result.get('model') or 'unspecified model'}"
+                    prov = result.get("provider")
+                    prov_label = "OpenAI API" if prov in (None, "openai") else f"{prov} API"
+                    operator = f"{prov_label} / {result.get('model') or 'unspecified model'}"
                 items.append({"run_id": path.parent.name, "run_key": relative,
                               "inspectable": not (is_batch or is_external_batch),
                               "verification": "unchecked" if not (is_batch or is_external_batch) else "derived report",
@@ -385,6 +542,7 @@ class DashboardService:
 
 def create_app(service: DashboardService | None = None) -> FastAPI:
     service = service or DashboardService()
+
     @asynccontextmanager
     async def lifespan(app):
         if isinstance(service, DashboardService):
@@ -393,11 +551,9 @@ def create_app(service: DashboardService | None = None) -> FastAPI:
         if service._active() and service._control is not None:
             service._control.cancelled.set()
             service._control.paused.clear()
-            # Give the runtime a chance to persist the cancelled outcome and
-            # close the physics/viewer resources before the server exits.
             await asyncio.to_thread(service._worker.join, service.settings.api_timeout_seconds + 15)
 
-    app = FastAPI(title="OpenOcto scenarios", docs_url="/api/docs", redoc_url=None, lifespan=lifespan)
+    app = FastAPI(title="OpenOcto Arena · Embodied AI Benchmark Infrastructure", docs_url="/api/docs", redoc_url=None, lifespan=lifespan)
     app.state.service = service
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver"])
 
@@ -429,8 +585,96 @@ def create_app(service: DashboardService | None = None) -> FastAPI:
     @app.get("/api/scenarios")
     def scenarios():
         from openocto.scenarios.plugins import scenario_plugin_provenance
-        return [{**scenario.public_dict(), "plugin": scenario_plugin_provenance(scenario.id)}
+        from openocto.scenarios.suites import scenario_taxonomy
+
+        return [{**scenario.public_dict(), "plugin": scenario_plugin_provenance(scenario.id), "taxonomy": scenario_taxonomy(scenario.id)}
                 for scenario in list_scenarios()]
+
+    @app.get("/api/suites")
+    def suites():
+        from openocto.scenarios.suites import list_suites
+        from openocto.worlds.perturbations import list_perturbation_profiles
+
+        return {"suites": list_suites(), "perturbations": list_perturbation_profiles()}
+
+    @app.get("/api/leaderboard")
+    def leaderboard(include_engineering: bool = True, include_assistant: bool = True):
+        from openocto.analytics.leaderboard import build_leaderboard
+
+        return build_leaderboard(
+            service.output_dir,
+            include_engineering=include_engineering,
+            include_assistant=include_assistant,
+        )
+
+    @app.post("/api/leaderboard/export")
+    def leaderboard_export():
+        from openocto.analytics.leaderboard import export_leaderboard
+
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        rel = f"exports/leaderboard-{stamp}"
+        res = export_leaderboard(service.output_dir, service.output_dir / rel)
+        return {
+            "html_url": f"/artifacts/{rel}/leaderboard.html",
+            "json_url": f"/artifacts/{rel}/leaderboard.json",
+            "badge_url": f"/artifacts/{rel}/badge.svg",
+            "verified_trial_count": res["leaderboard"]["verified_trial_count"],
+        }
+
+    @app.post("/api/suite/estimate")
+    def suite_estimate(payload: SuiteRequest):
+        try:
+            return service.estimate_suite(payload)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.post("/api/suite/start")
+    def suite_start(payload: SuiteRequest):
+        try:
+            return service.start_suite(payload)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.get("/api/suite/status")
+    def suite_status():
+        return service.suite_status()
+
+    @app.post("/api/suite/cancel")
+    def suite_cancel():
+        try:
+            return service.cancel_suite()
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.post("/api/datasets/export")
+    def datasets_export(payload: DatasetExportRequest):
+        from openocto.datasets import export_dpo_dataset, export_lerobot_dataset, export_sft_dataset
+
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        if payload.format == "sft":
+            rel = f"exports/openocto-sft-{stamp}.jsonl"
+            res = export_sft_dataset(service.output_dir, service.output_dir / rel)
+            return {**res, "download_url": f"/artifacts/{rel}"}
+        if payload.format == "dpo":
+            rel = f"exports/openocto-dpo-{stamp}.jsonl"
+            res = export_dpo_dataset(service.output_dir, service.output_dir / rel)
+            return {**res, "download_url": f"/artifacts/{rel}"}
+        rel = f"exports/openocto-lerobot-{stamp}"
+        res = export_lerobot_dataset(service.output_dir, service.output_dir / rel, success_only=not payload.include_failures)
+        return {**res, "info_url": f"/artifacts/{rel}/meta/info.json"}
+
+    @app.post("/api/bundle/certify")
+    def bundle_certify(payload: BundleCertifyRequest):
+        from openocto.analytics.leaderboard import export_evidence_bundle
+
+        try:
+            paths = [resolve_run(service.output_dir, k) for k in payload.run_keys]
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            rel = f"exports/openocto-evidence-{stamp}.zip"
+            res = export_evidence_bundle(paths, service.output_dir / rel, include_videos=payload.include_videos)
+            return {**res, "download_url": f"/artifacts/{rel}"}
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
 
     @app.get("/api/frame.png")
     def frame(request_id: str | None = None):
@@ -501,7 +745,7 @@ def create_app(service: DashboardService | None = None) -> FastAPI:
         path = (root / relative_path).resolve()
         if not path.is_relative_to(root) or not path.is_file() or any(part.startswith(".") for part in Path(relative_path).parts):
             raise HTTPException(404, "Artifact not found")
-        allowed = {".json", ".jsonl", ".html", ".png", ".mp4", ".rrd", ".eval", ".npz", ".txt"}
+        allowed = {".json", ".jsonl", ".html", ".png", ".mp4", ".rrd", ".eval", ".npz", ".txt", ".svg", ".zip", ".parquet"}
         if path.suffix not in allowed:
             raise HTTPException(404, "Artifact type not served")
         return FileResponse(path)

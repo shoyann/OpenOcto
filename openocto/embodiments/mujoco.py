@@ -50,6 +50,11 @@ class MujocoEmbodiment(EmbodimentBase):
             self.frame = self.world.observe_rgbd()
             images = {"rgb": self.frame.rgb}
             times = {"rgb": float(status["sim_time"])}
+            if getattr(self.settings, "multiview", False) and hasattr(self.world, "observe_camera"):
+                for cam_name in getattr(self.world, "extra_cameras", ()):
+                    if mujoco.mj_name2id(self.world.model, mujoco.mjtObj.mjOBJ_CAMERA, cam_name) >= 0:
+                        images[cam_name] = self.world.observe_camera(cam_name)
+                        times[cam_name] = float(status["sim_time"])
         result = Observation(images=images, state={key: np.asarray(status[key], dtype=np.float64) for key in ("eef_pos", "joint_pos", "gripper")}, instruction=self.instruction, image_times=times, state_time=float(status["sim_time"]), extra={"feedback": dict(self.feedback), "control_steps": self.steps})
         if capture and self.on_capture:
             self.on_capture(result)

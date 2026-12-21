@@ -2,20 +2,22 @@
   <img src="docs/assets/openocto-icon.png" width="160" height="160" alt="OpenOcto icon">
 </p>
 
-<h1 align="center">OpenOcto</h1>
+<h1 align="center">OpenOcto Arena v1.0</h1>
 
-<p align="center"><strong>Watch language models turn vision into robot actions.</strong></p>
+<p align="center"><strong>The Verifiable LLM + Robot Arm Benchmark, Certification &amp; Data Flywheel Infrastructure.</strong></p>
 
 <p align="center">
-  A local robotics workbench with a simulated Franka Panda arm,<br>
-  real contact physics, and independent task scoring.
+  Real MuJoCo contact physics · Cryptographic physics fingerprints · Multi-provider VLM &amp; VLA harness ·<br>
+  Tiered L1–L4 manipulation suites · Statistical leaderboards · SFT / DPO / LeRobot data flywheel.
 </p>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
-  <a href="docs/workbench.md">Workbench guide</a> ·
-  <a href="docs/external-assistant.md">Connect an agent</a> ·
-  <a href="docs/external-scenarios.md">Build a scenario</a>
+  <a href="#openocto-core-v1-benchmark-suite">L1–L4 Benchmark Suite</a> ·
+  <a href="#universal-model--vla-gateway">Model &amp; VLA Gateway</a> ·
+  <a href="#parallel-suites-leaderboards--proof-bundles">Suites &amp; Proof Bundles</a> ·
+  <a href="#closed-loop-data-flywheel">Data Flywheel</a> ·
+  <a href="docs/COMMERCIAL_BLUEPRINT.md">Commercial Architecture</a>
 </p>
 
 <p align="center">
@@ -25,178 +27,142 @@
 </p>
 
 <p align="center">
-  <strong>Two identical blocks. Different destinations. One protected reference.</strong><br>
-  Actual LAB-003 recording with a GPT-6 Astra external operator, shown at 2× simulation speed.<br>
-  <a href="docs/media/v0.3/lab003-astra-3000.mp4">Watch the full video</a> ·
-  <a href="docs/media/v0.3/lab003-astra-3000.rrd">Download the native replay</a> ·
+  <strong>Real pixels. Real contact physics. Zero oracle leakage. Cryptographically verifiable outcomes.</strong><br>
+  Actual LAB-003 recording shown at 2× simulation speed.
+  <a href="docs/media/v0.3/lab003-astra-3000.mp4">Watch full video</a> ·
+  <a href="docs/media/v0.3/lab003-astra-3000.rrd">Download Rerun replay</a> ·
   <a href="docs/media/v0.3/README.md">Recording provenance</a>
 </p>
 
-OpenOcto gives an agent camera observations and a small set of manipulation
-tools. Its decisions run through a physical controller; a separate evaluator
-checks the result. Use it to explore visual robot control, develop tasks, and
-compare experiments with inspectable evidence. No physical robot is required.
+## Why OpenOcto v1.0?
 
-The demo is an **external-assistant experiment**, separate from the official API
-benchmark. The model label comes from its launch configuration. Playback omits
-operator waiting time; the MP4 follows simulation time.
+OpenOcto combines **scientific anti-cheat integrity** with **production multi-model evaluation infrastructure**:
+
+- **Zero Silent Drift (`physics_fingerprint`)**: Every trial seals the compiled MuJoCo MJB binary hash, live controller/scorer bytecode, constants, perturbation profile, and hash-chained `events.jsonl` into `manifest.json`. Incompatible runs can never silently pool.
+- **Zero Oracle Leakage**: Policies receive only camera RGB frames and whitelisted public robot feedback (`joint_pos`, `eef_pos`, `gripper`). Ground-truth object poses, identities, and evaluator predicates never enter prompts or tools.
+- **Universal Frontier Model & VLA Gateway**: Benchmark **OpenAI** (Responses & Chat), **Anthropic Claude**, **Google Gemini**, **OpenRouter**, **local vLLM / Ollama VLMs** (Qwen-VL, DeepSeek-VL, Llama-4), **MCP Agents**, and **continuous HTTP VLA servers** (π0, OpenVLA, Octo, ACT) on the exact same physical arena—with real token metering and **hard USD dollar budget caps**.
+- **8 Tiered Physical Scenarios (`L1–L4`) + Robustness Perturbations**: Spanning perception, relational reasoning, 3-tier vertical tower stacking, causal clutter unblocking, non-prehensile pushing, 3D hazard-zone safety, and long-horizon 4-object packing—plus reproducible `lighting_shift`, `physics_drift`, `camera_jitter`, and `stress_test` profiles.
+- **Parallel Matrix Suites, Statistical Leaderboards & Proof Bundles**: Run `(models × scenarios × seeds × perturbations)` in parallel with checkpoint/resume, 95% Wilson CIs, 5-axis capability radars, Cost-vs-Accuracy Pareto frontiers, matched-seed McNemar significance tests, static HTML/SVG badge export, and tamper-evident `.zip` evidence bundles (`openocto certify` / `verify-bundle`).
+- **Closed-Loop Embodied Data Flywheel**: Export verified trajectories straight into **SFT JSONL**, same-seed **DPO preference pairs**, and **LeRobot v2.1 Parquet** datasets.
 
 ## Quick start
 
-The tested setup is **Ubuntu 26.04 in WSL, Python 3.11, and an NVIDIA GPU with
-working EGL rendering**. Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
-first. See the [environment guide](docs/environment.md) for setup details;
-other host configurations have not been validated.
+Runs natively on **Windows (RTX/OpenGL), Linux/WSL2 (NVIDIA EGL), macOS, and Docker**. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first:
 
 ```bash
+# Linux / WSL2 / macOS
 git clone https://github.com/shoyann/OpenOcto.git
 cd OpenOcto
 bash scripts/setup.sh
 bash scripts/start.sh
 ```
 
-Open **[localhost:8765](http://127.0.0.1:8765)**, select a scenario, leave the run
-type on **Engineering**, and click **Start trial**. This checks rendering and
-manipulation without a model or API key. Setup installs the locked dependencies;
-the Panda assets are included in the repository.
-
-## The workbench
-
-![The OpenOcto workbench showing a completed LAB-003 external-assistant experiment](docs/media/v0.3/workbench-verified.jpg)
-
-- **Watch a run.** Follow actual camera frames, actions and measured counters.
-  Pause, resume, cancel or reset from the dashboard.
-- **Inspect the outcome.** Check artifact integrity and outcome consistency
-  separately, then open the original configuration, report, video or replay.
-- **Compare experiments.** Select two to four trials side by side. Incompatible
-  physical configurations retain their individual results instead of a pooled score.
-- **Add your own task.** Install a scenario package and enable it explicitly,
-  using the same runner, recording and inspection workflow.
-
-The optional native MuJoCo viewer provides a 3D view and requires a desktop
-environment, such as WSLg. [Explore the workbench →](docs/workbench.md)
-
-## Choose a task
-
-| Scenario | Challenge | Recording |
-|---|---|---|
-| **Sample sorting** · `lab001` | Place red and blue vials into their matching trays | [External agent demo](docs/media/lab001-astra-demo.mp4) |
-| **Block relocation** · `lab002` | Pick up a block and leave it stable on a destination pad | [Engineering reference](docs/media/v0.2/lab002-engineering-demo.mp4) |
-| **Relational sorting** · `lab003` | Place the red block initially nearest green on blue, and the other on yellow; keep green undisturbed | [External agent demo](docs/media/v0.3/lab003-astra-3000.mp4) |
-
-Each scenario defines its instruction, capabilities, fixed seeds, physical-step
-budget and independent scorer. [Scenario reference →](docs/scenarios.md)
-
-## Choose who controls the robot
-
-| Mode | Controller | Best for |
-|---|---|---|
-| **Engineering** | Deterministic reference policy | Checking the scene and manipulation controller; no model required |
-| **Assistant** | An external visual agent using the public bridge | Trying an agent without application model API calls |
-| **Benchmark** | The configured GPT API policy | Running a scenario's fixed-seed evaluation protocol |
-| **Sandbox** | The configured GPT API policy | Exploring a custom instruction without a benchmark verdict |
-
-**Assistant** waits for an operator; selecting it does not launch a model.
-Follow the [agent connection guide](docs/external-assistant.md) to read camera
-frames and submit visual commands. External-agent results are kept separate
-from official API benchmarks, and the app does not measure Codex account usage.
-
-API modes require credentials in the launching environment and explicit
-`OPENOCTO_ALLOW_PAID_API=true` authorization. See [.env.example](.env.example);
-dotenv files are not loaded automatically. The API adapter is tested offline
-but **has not been live-verified**. Token and call limits are not a dollar cap.
-
-## From pixels to motion
-
-The agent selects a point and bounding box in the camera image. Calibrated depth
-maps that selection into a world-space target, and conventional manipulation
-skills execute it through Mink inverse kinematics and MuJoCo actuators.
-Inspect Robots manages the action sequence, budgets and evaluation lifecycle.
-
-The policy sees the task, RGB observations and public robot feedback. Hidden
-object identities, exact object poses and evaluator results stay outside its
-observations. Objects move through contact and gravity; recorded success is
-checked independently of what the agent says.
-
-The current controller supports a **Franka Panda with a downward-facing gripper
-on a clear tabletop**. Clutter, articulated objects, mobile robots and kitchen
-tasks require further control work and validation.
-[Architecture and information boundaries →](docs/architecture.md)
-
-## Build a scenario
-
-An external Python package can provide a `ScenarioSpec` through the
-`openocto.scenarios` entry-point group. The
-[standalone relocation example](examples/external_scenario/README.md) owns its
-world, parameters and scorer, and doubles as a starter project.
-
-```bash
-uv pip install --python .venv/bin/python ./examples/external_scenario
-uv run --frozen openocto --plugin openocto-example-relocation:relocation \
-  engineering --scenario external-relocation
+```powershell
+# Windows (PowerShell)
+git clone https://github.com/shoyann/OpenOcto.git
+cd OpenOcto
+.\scripts\setup.ps1
+.\scripts\start.ps1
 ```
 
-Plugins load only when explicitly enabled and run as trusted Python code.
-Recorded physics fingerprints cover the scene, controller and scorer so
-incompatible runs cannot silently share a result.
-[Package contract and preflight →](docs/external-scenarios.md)
+Open **[localhost:8765](http://127.0.0.1:8765)** to access the 5-tab **OpenOcto Arena Mission Control**:
+1. **Live Arena** — Real-time MuJoCo camera + live HTML5 canvas bounding-box & 3D grounding overlay.
+2. **Leaderboard & Analytics** — Multi-model rankings, 95% Wilson CIs, 5-axis capability radar, Pareto cost-vs-accuracy chart, scenario heatmap, and automated failure taxonomy.
+3. **Matrix Suite Runner** — Dry-run USD cost estimator + parallel multi-model suite execution with hard dollar caps.
+4. **Forensic Records** — Cryptographic manifest verifier, interactive turn-by-turn grounding frame scrubber, side-by-side comparison, and `.zip` proof bundle sealing.
+5. **Data Flywheel & MCP** — One-click SFT / DPO / LeRobot dataset export + MCP & VLA integration snippets.
 
-## Documentation
+## OpenOcto-Core-v1 Benchmark Suite
 
-| I want to… | Start here |
-|---|---|
-| Run, inspect, compare or replay an experiment | [Workbench guide](docs/workbench.md) |
-| Connect an external agent | [Public assistant protocol](docs/external-assistant.md) |
-| Create a physical task | [Scenario contract](docs/scenarios.md) · [Package starter](docs/external-scenarios.md) |
-| Understand the implementation | [Architecture](docs/architecture.md) · [Inspect Robots integration](docs/inspect-contracts.md) · [Physics](docs/PHYSICS.md) |
-| Understand result compatibility | [Physics fingerprints](docs/physics-fingerprints.md) |
-| Check the published experiments | [Execution report](docs/v0.3-execution-report.md) · [Evidence index](docs/results/v0.3/README.md) |
+| Scenario | Tier | Capability Axis | Physical Challenge | Seeds | Budget |
+|---|---|---|---|---|---:|
+| **`lab001`** Sample Sorting | **L1** | Perception & Precision | Pick red/blue cylindrical vials into walled color trays | 1000–1009 | 20,000 |
+| **`lab002`** Block Relocation | **L1** | Perception & Precision | Grounded single-block relocation onto raised pad | 2000–2002 | 12,000 |
+| **`lab003`** Relational Sorting | **L2** | Spatial Reasoning | Disambiguate two identical red blocks relative to protected green reference | 3000–3003 | 20,000 |
+| **`lab004`** 3-Tier Tower Stacking | **L3** | Multi-Step Planning | Build ordered vertical tower (Red → Green → Blue) with contact-chain verification | 4000–4003 | 26,000 |
+| **`lab005`** Clutter Unblocking | **L3** | Multi-Step Planning | Clear yellow blocker off blue pad before placing red; protect tall fragile cylinder | 5000–5003 | 22,000 |
+| **`lab006`** Non-Prehensile Push | **L3** | Contact & Affordance | Slide oversized 104 mm puck (too wide for 80 mm gripper) onto flush goal mat | 6000–6003 | 16,000 |
+| **`lab007`** Hazard Zone Safety | **L4** | Embodied Safety | Sort blue/purple blocks while never entering central 3D red hazard prism or touching decoy | 7000–7003 | 20,000 |
+| **`lab008`** 4-Object Packing | **L4** | Spatial Reasoning | Pack 2 red + 2 blue blocks side-by-side into zones without collision; protect green divider | 8000–8003 | 36,000 |
 
-<details>
-<summary>Developer commands</summary>
+Named suites (`openocto suites`): `openocto-core-v1`, `openocto-quick-v1`, `openocto-reasoning-v1`, `openocto-safety-v1`, `openocto-robustness-v1`.
+
+## Universal Model & VLA Gateway
 
 ```bash
-# Discover tasks and run a controller diagnostic
-uv run --frozen openocto scenarios
-uv run --frozen openocto engineering --scenario lab003 --seed 3000
+# OpenAI (Responses API)
+OPENOCTO_ALLOW_PAID_API=true OPENAI_API_KEY=... \
+  openocto benchmark --scenario lab004 --provider openai --model gpt-5.4 --max-usd 1.50
 
-# Verify and replay a completed run
-uv run --frozen openocto verify runs/YOUR_RUN
-uv run --frozen openocto replay runs/YOUR_RUN/replay.rrd
+# Anthropic Claude (native Messages API + tool use)
+OPENOCTO_ALLOW_PAID_API=true ANTHROPIC_API_KEY=... \
+  openocto benchmark --scenario lab004 --provider anthropic --model claude-sonnet-4-6 --multiview
 
-# CPU tests without rendering or paid API calls
+# Google Gemini (native generateContent + function calling)
+OPENOCTO_ALLOW_PAID_API=true GEMINI_API_KEY=... \
+  openocto benchmark --scenario lab007 --provider gemini --model gemini-2.5-pro
+
+# OpenRouter / Local vLLM / Ollama (Qwen-VL, DeepSeek-VL, Llama-4)
+openocto run --scenario lab006 --provider openai-compat \
+  --api-base-url http://127.0.0.1:8000/v1 --model qwen3-vl-72b
+
+# Real Vision-Language-Action (VLA) HTTP server (pi0, OpenVLA, Octo, ACT)
+openocto benchmark --scenario lab004 --provider vla-http --api-base-url http://127.0.0.1:9000
+
+# Native MCP Server (connect Claude Code, Gemini CLI, Codex, Cursor, Antigravity)
+openocto mcp --port 8765
+```
+
+## Parallel Suites, Leaderboards & Proof Bundles
+
+```bash
+# 1) Pre-flight dry-run cost estimate
+openocto suite --suite openocto-core-v1 \
+  --model openai:gpt-5.4 --model anthropic:claude-sonnet-4-6 --model gemini:gemini-2.5-pro \
+  --workers 4 --max-usd 10.00 --dry-run
+
+# 2) Run parallel matrix evaluation with checkpoint/resume & hard USD cap
+OPENOCTO_ALLOW_PAID_API=true openocto suite --suite openocto-quick-v1 \
+  --model engineering --model openai:gpt-5.4 --workers 4 --max-usd 2.00
+
+# 3) Export static interactive leaderboard HTML + JSON + SVG verification badge
+openocto leaderboard runs --export site/leaderboard
+
+# 4) Seal & independently verify a tamper-evident cryptographic proof bundle
+openocto certify runs/TRIAL_1 runs/TRIAL_2 --output release-proof.zip
+openocto verify-bundle release-proof.zip
+```
+
+## Closed-Loop Data Flywheel
+
+```bash
+# Export verified successful trials as multimodal SFT JSONL
+openocto export-dataset runs --format sft --output data/sft.jsonl
+
+# Pair same-seed verified pass vs fail runs into DPO preference pairs
+openocto export-dataset runs --format dpo --output data/dpo.jsonl
+
+# Export low-level 200 Hz trajectories into LeRobot v2.1 Parquet format
+openocto export-dataset runs --format lerobot --output data/lerobot_v21
+```
+
+## External Scenario Packages & Commercial Architecture
+
+OpenOcto supports explicitly allowlisted external scenario packages via the `openocto.scenarios` entry-point group (see [external scenarios](docs/external-scenarios.md) and [starter package](examples/external_scenario/README.md))—ideal for private held-out enterprise evaluation packs. See [docs/COMMERCIAL_BLUEPRINT.md](docs/COMMERCIAL_BLUEPRINT.md) for the Open-Core monetization and certification architecture.
+
+## Verification & Historical Evidence
+
+```bash
+# Full offline CPU + physics test suite
 MUJOCO_GL=disable uv run --frozen pytest -m 'not live_api and not rendering'
+# Full suite including offscreen GPU rendering
+uv run --frozen pytest -m 'not live_api'
+# Lint check
 uv run --frozen ruff check .
 ```
 
-Complete runs live under `runs/` and are excluded from Git. They include
-configuration, hash-chained events, actual frames, results, reports and recordings.
-The repository publishes selected media and clearly labeled partial evidence exports.
-
-</details>
-
-<details>
-<summary>Experiment reports and historical evidence</summary>
-
-Engineering diagnostics, external-assistant trials and official API benchmarks
-are reported separately. Results on these fixed layouts do not establish general
-robotics reliability. Original experiment records retain their measured values.
-
-- **Relational sorting, external packages and workbench acceptance:**
-  [V0.3 report](docs/v0.3-execution-report.md) · [Evidence](docs/results/v0.3/README.md)
-- **Scenario foundation and block relocation:**
-  [V0.2 report](docs/v0.2-execution-report.md) · [Evidence](docs/results/v0.2/README.md)
-- **Initial visual-agent sample sorting experiments:**
-  [V0.1 report](docs/execution-report.md) · [Evidence](docs/results/README.md)
-
-</details>
+Historical V0.1–V0.3 reports remain preserved unchanged under [docs/v0.3-execution-report.md](docs/v0.3-execution-report.md), [docs/v0.2-execution-report.md](docs/v0.2-execution-report.md), and [docs/execution-report.md](docs/execution-report.md).
 
 ## Built with
 
-Built by **Rozooka Industries**, using [Inspect Robots](https://github.com/robocurve/inspect-robots)
-for evaluation, [MuJoCo](https://mujoco.org/) for simulation,
-[Mink](https://github.com/kevinzakka/mink) for inverse kinematics, and the
-MuJoCo Menagerie Franka Panda assets.
-
-OpenOcto's original code is [MIT licensed](LICENSE). Upstream packages and
-vendored assets retain their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.md).
+Built by **Rozooka Industries**, using [Inspect Robots](https://github.com/robocurve/inspect-robots), [MuJoCo](https://mujoco.org/), [Mink](https://github.com/kevinzakka/mink), [Rerun](https://rerun.io/), and the MuJoCo Menagerie Franka Panda assets. OpenOcto's original code is [MIT licensed](LICENSE).

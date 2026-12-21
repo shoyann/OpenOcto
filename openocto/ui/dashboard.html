@@ -2,78 +2,424 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>OpenOcto · Scenarios</title>
+  <title>OpenOcto Arena · Embodied LLM Benchmark Infrastructure</title>
   <style>
-    :root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#d9e4eb;background:#101820;font-size:14px;color-scheme:dark}
-    *{box-sizing:border-box}body{margin:0}header{display:flex;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid #34434e;background:#17232d}
-    h1{margin:0;font-size:24px;letter-spacing:-.7px}h1 small{font-size:13px;letter-spacing:.12em;color:#8aa7b9;margin-left:15px}h2{font-size:16px;margin:0 0 18px}p{line-height:1.55}button,input,textarea,select{font:inherit}button{border:1px solid #496271;background:#253b49;color:#ecf3f7;border-radius:5px;padding:10px 14px;cursor:pointer}button:hover:not(:disabled){background:#345469}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#287f7e;border-color:#46a9a3}.danger{border-color:#99605a;color:#ffbcb1}main{display:grid;grid-template-columns:minmax(420px,1fr) 390px;gap:20px;padding:24px;max-width:1700px;margin:auto}.panel{background:#17232d;border:1px solid #34434e;border-radius:7px;padding:20px}.view{position:relative;min-height:320px;background:#0c1116;display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;border-radius:4px}.view img{width:100%;height:100%;object-fit:contain}.view .empty{color:#8099a9;text-align:center;padding:40px}.bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 16px}.badge{display:inline-block;border:1px solid #496271;color:#99bdca;padding:4px 9px;border-radius:4px;font-size:12px}.status{font-family:ui-monospace,monospace;color:#a9d8cd}.hint{color:#8da8b9;font-size:12px;line-height:1.5}.form-row{margin-bottom:16px}label{display:block;color:#adbeca;margin-bottom:7px;font-size:12px}input,select,textarea{width:100%;padding:10px 11px;background:#0e1922;border:1px solid #3c5363;border-radius:4px;color:#e2edf2}textarea{min-height:110px;resize:vertical;line-height:1.5}input[type=checkbox]{width:auto;vertical-align:middle;margin-right:7px}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{flex:1}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.metric{padding:13px;background:#0e1922;border-radius:4px}.metric span{display:block;color:#88a1b2;font-size:11px;margin-bottom:7px}.metric strong{font-size:18px;font-weight:500;font-family:ui-monospace,monospace}.notes{height:290px;overflow:auto;background:#0e1922;border-radius:4px;padding:12px}.note{padding:10px 0;border-bottom:1px solid #273b49}.note:first-child{padding-top:0}.note b{font-size:12px;color:#8bc2cd}.note pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,monospace;margin:6px 0;color:#c8d9e2}.full{grid-column:1/-1}table{width:100%;border-collapse:collapse}th,td{font-size:12px;padding:12px;border-bottom:1px solid #34434e;text-align:left}th{color:#8da8b9;font-weight:500}a{color:#87d8d4}.notice{background:#3a3020;border:1px solid #695335;border-radius:4px;padding:10px 12px;color:#e8cd98;line-height:1.5;margin:14px 0;font-size:12px}#error{display:none;background:#4b2829;border:1px solid #905259;color:#ffd3d3;padding:12px;margin-bottom:16px;border-radius:4px}.budget{height:5px;background:#30424e;border-radius:3px;margin-top:10px;overflow:hidden}.budget div{height:100%;width:0;background:#63aea8}footer{padding:0 28px 24px;color:#748e9f;font-size:11px}.results{margin-top:15px;color:#b7d2dc;overflow-wrap:anywhere}.count{font-size:12px;color:#8da8b9}@media(max-width:1000px){main{grid-template-columns:1fr}.full{grid-column:auto}.metrics{grid-template-columns:repeat(3,1fr)}header{padding:18px}h1 small{display:block;margin:6px 0 0}.view{min-height:240px}.table-scroll{overflow-x:auto}}
-    .facts{margin:0 0 18px;padding:10px 12px;background:#0e1922;border-radius:4px}.facts p{margin:6px 0}.facts ul{padding-left:18px}.details-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,monospace}.artifact-links{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}.inspection-video{width:min(640px,100%);max-height:420px;background:#0c1116}.comparison th:first-child{min-width:150px}.comparison td{vertical-align:top;overflow-wrap:anywhere;max-width:350px}code{overflow-wrap:anywhere}details>summary{cursor:pointer;color:#99bdca;margin:10px 0}[hidden]{display:none!important}
+    :root{
+      --bg:#0b1218;--panel:#131f2a;--panel2:#0e1720;--border:#263948;--border2:#375165;
+      --text:#dde8ef;--muted:#88a4b6;--accent:#2ec4b6;--accent2:#5eead4;--warn:#eab308;--danger:#f87171;--ok:#34d399;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);font-size:14px;color-scheme:dark;
+    }
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0%,#142636 0%,var(--bg) 52%)}
+    header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:16px 26px;border-bottom:1px solid var(--border);background:rgba(16,27,37,.92);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+    .brand{display:flex;align-items:baseline;gap:12px}
+    h1{margin:0;font-size:22px;letter-spacing:-.6px;font-weight:700}
+    h1 small{font-size:11px;letter-spacing:.14em;color:var(--accent2);font-weight:600;border:1px solid #1e5753;background:#103433;padding:3px 8px;border-radius:999px;vertical-align:middle}
+    h2{font-size:15px;margin:0 0 14px;font-weight:600;color:#eef6fa}
+    h3{font-size:13px;margin:14px 0 8px;color:var(--accent2);text-transform:uppercase;letter-spacing:.08em}
+    p{line-height:1.55}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap}
+    .tab{border:1px solid var(--border);background:var(--panel2);color:var(--muted);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:500;transition:.15s}
+    .tab:hover{color:var(--text);border-color:var(--border2)}
+    .tab.active{background:#143a3d;border-color:var(--accent);color:#b9faf2}
+    .header-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .badge{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border2);color:#a9cad9;background:var(--panel2);padding:4px 9px;border-radius:999px;font-size:11px;font-weight:500}
+    .badge.ok{border-color:#1f6e54;background:#0e2e24;color:var(--ok)}
+    .badge.tier{border-color:#2d5672;background:#10293b;color:#7dd3fc}
+    button,input,textarea,select{font:inherit}
+    button{border:1px solid var(--border2);background:#1b303f;color:#ecf3f7;border-radius:6px;padding:9px 13px;cursor:pointer;transition:.15s}
+    button:hover:not(:disabled){background:#274559}button:disabled{opacity:.42;cursor:not-allowed}
+    .primary{background:linear-gradient(135deg,#1f8a84,#146c72);border-color:#3ec3ba;font-weight:600}
+    .primary:hover:not(:disabled){background:linear-gradient(135deg,#25a099,#198289)}
+    .danger{border-color:#8f4646;color:#ffc4c4;background:#2e1719}
+    .wrap{max-width:1720px;margin:auto;padding:20px 24px}
+    .grid-arena{display:grid;grid-template-columns:minmax(440px,1.25fr) 410px;gap:20px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+    .view{position:relative;min-height:320px;background:#080d12;display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;border-radius:7px;border:1px solid #1d2e3b}
+    .view img{width:100%;height:100%;object-fit:contain;display:block}
+    .view canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .view .empty{color:#8099a9;text-align:center;padding:40px}
+    .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+    .status{font-family:ui-monospace,monospace;color:var(--accent2);font-size:12px;padding:4px 9px;background:#0e252a;border:1px solid #1e5258;border-radius:5px}
+    .hint{color:var(--muted);font-size:12px;line-height:1.5}
+    .form-row{margin-bottom:13px}
+    label{display:block;color:#b2c7d4;margin-bottom:5px;font-size:12px;font-weight:500}
+    input,select,textarea{width:100%;padding:8px 10px;background:var(--panel2);border:1px solid #2e4556;border-radius:6px;color:#e5f0f5}
+    textarea{min-height:84px;resize:vertical;line-height:1.5}
+    input[type=checkbox]{width:auto;vertical-align:middle;margin-right:7px}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{flex:1}
+    .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+    .metric{padding:11px 12px;background:var(--panel2);border:1px solid #1f313f;border-radius:7px}
+    .metric span{display:block;color:#7f9db0;font-size:10px;letter-spacing:.08em;margin-bottom:5px}
+    .metric strong{font-size:16px;font-weight:600;font-family:ui-monospace,monospace}
+    .notes{height:240px;overflow:auto;background:var(--panel2);border:1px solid #1f313f;border-radius:6px;padding:10px}
+    .note{padding:8px 0;border-bottom:1px solid #1f3240}.note:first-child{padding-top:0}
+    .note b{font-size:11px;color:var(--accent2);text-transform:uppercase}.note pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11.5px/1.5 ui-monospace,monospace;margin:4px 0;color:#c8d9e2}
+    .full{grid-column:1/-1}
+    table{width:100%;border-collapse:collapse}
+    th,td{font-size:12px;padding:10px 11px;border-bottom:1px solid #223442;text-align:left}
+    th{color:var(--muted);font-weight:600;background:#101b24}
+    a{color:#7ee3dc}
+    .notice{background:#2d2515;border:1px solid #664f25;border-radius:6px;padding:10px 12px;color:#ebd39b;line-height:1.5;margin:12px 0;font-size:12px}
+    .notice.ok{background:#102b24;border-color:#206d55;color:#a7f3d0}
+    #error{display:none;background:#451f22;border:1px solid #90494f;color:#ffd5d5;padding:10px 12px;margin-bottom:14px;border-radius:6px;font-size:12px}
+    .budget{height:6px;background:#20313d;border-radius:999px;margin-top:10px;overflow:hidden}.budget div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#38bdf8);transition:width .25s}
+    .results{margin-top:12px;color:#bde0ea;overflow-wrap:anywhere;font-size:13px}
+    .count{font-size:12px;color:var(--muted)}
+    .facts{margin:0 0 14px;padding:10px 12px;background:var(--panel2);border:1px solid #1f313f;border-radius:6px}
+    .facts p{margin:4px 0}.facts ul{padding-left:18px;margin:4px 0}
+    .details-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,monospace;background:var(--panel2);padding:12px;border-radius:6px;border:1px solid #1f313f;max-height:360px;overflow:auto}
+    .artifact-links{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+    .inspection-video{width:min(640px,100%);max-height:400px;background:#080d12;border-radius:6px}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;margin-right:5px}
+    .pill.pass{background:#123c31;color:#6ee7b7}.pill.fail{background:#451f22;color:#fca5a5}.pill.pareto{background:#133d4b;color:#7dd3fc}.pill.tag{background:#2d2515;color:#fde68a}
+    .ci-bar{display:inline-block;width:72px;height:8px;background:#1e303e;border-radius:4px;position:relative;vertical-align:middle;margin-left:6px}
+    .ci-bar span{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:4px}
+    .heat-cell{text-align:center;font-family:ui-monospace,monospace;font-weight:600;border-radius:4px}
+    .scrubber-grid{display:grid;grid-template-columns:minmax(320px,1fr) 360px;gap:16px;margin:14px 0}
+    .turn-item{padding:8px 10px;border:1px solid #223544;background:var(--panel2);border-radius:6px;margin-bottom:6px;cursor:pointer;font-size:12px}
+    .turn-item:hover,.turn-item.active{border-color:var(--accent);background:#122c33}
+    .chart-box{background:var(--panel2);border:1px solid #1f313f;border-radius:8px;padding:14px;display:flex;flex-direction:column;align-items:center}
+    .table-scroll{overflow-x:auto}
+    details>summary{cursor:pointer;color:var(--accent2);margin:8px 0}
+    footer{padding:12px 26px 26px;color:#6c8798;font-size:11px;text-align:center}
+    [hidden]{display:none!important}
+    @media(max-width:1080px){.grid-arena,.grid-2,.grid-3,.scrubber-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-<header><h1>OpenOcto <small>ROZOOKA INDUSTRIES</small></h1><div><span class="badge" id="scenario-badge">Loading scenario…</span></div></header>
-<main>
-  <section class="panel">
-    <div class="bar"><h2 style="margin:0">Simulation camera</h2><span class="status" id="state" aria-live="polite">Connecting…</span></div>
-    <p class="hint" id="trial-progress">Seed 1000 · Current trial measurements</p>
-    <p class="hint" id="external-progress" hidden></p>
-    <div class="view"><div class="empty" id="empty">No simulator frame recorded yet.<br><span class="hint">Start an engineering test or a live experiment.</span></div><img id="frame" alt="Current RGB observation from the physical simulator" hidden></div>
-    <p class="hint">Real MuJoCo camera frames. Enable the native 3D viewer to orbit and inspect the running scene. Simulation can pause while GPT responds.</p>
-    <div class="metrics">
-      <div class="metric"><span>CONTROL STEPS</span><strong id="steps">0</strong></div>
-      <div class="metric"><span>GPT API CALLS</span><strong id="calls">0</strong></div>
-      <div class="metric"><span>SIMULATION TIME</span><strong id="sim">0.0 s</strong></div>
-      <div class="metric"><span>WALL TIME</span><strong id="wall">0.0 s</strong></div>
-      <div class="metric"><span>GPT API LATENCY · TOTAL</span><strong id="latency">0.0 s</strong></div>
-      <div class="metric"><span>BACKEND</span><strong id="backend">MuJoCo</strong></div>
+<header>
+  <div class="brand">
+    <h1>OpenOcto <small>ARENA v1.0</small></h1>
+    <span class="badge" id="scenario-badge">Loading scenario…</span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="arena">Live Arena</button>
+    <button class="tab" data-tab="leaderboard">Leaderboard &amp; Analytics</button>
+    <button class="tab" data-tab="suite">Matrix Suite Runner</button>
+    <button class="tab" data-tab="inspector">Forensic Records</button>
+    <button class="tab" data-tab="flywheel">Data Flywheel &amp; MCP</button>
+  </nav>
+  <div class="header-meta" id="provider-pills"></div>
+</header>
+
+<div class="wrap">
+  <div id="error" role="alert"></div>
+
+  <!-- TAB 1: LIVE ARENA -->
+  <section id="tab-arena" class="grid-arena">
+    <section class="panel">
+      <div class="bar">
+        <h2 style="margin:0">Simulation Camera &amp; Grounding Overlay</h2>
+        <span class="status" id="state" aria-live="polite">Connecting…</span>
+      </div>
+      <p class="hint" id="trial-progress">Seed 1000 · Current trial measurements</p>
+      <p class="hint" id="external-progress" hidden></p>
+      <div class="view">
+        <div class="empty" id="empty">No simulator frame recorded yet.<br><span class="hint">Start an engineering test or a live model experiment.</span></div>
+        <img id="frame" alt="Current RGB observation from the physical simulator" hidden>
+        <canvas id="grounding-canvas" width="640" height="480"></canvas>
+      </div>
+      <p class="hint">Real MuJoCo contact physics frames. Predicted visual targets (bbox + point + 3D world XYZ) render live on the canvas overlay.</p>
+      <div class="metrics">
+        <div class="metric"><span>CONTROL STEPS</span><strong id="steps">0</strong></div>
+        <div class="metric"><span>MODEL API CALLS</span><strong id="calls">0</strong></div>
+        <div class="metric"><span>SIMULATION TIME</span><strong id="sim">0.0 s</strong></div>
+        <div class="metric"><span>WALL TIME</span><strong id="wall">0.0 s</strong></div>
+        <div class="metric"><span>INFERENCE LATENCY</span><strong id="latency">0.0 s</strong></div>
+        <div class="metric"><span>EST. COST / BACKEND</span><strong id="cost-backend">$0.0000 · MuJoCo</strong></div>
+      </div>
+      <span id="backend" hidden>MuJoCo</span>
+      <div class="budget" title="Measured physics control-step budget consumed"><div id="budget"></div></div>
+      <p class="hint" id="budget-label">Physics step budget</p>
+      <div class="results" id="result" aria-live="polite"></div>
+    </section>
+
+    <aside class="panel">
+      <h2>Experiment Controls</h2>
+      <div class="form-row"><label for="scenario">Scenario (L1–L4 Embodied Suite)</label><select id="scenario"></select></div>
+      <div class="facts hint" id="scenario-facts" aria-live="polite">Loading scenario requirements…</div>
+      <div class="split">
+        <div class="form-row">
+          <label for="mode">Run type</label>
+          <select id="mode">
+            <option value="engineering">Engineering · reference</option>
+            <option value="assistant">External assistant / MCP</option>
+            <option value="benchmark">Benchmark · fixed seeds</option>
+            <option value="sandbox">Sandbox · custom task</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="provider">Model Provider</label>
+          <select id="provider">
+            <option value="auto">Auto-detect</option>
+            <option value="openai">OpenAI (Responses)</option>
+            <option value="openai-chat">OpenAI (Chat)</option>
+            <option value="anthropic">Anthropic (Claude)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="openai-compat">OpenAI-Compat (vLLM/Ollama)</option>
+            <option value="vla-http">VLA HTTP Policy Server</option>
+          </select>
+        </div>
+      </div>
+      <div class="split">
+        <div class="form-row"><label for="seed">Seed</label><input id="seed" type="number" value="1000" min="0" step="1"></div>
+        <div class="form-row"><label for="model" id="model-label">Model / Endpoint</label><input id="model" type="text" placeholder="e.g. gpt-5.4, claude-sonnet-4-6, gemini-2.5-pro"></div>
+      </div>
+      <div class="split">
+        <div class="form-row">
+          <label for="perturbation">Perturbation Profile</label>
+          <select id="perturbation">
+            <option value="nominal">Nominal (official)</option>
+            <option value="lighting_shift">Lighting Shift</option>
+            <option value="physics_drift">Physics Drift (mass/friction)</option>
+            <option value="camera_jitter">Camera Jitter</option>
+            <option value="stress_test">Combined Stress Test</option>
+          </select>
+        </div>
+        <div class="form-row"><label for="max-usd">Hard USD Budget Cap ($)</label><input id="max-usd" type="number" min="0.01" step="0.10" placeholder="Optional e.g. 1.50"></div>
+      </div>
+      <div class="form-row" id="base-url-row" hidden><label for="api-base-url">Custom API / VLA Base URL</label><input id="api-base-url" type="text" placeholder="http://127.0.0.1:8000/v1 or http://127.0.0.1:9000"></div>
+      <div class="form-row" id="operator-row" hidden><label for="operator">External operator model label (launch declaration)</label><input id="operator" type="text" maxlength="120" placeholder="e.g. claude-opus-4-6-mcp"><p class="hint">Recorded label, not an API-attested model identity.</p></div>
+      <div class="form-row"><label for="instruction">Task instruction</label><textarea id="instruction" readonly></textarea></div>
+      <div class="split">
+        <div class="form-row"><label><input type="checkbox" id="viewer">Native 3D Viewer</label></div>
+        <div class="form-row"><label><input type="checkbox" id="multiview">Multi-Camera Views</label></div>
+      </div>
+      <div class="notice" id="mode-notice">Engineering tests validate physics and control. They do not count as model benchmark results.</div>
+      <p class="hint" id="api-status">Checking API configuration…</p>
+      <div class="actions"><button class="primary" id="start">Start trial</button><button id="batch" disabled>Run fixed seeds</button></div>
+      <div class="actions" style="margin-top:8px"><button id="pause" disabled>Pause</button><button class="danger" id="cancel" disabled>Cancel</button><button id="reset">Reset</button></div>
+      <h3 style="margin-top:18px">Live Action Notes &amp; Grounding</h3>
+      <div class="notes" id="notes"><p class="hint">No actions yet.</p></div>
+    </aside>
+  </section>
+
+  <!-- TAB 2: LEADERBOARD & ANALYTICS -->
+  <section id="tab-leaderboard" hidden>
+    <div class="panel" style="margin-bottom:20px">
+      <div class="bar">
+        <div>
+          <h2 style="margin:0">OpenOcto Verified Multi-Model Leaderboard</h2>
+          <p class="hint" id="lb-meta" style="margin:4px 0 0">Cryptographically verified physical trials · 95% Wilson CIs · Independent MuJoCo scorers</p>
+        </div>
+        <div class="actions" style="flex:0 0 auto">
+          <label style="display:flex;align-items:center;margin:0 8px 0 0"><input type="checkbox" id="lb-include-eng" checked>Include Engineering Ref</label>
+          <button id="lb-refresh">Refresh</button>
+          <button class="primary" id="lb-export">Export Static HTML + SVG Badge</button>
+        </div>
+      </div>
+      <div id="lb-export-out"></div>
+      <div id="lb-warnings"></div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Rank</th><th>Model / Operator</th><th>Composite</th><th>Strict Pass (95% CI)</th><th>Milestone Progress</th><th>Embodied Safety</th><th>Trials</th><th>Mean Steps</th><th>Est. $/Trial</th><th>$/Success</th></tr>
+          </thead>
+          <tbody id="lb-body"><tr><td colspan="10">Loading verified trials…</td></tr></tbody>
+        </table>
+      </div>
     </div>
-    <div class="budget" title="Measured physics control-step budget consumed"><div id="budget"></div></div>
-    <p class="hint" id="budget-label">Physics step budget</p>
-    <div class="results" id="result" aria-live="polite"></div>
+
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="panel chart-box">
+        <div class="bar" style="width:100%"><h2 style="margin:0">5-Axis Embodied Capability Radar</h2><span class="hint">Top 3 Ranked Actors</span></div>
+        <div id="radar-chart" style="width:100%;display:grid;place-items:center"></div>
+      </div>
+      <div class="panel chart-box">
+        <div class="bar" style="width:100%"><h2 style="margin:0">Cost vs. Pass-Rate Pareto Frontier</h2><span class="hint">Lower-right = cheaper &amp; stronger</span></div>
+        <div id="pareto-chart" style="width:100%;display:grid;place-items:center"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Model × Scenario Pass-Rate Matrix</h2>
+        <div class="table-scroll" id="heatmap-box"><p class="hint">Run trials across scenarios to populate heatmap.</p></div>
+      </div>
+      <div class="panel">
+        <h2>Automated Failure Taxonomy &amp; Significance</h2>
+        <div id="failure-box"><p class="hint">No failures recorded yet.</p></div>
+        <h3>Matched-Seed Pairwise McNemar Tests</h3>
+        <div id="sig-box"><p class="hint">Need 2+ actors evaluated on matching scenario + seed.</p></div>
+      </div>
+    </div>
   </section>
-  <aside class="panel">
-    <h2>Experiment controls</h2>
-    <div id="error" role="alert"></div>
-    <div class="form-row"><label for="scenario">Scenario</label><select id="scenario"></select></div>
-    <div class="facts hint" id="scenario-facts" aria-live="polite">Loading scenario requirements…</div>
-    <div class="form-row"><label for="mode">Run type</label><select id="mode"><option value="engineering">Engineering · deterministic controller</option><option value="assistant">External assistant · bridge operator</option><option value="benchmark">Benchmark · live GPT task</option><option value="sandbox">Sandbox · exploratory instruction</option></select></div>
-    <div class="split"><div class="form-row"><label for="seed">Seed</label><input id="seed" type="number" value="1000" min="0" step="1"></div><div class="form-row"><label for="model" id="model-label">GPT API model</label><input id="model" type="text" placeholder="OPENOCTO_MODEL"></div></div>
-    <div class="form-row" id="operator-row" hidden><label for="operator">External operator model label (launch declaration)</label><input id="operator" type="text" maxlength="120" placeholder="e.g. gpt-6-astra"><p class="hint">A recorded label, not an API-attested model identity.</p></div>
-    <div class="form-row"><label for="instruction">Task instruction</label><textarea id="instruction" readonly></textarea></div>
-    <div class="form-row"><label><input type="checkbox" id="viewer">Open native MuJoCo 3D viewer (desktop required)</label></div>
-    <div class="notice" id="mode-notice">Engineering tests validate physics and control. They do not count as GPT autonomy or benchmark results.</div>
-    <p class="hint" id="api-status">Checking API configuration…</p>
-    <div class="actions"><button class="primary" id="start">Start trial</button><button id="batch" disabled>Run fixed seeds</button></div>
-    <div class="actions" style="margin-top:8px"><button id="pause" disabled>Pause</button><button class="danger" id="cancel" disabled>Cancel</button><button id="reset">Reset</button></div>
-    <p class="hint">Pause and cancel stop control at a runtime checkpoint. An in-flight GPT request may take up to the configured API timeout to return. Credentials are loaded only from the local environment.</p>
-    <h2 style="margin-top:26px">Action notes &amp; tools</h2>
-    <div class="notes" id="notes"><p class="hint">No actions yet.</p></div>
-    <p class="hint">Only available short explanations and tool calls appear here.</p>
-  </aside>
-  <section class="panel full">
-    <div class="bar"><h2 style="margin:0">Experiment records</h2><span class="count" id="record-count">Loading…</span></div>
-    <p class="hint">Recorded outcomes below are unchecked until you inspect or compare them. Select 2–4 individual trials for a read-only comparison. Derived batch reports are separate from trial evidence.</p>
-    <div class="actions"><button id="compare" disabled>Compare selected (0)</button><button id="clear-selection">Clear selection</button></div>
-    <div class="table-scroll"><table><thead><tr><th>Select</th><th>Run</th><th>Scenario</th><th>Mode</th><th>Decision source</th><th>Seed</th><th>Recorded status</th><th>Recorded success</th><th>Artifacts / verification</th></tr></thead><tbody id="records"></tbody></table></div>
+
+  <!-- TAB 3: MATRIX SUITE RUNNER -->
+  <section id="tab-suite" hidden>
+    <div class="grid-arena">
+      <div class="panel">
+        <h2>Parallel Multi-Model Matrix Suite Launcher</h2>
+        <p class="hint">Evaluate multiple models across tiered L1–L4 scenarios and perturbation profiles with parallel workers, automatic resume checkpointing, and a hard USD circuit breaker.</p>
+        <div class="form-row"><label for="suite-select">Official Benchmark Suite</label><select id="suite-select"></select></div>
+        <div class="facts hint" id="suite-desc">Loading suite catalog…</div>
+        <div class="form-row">
+          <label for="suite-models">Model Lineup (one per line: <code>engineering</code>, <code>openai:gpt-5.4</code>, <code>anthropic:claude-sonnet-4-6</code>, <code>gemini:gemini-2.5-pro</code>, <code>openrouter:...</code>)</label>
+          <textarea id="suite-models">engineering</textarea>
+        </div>
+        <div class="grid-3">
+          <div class="form-row"><label for="suite-workers">Parallel Workers</label><input id="suite-workers" type="number" min="1" max="8" value="2"></div>
+          <div class="form-row"><label for="suite-seeds">Seeds / Scenario (optional cap)</label><input id="suite-seeds" type="number" min="1" max="10" placeholder="Suite default"></div>
+          <div class="form-row"><label for="suite-max-usd">Suite Hard USD Cap ($)</label><input id="suite-max-usd" type="number" min="0.05" step="0.50" placeholder="e.g. 5.00"></div>
+        </div>
+        <div class="actions">
+          <button id="suite-estimate-btn">Estimate Cost (Dry Run)</button>
+          <button class="primary" id="suite-start-btn">Launch Parallel Suite</button>
+          <button class="danger" id="suite-cancel-btn" disabled>Cancel Suite</button>
+        </div>
+        <div id="suite-estimate-out" style="margin-top:14px"></div>
+      </div>
+      <div class="panel">
+        <div class="bar"><h2 style="margin:0">Live Suite Progress</h2><span class="status" id="suite-state">idle</span></div>
+        <div class="budget"><div id="suite-progress-bar"></div></div>
+        <p class="hint" id="suite-progress-label">0 / 0 trials completed · $0.0000 spent</p>
+        <h3>Completed Trial Slots</h3>
+        <div class="notes" id="suite-events" style="height:360px"><p class="hint">No active suite job.</p></div>
+      </div>
+    </div>
   </section>
-  <section class="panel full" id="inspection" hidden aria-live="polite"><h2 id="inspection-title">Experiment detail</h2><div id="inspection-body"></div></section>
-  <section class="panel full" id="comparison" hidden aria-live="polite"><h2>Read-only trial comparison</h2><div id="comparison-body"></div></section>
-</main>
-<footer>OpenOcto V0.3 · Local embodied AI laboratory · Independent scoring, recorded provenance and explicit compatibility checks.</footer>
+
+  <!-- TAB 4: FORENSIC RECORDS & VISUAL GROUNDING INSPECTOR -->
+  <section id="tab-inspector" hidden>
+    <section class="panel" style="margin-bottom:20px">
+      <div class="bar"><h2 style="margin:0">Experiment Records &amp; Cryptographic Verification</h2><span class="count" id="record-count">Loading…</span></div>
+      <p class="hint">Select 2–4 trials to compare side-by-side under strict physics compatibility gates, or select 1+ verified trials to seal into a tamper-evident <code>.zip</code> proof bundle.</p>
+      <div class="actions" style="margin-bottom:12px">
+        <button id="compare" disabled>Compare selected (0)</button>
+        <button class="primary" id="certify-btn" disabled>Seal Verified Proof Bundle (.zip)</button>
+        <button id="clear-selection">Clear selection</button>
+      </div>
+      <div id="bundle-out"></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Select</th><th>Run</th><th>Scenario</th><th>Mode</th><th>Decision source</th><th>Seed</th><th>Recorded status</th><th>Recorded success</th><th>Artifacts / verification</th></tr></thead>
+          <tbody id="records"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="inspection" hidden aria-live="polite" style="margin-bottom:20px">
+      <h2 id="inspection-title">Experiment Detail</h2>
+      <div id="inspection-body"></div>
+    </section>
+
+    <section class="panel" id="comparison" hidden aria-live="polite">
+      <h2>Read-Only Trial Comparison</h2>
+      <div id="comparison-body"></div>
+    </section>
+  </section>
+
+  <!-- TAB 5: DATA FLYWHEEL & MCP -->
+  <section id="tab-flywheel" hidden>
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Closed-Loop Embodied Data Flywheel</h2>
+        <p class="hint">Convert verified OpenOcto runs directly into fine-tuning datasets with cryptographic physics provenance sealed into every sample.</p>
+        <div class="actions" style="margin:14px 0">
+          <button class="primary" data-export="sft">Export SFT JSONL (Success Trajectories)</button>
+          <button class="primary" data-export="dpo">Export DPO Pairs (Same-Seed Pass vs Fail)</button>
+          <button class="primary" data-export="lerobot">Export LeRobot v2.1 Parquet</button>
+        </div>
+        <div id="dataset-out"></div>
+        <h3>CLI Equivalents</h3>
+        <pre class="details-pre">openocto export-dataset runs --format sft --output data/sft.jsonl
+openocto export-dataset runs --format dpo --output data/dpo.jsonl
+openocto export-dataset runs --format lerobot --output data/lerobot_v21
+openocto certify runs/TRIAL_A runs/TRIAL_B --output proof.zip
+openocto verify-bundle proof.zip</pre>
+      </div>
+      <div class="panel">
+        <h2>Universal MCP Agent &amp; VLA Policy Gateway</h2>
+        <p class="hint">Connect Claude Code, Gemini CLI, Codex, Antigravity, or any custom MCP agent directly to this loopback arena with native PNG vision frames and strict anti-leakage boundaries.</p>
+        <h3>MCP Server Configuration (JSON)</h3>
+        <pre class="details-pre">{
+  "mcpServers": {
+    "openocto": {
+      "command": "openocto",
+      "args": ["mcp", "--port", "8765"]
+    }
+  }
+}</pre>
+        <h3>VLA HTTP Server Contract (pi0 / OpenVLA / Octo / ACT)</h3>
+        <pre class="details-pre">openocto benchmark --scenario lab004 --provider vla-http --api-base-url http://127.0.0.1:9000
+# POST /act receives {images: {rgb: base64}, robot: {joint_pos, eef_pos, gripper}, instruction}
+# Returns {"mode": "action_chunk", "actions": [[x,y,z,grip], ...]} OR {"mode": "visual_skill", ...}</pre>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>OpenOcto Arena v1.0 · Verifiable LLM + Robot Arm Benchmark Infrastructure · MuJoCo Contact Physics · Cryptographic Provenance · Closed-Loop Data Flywheel</footer>
+
 <script>
   const $=id=>document.getElementById(id);
-  let catalog=[], lastFrame=-1, current={}, noteSignature='', polling=false, scenarioPending=false;
+  let catalog=[], suitesCatalog=[], lastFrame=-1, current={}, noteSignature='', polling=false, scenarioPending=false;
   const selection=new Set();
   const selectedScenario=()=>catalog.find(s=>s.id===$('scenario').value);
   const showError=message=>{$('error').textContent=message;$('error').style.display=message?'block':'none'};
-  async function api(path,options={}){const response=await fetch(path,{...options,headers:{'Content-Type':'application/json',...options.headers}});let value;try{value=await response.json()}catch{value={detail:response.statusText}}if(!response.ok)throw Error(typeof value.detail==='string'?value.detail:JSON.stringify(value.detail));return value}
+  async function api(path,options={}){
+    const response=await fetch(path,{...options,headers:{'Content-Type':'application/json',...options.headers}});
+    let value;try{value=await response.json()}catch{value={detail:response.statusText}}
+    if(!response.ok)throw Error(typeof value.detail==='string'?value.detail:JSON.stringify(value.detail));
+    return value;
+  }
   function element(tag,text,className){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node}
+
+  // Tab navigation
+  document.querySelectorAll('.tab').forEach(btn=>{
+    btn.onclick=()=>{
+      document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const target=btn.dataset.tab;
+      ['arena','leaderboard','suite','inspector','flywheel'].forEach(t=>$('tab-'+t).hidden=t!==target);
+      if(target==='leaderboard') loadLeaderboard();
+      if(target==='inspector') records();
+    };
+  });
+
+  // Grounding overlay drawing on HTML5 canvas
+  function drawGroundingOverlay(canvas, grounding){
+    const ctx=canvas.getContext('2d');
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(!grounding||!grounding.target) return;
+    const {bbox,point}=grounding.target;
+    const W=canvas.width, H=canvas.height;
+    if(Array.isArray(bbox)&&bbox.length===4){
+      const x=bbox[0]*W, y=bbox[1]*H, w=(bbox[2]-bbox[0])*W, h=(bbox[3]-bbox[1])*H;
+      ctx.strokeStyle='#2ec4b6'; ctx.lineWidth=2.5;
+      ctx.strokeRect(x,y,w,h);
+      ctx.fillStyle='rgba(46,196,182,0.14)'; ctx.fillRect(x,y,w,h);
+    }
+    if(Array.isArray(point)&&point.length===2){
+      const px=point[0]*W, py=point[1]*H;
+      ctx.strokeStyle='#facc15'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(px-10,py); ctx.lineTo(px+10,py); ctx.moveTo(px,py-10); ctx.lineTo(px,py+10); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px,py,4,0,Math.PI*2); ctx.fillStyle='#facc15'; ctx.fill();
+      const xyz=grounding.estimated_world_position;
+      const conf=grounding.confidence!=null?(grounding.confidence*100).toFixed(0)+'%':'';
+      const label=xyz?`3D [${xyz.map(v=>Number(v).toFixed(3)).join(', ')}] ${conf}`:`target ${conf}`;
+      ctx.font='12px ui-monospace,monospace';
+      const tw=ctx.measureText(label).width+12;
+      const lx=Math.min(Math.max(4,px+8),W-tw-4), ly=Math.max(20,py-10);
+      ctx.fillStyle='rgba(8,14,20,0.86)'; ctx.fillRect(lx,ly-14,tw,19);
+      ctx.fillStyle='#7ee3dc'; ctx.fillText(label,lx+6,ly);
+    }
+  }
+
   function facts(){
     const scenario=selectedScenario(),box=$('scenario-facts');box.replaceChildren();if(!scenario)return;
-    box.append(element('p',scenario.description),element('p',`${scenario.id} · ${scenario.revision} · ${scenario.robot} · ${scenario.backend}`),
-      element('p',`${scenario.control_step_budget} physics steps · ${scenario.physics_dt} s timestep`));
+    const tax=scenario.taxonomy||{};
+    const meta=element('p');
+    if(tax.tier) meta.append(element('span',tax.tier,'badge tier'),document.createTextNode(' '));
+    if(tax.axis_label) meta.append(element('span',tax.axis_label,'badge'),document.createTextNode(' '));
+    meta.append(document.createTextNode(`${scenario.id} · ${scenario.revision} · ${scenario.control_step_budget.toLocaleString()} steps`));
+    box.append(element('p',scenario.description),meta);
     const plugin=scenario.plugin;
-    box.append(element('p',plugin?`External plugin: ${plugin.selector} · v${plugin.version} · contract ${plugin.contract_version}`:'Built-in scenario'));
+    if(plugin) box.append(element('p',`External plugin: ${plugin.selector} · v${plugin.version}`));
     const extra=element('details');extra.append(element('summary','Requirements, capabilities and fixed seeds'));
     for(const [name,values] of [['Requirements',scenario.requirements],['Safety',scenario.safety_constraints],
       ['Capabilities',(scenario.capabilities||[]).map(c=>`${c.name||c.operation}: ${c.description}`)],['Fixed seeds',scenario.benchmark_seeds]]){
@@ -81,40 +427,376 @@
     }
     box.append(extra);
   }
-  function changeMode(){const scenario=selectedScenario(),supported=scenario?.supported_modes||['engineering','assistant','benchmark','sandbox'];for(const option of $('mode').options)option.disabled=!supported.includes(option.value);if(!supported.includes($('mode').value))$('mode').value=supported.includes('engineering')?'engineering':'assistant';const mode=$('mode').value;$('instruction').readOnly=mode!=='sandbox';if(mode!=='sandbox')$('instruction').value=scenario?.instruction||'';$('model-label').textContent=['assistant','engineering'].includes(mode)?'GPT API model (unused)':'GPT API model';$('model').disabled=['assistant','engineering'].includes(mode)||current.active;$('operator-row').hidden=mode!=='assistant';$('operator').disabled=current.active;$('batch').disabled=mode!=='benchmark'||current.active;$('batch').textContent=`Run ${scenario?.benchmark_seeds.length||'fixed'} seeds`;$('mode-notice').textContent=mode==='engineering'?'Engineering tests validate physics and control. They do not count as GPT autonomy or benchmark results.':mode==='assistant'?'Starts an external-operator bridge; this page does not launch a chat model. Connect an operator to /api/observation and /api/action. No OpenAI API calls. Independent scoring stays outside the official API benchmark.':mode==='sandbox'?'Exploratory live API run. A modified instruction has no official benchmark score.':`Fixed ${scenario?.name||'scenario'} API protocol. One scenario, model and physical configuration per batch. A selected benchmark mode alone does not establish official completion.`;facts()}
+
+  function changeMode(){
+    const scenario=selectedScenario(),supported=scenario?.supported_modes||['engineering','assistant','benchmark','sandbox'];
+    for(const option of $('mode').options)option.disabled=!supported.includes(option.value);
+    if(!supported.includes($('mode').value))$('mode').value=supported.includes('engineering')?'engineering':'assistant';
+    const mode=$('mode').value, prov=$('provider').value;
+    const apiMode=['benchmark','sandbox'].includes(mode);
+    $('instruction').readOnly=mode!=='sandbox';
+    if(mode!=='sandbox')$('instruction').value=scenario?.instruction||'';
+    $('model-label').textContent=apiMode?'Model / Endpoint':'Model (unused)';
+    $('model').disabled=!apiMode||current.active;
+    $('provider').disabled=!apiMode||current.active;
+    $('base-url-row').hidden=!(apiMode&&['openai-compat','vla-http','openrouter'].includes(prov));
+    $('operator-row').hidden=mode!=='assistant';
+    $('operator').disabled=current.active;
+    $('batch').disabled=mode!=='benchmark'||current.active;
+    $('batch').textContent=`Run ${scenario?.benchmark_seeds.length||'fixed'} seeds`;
+    $('mode-notice').textContent=mode==='engineering'?'Engineering tests validate physics and control. They do not count as model autonomy or benchmark results.':
+      mode==='assistant'?'Starts an external-operator / MCP bridge on /api/observation and /api/action. Connect MCP or bridge_client.py.':
+      mode==='sandbox'?'Exploratory live model run. Custom instructions have no official benchmark score.':
+      `Fixed ${scenario?.name||'scenario'} benchmark protocol (${$('perturbation').value}). One physical configuration per batch.`;
+    facts();
+  }
   $('mode').onchange=changeMode;
-  $('scenario').onchange=async()=>{const scenario=selectedScenario();if(!scenario)return;scenarioPending=true;$('seed').value=scenario.benchmark_seeds[0];$('instruction').value=scenario.instruction;changeMode();showError('');try{await api('/api/reset',{method:'POST',body:JSON.stringify({scenario_id:scenario.id,seed:Number($('seed').value)})})}catch(error){showError(error.message)}finally{scenarioPending=false;await poll()}};
-  async function start(batch){showError('');try{await api('/api/start',{method:'POST',body:JSON.stringify({scenario_id:$('scenario').value,mode:$('mode').value,seed:Number($('seed').value),instruction:$('instruction').value,model:$('model').value||null,external_operator_model:$('operator').value||null,batch,viewer:$('viewer').checked})});await poll()}catch(error){showError(error.message)}}
+  $('provider').onchange=changeMode;
+  $('perturbation').onchange=changeMode;
+  $('scenario').onchange=async()=>{
+    const scenario=selectedScenario();if(!scenario)return;
+    scenarioPending=true;$('seed').value=scenario.benchmark_seeds[0];$('instruction').value=scenario.instruction;
+    changeMode();showError('');
+    try{await api('/api/reset',{method:'POST',body:JSON.stringify({scenario_id:scenario.id,seed:Number($('seed').value)})})}
+    catch(error){showError(error.message)}finally{scenarioPending=false;await poll()}
+  };
+
+  async function start(batch){
+    showError('');
+    const body={
+      scenario_id:$('scenario').value, mode:$('mode').value, seed:Number($('seed').value),
+      instruction:$('instruction').value, provider:$('provider').value,
+      model:$('model').value||null, api_base_url:$('api-base-url').value||null,
+      external_operator_model:$('operator').value||null, perturbation_profile:$('perturbation').value,
+      max_usd_budget:$('max-usd').value?Number($('max-usd').value):null,
+      multiview:$('multiview').checked, batch, viewer:$('viewer').checked
+    };
+    try{await api('/api/start',{method:'POST',body:JSON.stringify(body)});await poll()}catch(error){showError(error.message)}
+  }
   $('start').onclick=()=>start(false);$('batch').onclick=()=>start(true);
   for(const op of ['cancel','reset'])$(op).onclick=async()=>{showError('');try{await api('/api/'+op,{method:'POST',...(op==='reset'?{body:JSON.stringify({scenario_id:$('scenario').value,seed:Number($('seed').value)})}:{})});await poll()}catch(error){showError(error.message)}};
   $('pause').onclick=async()=>{showError('');try{await api('/api/'+(current.state==='paused'?'resume':'pause'),{method:'POST'});await poll()}catch(error){showError(error.message)}};
   const seconds=value=>(Number(value)||0).toFixed(1)+' s';
-  async function poll(){if(polling)return;polling=true;try{const s=await api('/api/status');current=s;if(s.active&&$('mode').value!==s.mode){$('mode').value=s.mode;changeMode()}$('state').textContent=s.state==='waiting_for_operator'?'waiting for external assistant':s.state.replaceAll('_',' ');$('steps').textContent=(s.control_steps||0).toLocaleString();$('calls').textContent=s.model_calls||0;$('sim').textContent=seconds(s.simulated_seconds);$('wall').textContent=seconds(s.wall_seconds);$('latency').textContent=seconds(s.inference_seconds);$('backend').textContent=s.backend||'MuJoCo';$('budget').style.width=Math.min(100,100*(s.control_steps||0)/(s.control_step_budget||1))+'%';$('budget-label').textContent=`${s.control_steps||0} / ${s.control_step_budget||0} physics steps consumed`;
-    if(!scenarioPending&&catalog.length&&s.scenario_id&&$('scenario').value!==s.scenario_id){$('scenario').value=s.scenario_id;$('seed').value=s.seed;$('instruction').value=selectedScenario()?.instruction||'';changeMode()}$('scenario-badge').textContent=s.scenario_name||s.scenario_id||'Scenario';
-    $('start').disabled=s.active;$('batch').disabled=s.active||$('mode').value!=='benchmark';$('pause').disabled=!s.controllable||s.state==='cancelling';$('cancel').disabled=!s.controllable||s.state==='cancelling';$('reset').disabled=s.active;$('pause').textContent=s.state==='paused'?'Resume':'Pause';for(const id of ['scenario','mode','seed','instruction','viewer','operator'])$(id).disabled=s.active;$('model').disabled=s.active||['assistant','engineering'].includes($('mode').value);
-    $('api-status').textContent=`API key: ${s.api_key_configured?'configured':'not configured'} · Paid execution: ${s.paid_api_enabled?'enabled':'disabled'}. ${s.api_key_configured&&s.paid_api_enabled?'API modes use the local startup authorization.':'API modes record a blocked preflight until both are configured locally.'}`;
-    $('trial-progress').textContent=(s.batch&&s.trial_index?`Trial ${s.trial_index} / ${s.trial_count} · `:'')+`Seed ${s.seed} · Current trial measurements`;
-    $('external-progress').hidden=s.mode!=='assistant';$('external-progress').textContent=`External assistant (Codex)${s.external_operator_model?' · '+s.external_operator_model:''} · ${s.external_decisions||0} submitted decisions · ${seconds(s.external_waiting_seconds)} recorded waiting · No API calls`;
-    const hasFrame=s.has_frame??s.frame_version>0;if(hasFrame&&s.frame_version!==lastFrame){lastFrame=s.frame_version;$('frame').src='/api/frame.png?v='+s.frame_version;$('frame').hidden=false;$('empty').hidden=true}else if(!hasFrame){lastFrame=-1;$('frame').hidden=true;$('empty').hidden=false}
-    const signature=JSON.stringify(s.notes);if(signature!==noteSignature){noteSignature=signature;$('notes').replaceChildren();for(const n of s.notes){const div=document.createElement('div');div.className='note';const name=document.createElement('b');name.textContent=n.kind;const pre=document.createElement('pre');pre.textContent=JSON.stringify(n.payload,null,2);div.append(name,pre);$('notes').append(div)}if(!s.notes.length){const p=document.createElement('p');p.className='hint';p.textContent='No actions yet.';$('notes').append(p)}$('notes').scrollTop=$('notes').scrollHeight}
-    $('result').textContent=s.termination_reason?`Termination: ${s.termination_reason}. Independent success: ${s.success===null||s.success===undefined?'not scored':s.success?'yes':'no'}. ${s.result?.official_batch_complete?'Official fixed-seed batch complete.':s.mode==='benchmark'?'Benchmark protocol selected; inspect the verified batch report for official completeness.':'Outside the official API benchmark.'} Inspect the finalized record below for evidence.`:'';
-  }catch(error){$('state').textContent='Connection unavailable';showError(error.message)}finally{polling=false}}
+
+  async function poll(){
+    if(polling)return;polling=true;
+    try{
+      const s=await api('/api/status');current=s;
+      if(s.active&&$('mode').value!==s.mode){$('mode').value=s.mode;changeMode()}
+      $('state').textContent=s.state==='waiting_for_operator'?'waiting for external assistant':String(s.state||'idle').replaceAll('_',' ');
+      $('steps').textContent=(s.control_steps||0).toLocaleString();
+      $('calls').textContent=s.model_calls||0;
+      $('sim').textContent=seconds(s.simulated_seconds);
+      $('wall').textContent=seconds(s.wall_seconds);
+      $('latency').textContent=seconds(s.inference_seconds);
+      $('backend').textContent=s.backend||'MuJoCo';
+      const costTxt=s.estimated_cost_usd!=null?'$'+Number(s.estimated_cost_usd).toFixed(4):'$0.0000';
+      $('cost-backend').textContent=`${costTxt} · ${s.backend||'MuJoCo'}`;
+      $('budget').style.width=Math.min(100,100*(s.control_steps||0)/(s.control_step_budget||1))+'%';
+      $('budget-label').textContent=`${(s.control_steps||0).toLocaleString()} / ${(s.control_step_budget||0).toLocaleString()} physics steps · ${s.perturbation_profile||'nominal'}`;
+
+      if(!scenarioPending&&catalog.length&&s.scenario_id&&$('scenario').value!==s.scenario_id){
+        $('scenario').value=s.scenario_id;$('seed').value=s.seed;$('instruction').value=selectedScenario()?.instruction||'';changeMode();
+      }
+      $('scenario-badge').textContent=s.scenario_name||s.scenario_id||'Scenario';
+      const pills=$('provider-pills');pills.replaceChildren();
+      for(const [k,ok] of Object.entries(s.provider_keys_configured||{})){
+        pills.append(element('span',`${k}: ${ok?'ready':'no key'}`,'badge'+(ok?' ok':'')));
+      }
+      $('start').disabled=s.active;$('batch').disabled=s.active||$('mode').value!=='benchmark';
+      $('pause').disabled=!s.controllable||s.state==='cancelling';$('cancel').disabled=!s.controllable||s.state==='cancelling';
+      $('reset').disabled=s.active;$('pause').textContent=s.state==='paused'?'Resume':'Pause';
+      for(const id of ['scenario','mode','seed','instruction','viewer','multiview','operator','perturbation','max-usd','api-base-url'])$(id).disabled=s.active;
+      $('model').disabled=s.active||['assistant','engineering'].includes($('mode').value);
+      $('provider').disabled=s.active||['assistant','engineering'].includes($('mode').value);
+      $('api-status').textContent=`Paid execution: ${s.paid_api_enabled?'enabled':'disabled'} · OpenAI key: ${s.api_key_configured?'yes':'no'}. Local vLLM/Ollama/VLA HTTP endpoints work without paid API auth.`;
+      $('trial-progress').textContent=(s.batch&&s.trial_index?`Trial ${s.trial_index} / ${s.trial_count} · `:'')+`Seed ${s.seed} · Perturbation: ${s.perturbation_profile||'nominal'}`;
+      $('external-progress').hidden=s.mode!=='assistant';
+      $('external-progress').textContent=`External assistant / MCP${s.external_operator_model?' · '+s.external_operator_model:''} · ${s.external_decisions||0} decisions · ${seconds(s.external_waiting_seconds)} waiting`;
+      const hasFrame=s.has_frame??s.frame_version>0;
+      if(hasFrame&&s.frame_version!==lastFrame){lastFrame=s.frame_version;$('frame').src='/api/frame.png?v='+s.frame_version;$('frame').hidden=false;$('empty').hidden=true}
+      else if(!hasFrame){lastFrame=-1;$('frame').hidden=true;$('empty').hidden=false}
+      drawGroundingOverlay($('grounding-canvas'),s.latest_grounding);
+      const signature=JSON.stringify(s.notes);
+      if(signature!==noteSignature){
+        noteSignature=signature;$('notes').replaceChildren();
+        for(const n of s.notes){
+          const div=element('div',undefined,'note');
+          div.append(element('b',n.kind),element('pre',JSON.stringify(n.payload,null,2)));
+          $('notes').append(div);
+        }
+        if(!s.notes.length)$('notes').append(element('p','No actions yet.','hint'));
+        $('notes').scrollTop=$('notes').scrollHeight;
+      }
+      $('result').textContent=s.termination_reason?`Termination: ${s.termination_reason}. Independent success: ${s.success===null||s.success===undefined?'not scored':s.success?'YES':'NO'}.`:'';
+    }catch(error){$('state').textContent='Connection unavailable';showError(error.message)}finally{polling=false}
+  }
+
+  // ---- LEADERBOARD & ANALYTICS ----
+  function renderRadarSVG(axes, entries){
+    if(!entries.length) return '<p class="hint">No verified entries yet.</p>';
+    const cx=180,cy=165,R=110, N=axes.length;
+    const colors=['#2ec4b6','#38bdf8','#f59e0b'];
+    let svg=`<svg viewBox="0 0 360 330" width="350" height="320" xmlns="http://www.w3.org/2000/svg">`;
+    for(let ring=1;ring<=4;ring++){
+      const r=R*ring/4, pts=[];
+      for(let i=0;i<N;i++){const a=-Math.PI/2+2*Math.PI*i/N;pts.push(`${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`)}
+      svg+=`<polygon points="${pts.join(' ')}" fill="none" stroke="#223747" stroke-width="1"/>`;
+    }
+    axes.forEach((ax,i)=>{
+      const a=-Math.PI/2+2*Math.PI*i/N;
+      const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
+      const lx=cx+(R+24)*Math.cos(a), ly=cy+(R+24)*Math.sin(a);
+      svg+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#243a4b"/>`;
+      svg+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#9bb8c9" font-size="10" text-anchor="middle">${ax.label.split(' ')[0]}</text>`;
+    });
+    entries.slice(0,3).forEach((e,idx)=>{
+      const pts=axes.map((ax,i)=>{
+        const v=Number(e.radar?.[ax.key]||0);
+        const a=-Math.PI/2+2*Math.PI*i/N;
+        return `${(cx+R*v*Math.cos(a)).toFixed(1)},${(cy+R*v*Math.sin(a)).toFixed(1)}`;
+      });
+      const col=colors[idx%colors.length];
+      svg+=`<polygon points="${pts.join(' ')}" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-width="2"/>`;
+    });
+    entries.slice(0,3).forEach((e,idx)=>{
+      svg+=`<rect x="14" y="${296+idx*12}" width="10" height="8" fill="${colors[idx%colors.length]}" rx="2"/>`;
+      svg+=`<text x="30" y="${304+idx*12}" fill="#cfe0ea" font-size="10">${e.label.slice(0,44)}</text>`;
+    });
+    return svg+'</svg>';
+  }
+
+  function renderParetoSVG(entries){
+    const pts=entries.filter(e=>e.cost_per_trial_usd!=null||!e.is_model);
+    if(!pts.length) return '<p class="hint">Run API or engineering trials to plot Cost vs Pass Rate.</p>';
+    const W=420,H=270,pad=42;
+    const maxCost=Math.max(0.05,...pts.map(e=>Number(e.cost_per_trial_usd||0)*1.15));
+    let svg=`<svg viewBox="0 0 ${W} ${H}" width="420" height="270" xmlns="http://www.w3.org/2000/svg">`;
+    svg+=`<line x1="${pad}" y1="${H-pad}" x2="${W-16}" y2="${H-pad}" stroke="#355064"/>`;
+    svg+=`<line x1="${pad}" y1="16" x2="${pad}" y2="${H-pad}" stroke="#355064"/>`;
+    svg+=`<text x="${W/2}" y="${H-8}" fill="#88a4b6" font-size="11" text-anchor="middle">Est. Cost per Trial (USD)</text>`;
+    svg+=`<text x="14" y="${H/2}" fill="#88a4b6" font-size="11" text-anchor="middle" transform="rotate(-90 14 ${H/2})">Pass Rate (%)</text>`;
+    pts.forEach(e=>{
+      const c=Number(e.cost_per_trial_usd||0);
+      const x=pad+(c/maxCost)*(W-pad-26);
+      const y=(H-pad)-(e.pass_rate)*(H-pad-24);
+      const col=e.pareto_cost_optimal?'#2ec4b6':(e.is_model?'#38bdf8':'#94a3b8');
+      svg+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${e.pareto_cost_optimal?6.5:5}" fill="${col}" stroke="#0b1218" stroke-width="1.5"/>`;
+      svg+=`<text x="${(x+8).toFixed(1)}" y="${(y+3).toFixed(1)}" fill="#d7e6ef" font-size="10">${e.label.slice(0,24)}</text>`;
+    });
+    return svg+'</svg>';
+  }
+
+  async function loadLeaderboard(){
+    try{
+      const incEng=$('lb-include-eng').checked;
+      const b=await api(`/api/leaderboard?include_engineering=${incEng}`);
+      $('lb-meta').textContent=`${b.verified_trial_count} verified trials · ${b.rejected_run_count} unverified/rejected skipped · ${b.scenarios.length} scenarios`;
+      $('lb-warnings').replaceChildren();
+      for(const w of b.physics_warnings||[]) $('lb-warnings').append(element('p',w,'notice'));
+      const tbody=$('lb-body');tbody.replaceChildren();
+      if(!b.entries.length){
+        const tr=element('tr'),td=element('td','No verified scored runs yet. Run an engineering trial or parallel suite to populate the Arena leaderboard.');
+        td.colSpan=10;tr.append(td);tbody.append(tr);
+      } else {
+        for(const e of b.entries){
+          const tr=element('tr');
+          tr.append(element('td','#'+e.rank));
+          const nameTd=element('td');
+          nameTd.append(element('strong',e.label));
+          if(e.pareto_cost_optimal) nameTd.append(element('span','Pareto','pill pareto'));
+          tr.append(nameTd);
+          tr.append(element('td',e.composite_score.toFixed(1)));
+          const ciTd=element('td');
+          const ci=e.wilson_ci_95;
+          ciTd.append(document.createTextNode(`${(e.pass_rate*100).toFixed(1)}% [${(ci[0]*100).toFixed(0)}–${(ci[1]*100).toFixed(0)}%]`));
+          const bar=element('span',undefined,'ci-bar'),fill=element('span');
+          fill.style.left=(ci[0]*100)+'%';fill.style.width=Math.max(4,(ci[1]-ci[0])*100)+'%';
+          bar.append(fill);ciTd.append(bar);tr.append(ciTd);
+          tr.append(element('td',(e.mean_progress_score*100).toFixed(1)+'%'));
+          tr.append(element('td',(e.mean_safety_score*100).toFixed(1)+'%'));
+          tr.append(element('td',String(e.scored_trials)));
+          tr.append(element('td',String(Math.round(e.mean_control_steps))));
+          tr.append(element('td',e.cost_per_trial_usd!=null?'$'+e.cost_per_trial_usd.toFixed(4):'—'));
+          tr.append(element('td',e.cost_per_success_usd!=null?'$'+e.cost_per_success_usd.toFixed(4):'—'));
+          tbody.append(tr);
+        }
+      }
+      $('radar-chart').innerHTML=renderRadarSVG(b.capability_axes||[],b.entries||[]);
+      $('pareto-chart').innerHTML=renderParetoSVG(b.entries||[]);
+      // Heatmap
+      const hbox=$('heatmap-box');hbox.replaceChildren();
+      if(b.entries.length&&b.scenarios.length){
+        const tbl=element('table'),hr=element('tr');
+        hr.append(element('th','Actor'));b.scenarios.forEach(s=>hr.append(element('th',s.toUpperCase())));tbl.append(hr);
+        b.entries.forEach(e=>{
+          const tr=element('tr');tr.append(element('td',e.label));
+          b.scenarios.forEach(s=>{
+            const cell=e.by_scenario?.[s];
+            const td=element('td',cell?`${(cell.pass_rate*100).toFixed(0)}% (${cell.successes}/${cell.trials})`:'—','heat-cell');
+            if(cell){const g=Math.round(cell.pass_rate*110);td.style.background=`rgba(${140-g},${45+g},70,0.35)`}
+            tr.append(td);
+          });tbl.append(tr);
+        });hbox.append(tbl);
+      } else hbox.append(element('p','No scenario matrix data yet.','hint'));
+      // Failure taxonomy
+      const fbox=$('failure-box');fbox.replaceChildren();
+      const totalFails={};
+      b.entries.forEach(e=>Object.entries(e.failure_breakdown||{}).forEach(([k,v])=>totalFails[k]=(totalFails[k]||0)+v));
+      const fEntries=Object.entries(totalFails).sort((a,c)=>c[1]-a[1]);
+      if(!fEntries.length) fbox.append(element('p','Zero failure events recorded across verified trials.','notice ok'));
+      else fEntries.forEach(([k,v])=>fbox.append(element('span',`${k}: ${v}`,'pill tag')));
+      // Pairwise significance
+      const sbox=$('sig-box');sbox.replaceChildren();
+      if(!(b.pairwise_significance||[]).length) sbox.append(element('p','No matched-seed pairs across 2+ actors yet.','hint'));
+      else b.pairwise_significance.forEach(p=>sbox.append(element('p',`${p.actor_a} vs ${p.actor_b} · n=${p.matched_trials} matched · p=${p.mcnemar_p_value} ${p.significant_at_0_05?'(significant)':'(not sig.)'}`,'hint')));
+    }catch(error){showError(error.message)}
+  }
+  $('lb-refresh').onclick=loadLeaderboard;
+  $('lb-include-eng').onchange=loadLeaderboard;
+  $('lb-export').onclick=async()=>{
+    showError('');
+    try{
+      const res=await api('/api/leaderboard/export',{method:'POST'});
+      const out=$('lb-export-out');out.replaceChildren();
+      const p=element('p','Exported static leaderboard & SVG verification badge: ','notice ok');
+      p.append(artifactLink(res.html_url,'leaderboard.html'),document.createTextNode(' · '),artifactLink(res.json_url,'leaderboard.json'),document.createTextNode(' · '),artifactLink(res.badge_url,'badge.svg'));
+      out.append(p);
+    }catch(error){showError(error.message)}
+  };
+
+  // ---- SUITE RUNNER ----
+  function suitePayload(){
+    const models=$('suite-models').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    return {
+      suite_id:$('suite-select').value, models:models.length?models:['engineering'],
+      workers:Number($('suite-workers').value)||2,
+      seeds_override:$('suite-seeds').value?Number($('suite-seeds').value):null,
+      max_usd_budget:$('suite-max-usd').value?Number($('suite-max-usd').value):null,
+    };
+  }
+  $('suite-select').onchange=()=>{
+    const s=suitesCatalog.find(x=>x.id===$('suite-select').value);
+    if(s)$('suite-desc').textContent=`${s.description} · Scenarios: ${s.scenario_ids.join(', ')} · Perturbations: ${s.perturbation_profiles.join(', ')} · ${s.trials_per_model} trials/model`;
+  };
+  $('suite-estimate-btn').onclick=async()=>{
+    showError('');
+    try{
+      const est=await api('/api/suite/estimate',{method:'POST',body:JSON.stringify(suitePayload())});
+      $('suite-estimate-out').replaceChildren(element('pre',JSON.stringify(est,null,2),'details-pre'));
+    }catch(error){showError(error.message)}
+  };
+  $('suite-start-btn').onclick=async()=>{
+    showError('');
+    try{await api('/api/suite/start',{method:'POST',body:JSON.stringify(suitePayload())});await pollSuite()}
+    catch(error){showError(error.message)}
+  };
+  $('suite-cancel-btn').onclick=async()=>{
+    showError('');try{await api('/api/suite/cancel',{method:'POST'});await pollSuite()}catch(error){showError(error.message)}
+  };
+  async function pollSuite(){
+    try{
+      const st=await api('/api/suite/status');
+      $('suite-state').textContent=st.state||'idle';
+      $('suite-start-btn').disabled=st.active;
+      $('suite-cancel-btn').disabled=!st.active;
+      const pct=st.total?Math.min(100,100*(st.completed||0)/st.total):0;
+      $('suite-progress-bar').style.width=pct+'%';
+      $('suite-progress-label').textContent=`${st.completed||0} / ${st.total||0} trials completed · $${Number(st.spent_usd||0).toFixed(4)} spent`;
+      const evBox=$('suite-events');evBox.replaceChildren();
+      if(!(st.events||[]).length) evBox.append(element('p',st.error||'No suite slots completed yet.','hint'));
+      else st.events.forEach(ev=>{
+        const div=element('div',undefined,'note');
+        div.append(element('b',`${ev.model_slug} · ${ev.scenario_id} · seed ${ev.seed} (${ev.perturbation_profile})`),
+          element('pre',`status=${ev.status} success=${ev.success} steps=${ev.control_steps} cost=$${Number(ev.estimated_cost_usd||0).toFixed(4)}`));
+        evBox.append(div);
+      });
+    }catch{}
+  }
+
+  // ---- FORENSIC RECORDS & GROUNDING SCRUBBER ----
   function artifactLink(url,label){const link=element('a',label);link.href=url;link.target='_blank';link.rel='noopener';return link}
-  function updateSelection(){$('compare').textContent=`Compare selected (${selection.size})`;$('compare').disabled=selection.size<2||selection.size>4}
-  async function records(){try{const entries=await api('/api/artifacts');$('record-count').textContent=entries.length+' recent records';$('records').replaceChildren();for(const entry of entries){const tr=element('tr'),select=element('td');if(entry.inspectable){const check=element('input');check.type='checkbox';check.checked=selection.has(entry.run_key);check.setAttribute('aria-label',`Compare ${entry.run_key}`);check.onchange=()=>{if(check.checked&&selection.size>=4){check.checked=false;showError('Select at most four trials');return}if(check.checked)selection.add(entry.run_key);else selection.delete(entry.run_key);updateSelection()};select.append(check)}tr.append(select);for(const key of ['run_id','scenario_id','mode','operator','seed','status','success'])tr.append(element('td',entry[key]===null?'not scored':String(entry[key])));const td=element('td');if(entry.inspectable){const button=element('button','Inspect / verify');button.onclick=()=>inspect(entry.run_key);td.append(button,element('p',entry.verification,'hint'))}for(const [url,label] of [[entry.report_url,'Report'],[entry.video_url,'Video'],[entry.rerun_url,'Download RRD']])if(url)td.append(artifactLink(url,label),document.createTextNode(' '));tr.append(td);$('records').append(tr)}if(!entries.length){const tr=element('tr'),td=element('td','No finalized experiments recorded. Start a trial to create genuine artifacts.');td.colSpan=9;tr.append(td);$('records').append(tr)}}catch(error){$('record-count').textContent='Records unavailable'}}
+  function updateSelection(){
+    $('compare').textContent=`Compare selected (${selection.size})`;
+    $('compare').disabled=selection.size<2||selection.size>4;
+    $('certify-btn').disabled=selection.size<1;
+  }
+  async function records(){
+    try{
+      const entries=await api('/api/artifacts');
+      $('record-count').textContent=entries.length+' recent records';
+      $('records').replaceChildren();
+      for(const entry of entries){
+        const tr=element('tr'),select=element('td');
+        if(entry.inspectable){
+          const check=element('input');check.type='checkbox';check.checked=selection.has(entry.run_key);
+          check.setAttribute('aria-label',`Compare ${entry.run_key}`);
+          check.onchange=()=>{
+            if(check.checked)selection.add(entry.run_key);else selection.delete(entry.run_key);
+            updateSelection();
+          };
+          select.append(check);
+        }
+        tr.append(select);
+        for(const key of ['run_id','scenario_id','mode','operator','seed','status','success'])
+          tr.append(element('td',entry[key]===null?'not scored':String(entry[key])));
+        const td=element('td');
+        if(entry.inspectable){
+          const button=element('button','Inspect / verify');button.onclick=()=>inspect(entry.run_key);
+          td.append(button,element('p',entry.verification,'hint'));
+        }
+        for(const [url,label] of [[entry.report_url,'Report'],[entry.video_url,'Video'],[entry.rerun_url,'RRD']])
+          if(url)td.append(artifactLink(url,label),document.createTextNode(' '));
+        tr.append(td);$('records').append(tr);
+      }
+      if(!entries.length){
+        const tr=element('tr'),td=element('td','No finalized experiments recorded. Start a trial to create genuine artifacts.');
+        td.colSpan=9;tr.append(td);$('records').append(tr);
+      }
+    }catch(error){$('record-count').textContent='Records unavailable'}
+  }
   function outcomeMessage(row){const o=row.outcome_verification;if(!o?.checked)return 'Outcome not checked: artifact integrity is not verified.';if(!o.valid)return 'Outcome not verified: '+o.issues.join('; ');return o.scored?'Recorded outcome is consistent with the independent evaluator.':'Unscored outcome: no task success or failure verdict.'}
-  function detailFacts(row){const r=row.result,o=row.outcome_verification;return {status:r.status,outcome_type:row.outcome_type,outcome_consistency:outcomeMessage(row),recorded_success:r.success,independent_success:row.verification.valid&&o?.checked&&o.valid&&o.scored?o.success:null,termination_reason:r.termination_reason,scenario:r.scenario_id||'lab001 (legacy)',scenario_revision:r.scenario_revision,seed:r.seed,mode:r.mode,decision_source:r.decision_source,external_operator_model:r.external_operator_model,control_steps:r.control_steps,simulated_seconds:r.simulated_seconds,wall_seconds:r.wall_seconds,model_calls:r.model_calls,external_decisions:r.external_decisions,physics_fingerprint:row.physics?.physics_fingerprint_sha256,physics_basis:row.physics?.physics_compatibility_basis,source_sha256:r.provenance?.source_sha256,asset_sha256:r.provenance?.asset_sha256}}
+  function detailFacts(row){const r=row.result,o=row.outcome_verification,t=row.telemetry||{};return {status:r.status,outcome_type:row.outcome_type,outcome_consistency:outcomeMessage(row),recorded_success:r.success,independent_success:row.verification.valid&&o?.checked&&o.valid&&o.scored?o.success:null,progress_score:t.progress_score,safety_score:t.safety_score,failure_category:t.failure?.primary_category,termination_reason:r.termination_reason,scenario:r.scenario_id||'lab001 (legacy)',scenario_revision:r.scenario_revision,perturbation:r.perturbation_profile||'nominal',seed:r.seed,mode:r.mode,provider:r.provider,decision_source:r.decision_source,external_operator_model:r.external_operator_model,control_steps:r.control_steps,simulated_seconds:r.simulated_seconds,wall_seconds:r.wall_seconds,model_calls:r.model_calls,estimated_cost_usd:t.estimated_cost_usd,physics_fingerprint:row.physics?.physics_fingerprint_sha256,physics_basis:row.physics?.physics_compatibility_basis,source_sha256:r.provenance?.source_sha256,asset_sha256:r.provenance?.asset_sha256}}
+
   async function inspect(key){
     showError('');$('inspection').hidden=false;$('inspection-title').textContent=key;
     $('inspection-body').textContent='Verifying recorded files and event chain…';
     try{
       const row=await api('/api/run?run_key='+encodeURIComponent(key)),body=$('inspection-body');
       body.replaceChildren(
-        element('p',row.verification.valid?`Manifest and event chain verified · ${row.verification.files} files · ${row.verification.events} events`:`Artifact verification failed: ${row.verification.error}`,'notice'),
+        element('p',row.verification.valid?`Manifest & event chain verified · ${row.verification.files} files · ${row.verification.events} events`:`Artifact verification failed: ${row.verification.error}`,row.verification.valid?'notice ok':'notice'),
         element('p',outcomeMessage(row),'notice'),
-        element('p',row.classification),element('pre',JSON.stringify(detailFacts(row),null,2),'details-pre'));
-      if(row.physics&&!row.physics.physics_configuration_verified)
-        body.append(element('p','Physical configuration is not verified: '+(row.physics.physics_validation_issues.join('; ')||row.physics.physics_compatibility_basis),'notice'));
+        element('p',row.classification));
+      if(row.telemetry?.failure?.tags?.length){
+        const fdiv=element('div');
+        fdiv.append(element('strong','Failure attribution: '));
+        row.telemetry.failure.tags.forEach(tag=>fdiv.append(element('span',tag,'pill fail')));
+        body.append(fdiv);
+      }
+      // Interactive Grounding Frame Scrubber
+      const groundings=(row.grounding_timeline||[]).filter(g=>g.type==='grounding'&&g.frame_path);
+      if(groundings.length){
+        body.append(element('h3','Interactive Visual Grounding Scrubber'));
+        const grid=element('div',undefined,'scrubber-grid');
+        const viewBox=element('div',undefined,'view');
+        const img=element('img'),cvs=element('canvas');cvs.width=640;cvs.height=480;
+        viewBox.append(img,cvs);
+        const list=element('div');
+        const selectG=(g,el)=>{
+          list.querySelectorAll('.turn-item').forEach(x=>x.classList.remove('active'));
+          el.classList.add('active');
+          img.onload=()=>drawGroundingOverlay(cvs,g);
+          img.src=`/artifacts/${encodeURIComponent(key).replaceAll('%2F','/')}/${g.frame_path}`;
+        };
+        groundings.forEach((g,idx)=>{
+          const item=element('div',`#${idx+1} [${g.role||'target'}] step ${g.control_steps} · conf ${(Number(g.confidence||0)*100).toFixed(0)}% · depth ${Number(g.measured_depth_metres||0).toFixed(3)}m`,'turn-item');
+          item.onclick=()=>selectG(g,item);
+          list.append(item);
+          if(idx===0) selectG(g,item);
+        });
+        grid.append(viewBox,list);body.append(grid);
+      }
+      body.append(element('pre',JSON.stringify(detailFacts(row),null,2),'details-pre'));
       const links=element('div',undefined,'artifact-links');
       for(const [name,url] of Object.entries(row.artifacts))
         links.append(artifactLink(url,name+(row.artifact_verification[name]?'':' (not verified)')));
@@ -123,46 +805,90 @@
         const video=element('video');video.controls=true;video.preload='metadata';
         video.className='inspection-video';video.src=row.artifacts['video.mp4'];body.append(video);
       }
-      if(row.replay_command)body.append(
-        element('p','Open the native viewer from the same WSL environment:'),element('code',row.replay_command),
-        element('p','The RRD link downloads the recording. This page does not launch or claim to verify the native viewer.','hint'));
+      if(row.replay_command)body.append(element('p','Native 3D replay command:'),element('code',row.replay_command));
       const more=element('details');
       more.append(element('summary','Recorded configuration and complete result'),
         element('pre',JSON.stringify({config:row.config,result:row.result},null,2),'details-pre'));
       body.append(more);$('inspection').scrollIntoView({behavior:'smooth',block:'start'});
     }catch(error){$('inspection-body').textContent=error.message}
   }
+
   $('clear-selection').onclick=()=>{selection.clear();updateSelection();records()};
+  $('certify-btn').onclick=async()=>{
+    showError('');
+    try{
+      const res=await api('/api/bundle/certify',{method:'POST',body:JSON.stringify({run_keys:[...selection],include_videos:false})});
+      const out=$('bundle-out');out.replaceChildren();
+      const p=element('p',`Sealed ${res.trial_count} verified trials · root_sha256=${res.root_sha256.slice(0,16)}… · `,'notice ok');
+      p.append(artifactLink(res.download_url,'Download Evidence Bundle (.zip)'));
+      out.append(p);
+    }catch(error){showError(error.message)}
+  };
   $('compare').onclick=async()=>{
     showError('');$('comparison').hidden=false;const body=$('comparison-body');
-    body.textContent='Verifying selected records and existing compatibility gates…';
+    body.textContent='Verifying selected records and compatibility gates…';
     try{
-      const result=await api('/api/compare',{method:'POST',body:JSON.stringify({run_keys:[...selection]})});
-      const complete=result.summary?.official_batch_complete?' Official API fixed-seed batch complete.':
-        result.summary?.complete_external_batch?' External-assistant fixed-seed batch complete; outside the official API benchmark.':
-        ' This selection does not establish a complete fixed-seed batch.';
-      body.replaceChildren(element('p',result.pooling_allowed?'Compatible under the recorded mode-specific rules.'+complete:
-        'Pooling refused. Records remain available side by side.','notice'));
-      body.append(element('p','Scored task outcomes are separate from blocked, cancelled, safety-aborted and infrastructure outcomes. An unscored outcome is not a task failure. Engineering counts are diagnostics, with no inferred failure percentage.','hint'));
+      const result=await api('/api/compare',{method:'POST',body:JSON.stringify({run_keys:[...selection].slice(0,4)})});
+      body.replaceChildren(element('p',result.pooling_allowed?'Compatible under recorded mode-specific rules.':'Pooling refused. Records remain side by side.',result.pooling_allowed?'notice ok':'notice'));
       for(const issue of result.validation_issues)body.append(element('p',issue));
-      const scroll=element('div',undefined,'table-scroll'),table=element('table',undefined,'comparison'),head=element('tr');
+      const scroll=element('div',undefined,'table-scroll'),table=element('table'),head=element('tr');
       head.append(element('th','Recorded field'));for(const row of result.runs)head.append(element('th',row.run_key));table.append(head);
       const columns=result.runs.map(detailFacts);
       for(const field of ['artifact_integrity','classification',...Object.keys(columns[0])]){
         const tr=element('tr');tr.append(element('th',field.replaceAll('_',' ')));
-        result.runs.forEach((row,i)=>tr.append(element('td',field==='artifact_integrity'?
-          (row.verification.valid?'verified':row.verification.error):field==='classification'?
-          row.classification:String(columns[i][field]??'not recorded'))));table.append(tr);
+        result.runs.forEach((row,i)=>tr.append(element('td',field==='artifact_integrity'?(row.verification.valid?'verified':row.verification.error):field==='classification'?row.classification:String(columns[i][field]??'not recorded'))));
+        table.append(tr);
       }
       scroll.append(table);body.append(scroll);
-      if(result.summary){
-        const more=element('details');more.append(element('summary','Existing aggregation gate details'),
-          element('pre',JSON.stringify(result.summary,null,2),'details-pre'));body.append(more);
-      }
       $('comparison').scrollIntoView({behavior:'smooth',block:'start'});
     }catch(error){body.textContent=error.message}
   };
-  Promise.all([api('/api/config'),api('/api/scenarios')]).then(([c,scenarios])=>{catalog=scenarios;for(const scenario of catalog){const option=document.createElement('option');option.value=scenario.id;option.textContent=scenario.name;$('scenario').append(option)}$('scenario').value=c.scenario_id;$('model').value=c.model||'';$('operator').value=c.external_operator_model||'';$('seed').value=c.seed??selectedScenario()?.benchmark_seeds[0];$('instruction').value=selectedScenario()?.instruction||'';$('mode').value=c.mode||'engineering';changeMode()}).catch(error=>showError(error.message));
-  poll();records();setInterval(poll,700);setInterval(records,5000);
+
+  // ---- DATA FLYWHEEL ----
+  document.querySelectorAll('[data-export]').forEach(btn=>{
+    btn.onclick=async()=>{
+      showError('');
+      try{
+        const fmt=btn.dataset.export;
+        const res=await api('/api/datasets/export',{method:'POST',body:JSON.stringify({format:fmt})});
+        const out=$('dataset-out');out.replaceChildren();
+        const p=element('p',`Exported ${fmt.toUpperCase()}: ${JSON.stringify(res)} `,'notice ok');
+        if(res.download_url) p.append(artifactLink(res.download_url,'Download file'));
+        if(res.info_url) p.append(artifactLink(res.info_url,'View meta/info.json'));
+        out.append(p);
+      }catch(error){showError(error.message)}
+    };
+  });
+
+  // Initial bootstrap
+  Promise.all([api('/api/config'),api('/api/scenarios'),api('/api/suites')]).then(([c,scenarios,suiteInfo])=>{
+    catalog=scenarios;
+    for(const scenario of catalog){
+      const tax=scenario.taxonomy||{};
+      const option=document.createElement('option');
+      option.value=scenario.id;
+      option.textContent=`${tax.tier?`[${tax.tier}] `:''}${scenario.name}`;
+      $('scenario').append(option);
+    }
+    suitesCatalog=suiteInfo.suites||[];
+    for(const s of suitesCatalog){
+      const opt=document.createElement('option');
+      opt.value=s.id;opt.textContent=`${s.name} (${s.trials_per_model} trials/model)`;
+      $('suite-select').append(opt);
+    }
+    $('suite-select').onchange();
+    $('scenario').value=c.scenario_id;
+    $('provider').value=c.provider||'auto';
+    $('model').value=c.model||'';
+    $('operator').value=c.external_operator_model||'';
+    $('perturbation').value=c.perturbation_profile||'nominal';
+    $('seed').value=c.seed??selectedScenario()?.benchmark_seeds[0];
+    $('instruction').value=selectedScenario()?.instruction||'';
+    $('mode').value=c.mode||'engineering';
+    changeMode();
+  }).catch(error=>showError(error.message));
+
+  poll();records();pollSuite();
+  setInterval(poll,750);setInterval(records,5000);setInterval(pollSuite,1500);
 </script>
 </body></html>

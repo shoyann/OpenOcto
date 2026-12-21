@@ -149,14 +149,29 @@ def _finalizing_rerun_sink(path: Path):
 def preflight(settings: Settings) -> str | None:
     if settings.mode in {"engineering", "assistant"}:
         return None
-    if not settings.allow_paid_api:
+    from openocto.agents.providers import provider_api_key, resolve_provider
+
+    provider = resolve_provider(getattr(settings, "provider", "auto"), settings.model, getattr(settings, "api_base_url", None))
+    if provider == "vla-http":
+        endpoint = getattr(settings, "api_base_url", None) or settings.model
+        if not endpoint.startswith(("http://", "https://", "vla://", "vla-http://")):
+            return "vla_endpoint_missing"
+        return None
+    is_local_compat = provider == "openai-compat" and str(getattr(settings, "api_base_url", "") or "").startswith(
+        ("http://127.0.0.1", "http://localhost")
+    )
+    if not settings.allow_paid_api and not is_local_compat:
         return "paid_api_not_authorized"
-    if not os.environ.get("OPENAI_API_KEY"):
-        return "openai_api_key_missing"
-    model = settings.model.removeprefix("openai/")
-    key = os.environ.get("OPENAI_API_KEY", "")
-    if not re.fullmatch(r"gpt-[A-Za-z0-9._-]+", model) or (key and key in model):
-        return "official_gpt_model_required"
+    if provider == "openai":
+        if not os.environ.get("OPENAI_API_KEY"):
+            return "openai_api_key_missing"
+        model = settings.model.removeprefix("openai/")
+        key = os.environ.get("OPENAI_API_KEY", "")
+        if not re.fullmatch(r"gpt-[A-Za-z0-9._-]+", model) or (key and key in model):
+            return "official_gpt_model_required"
+        return None
+    if not is_local_compat and not provider_api_key(provider, getattr(settings, "api_key_env", None)):
+        return f"{provider}_api_key_missing"
     return None
 
 
@@ -183,13 +198,30 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
         config["reasoning_effort"] = None
     scoring_mode = "sandbox" if settings.mode == "assistant" and settings.instruction != scenario.instruction else settings.mode
     recorder = RunRecorder(settings.output_dir, config)
+    from openocto.agents.providers import resolve_provider
+    resolved_provider = (
+        resolve_provider(getattr(settings, "provider", "auto"), settings.model, getattr(settings, "api_base_url", None))
+        if settings.mode not in {"engineering", "assistant"}
+        else None
+    )
+    decision_source = (
+        "codex-session/external"
+        if settings.mode == "assistant"
+        else "scripted-engineering"
+        if settings.mode == "engineering"
+        else "openai-responses-api"
+        if resolved_provider == "openai"
+        else f"{resolved_provider}-api"
+    )
     metrics = {
         **scenario_metadata,
         "mode": settings.mode, "seed": settings.seed, "backend": scenario.backend, "backend_version": package_versions.get(scenario.backend, "not_recorded"),
-        "robot": scenario.robot, "model": "codex-session/external" if settings.mode == "assistant" else (redact(settings.model) if settings.mode != "engineering" else None),
+        "robot": scenario.robot, "provider": resolved_provider, "perturbation_profile": getattr(settings, "perturbation_profile", "nominal"),
+        "model": "codex-session/external" if settings.mode == "assistant" else (redact(settings.model) if settings.mode != "engineering" else None),
         "live_model": False, "control_steps": 0, "model_calls": 0, "http_requests": 0, "successful_model_responses": 0,
         "manipulation_attempts": 0, "recovery_actions": 0, "simulated_seconds": 0.0,
         "wall_seconds": 0.0, "gpt_inference_seconds": 0.0, "inference_seconds": 0.0, "token_usage": None, "api_cost_usd": None,
+        "estimated_cost_usd": None, "pricing_table_version": None, "grounding_stats": None,
         "status": "technical_abort", "success": None, "termination_reason": "not_started",
         "physics_timestep_seconds": settings.physics_dt,
         "control_step_budget": settings.control_step_budget,
@@ -201,7 +233,7 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
         "benchmark_eligible": settings.mode == "benchmark",
         "provenance": provenance,
         "scoring_mode": scoring_mode,
-        "decision_source": "codex-session/external" if settings.mode == "assistant" else ("scripted-engineering" if settings.mode == "engineering" else "openai-responses-api"),
+        "decision_source": decision_source,
         "external_decisions": 0,
         "external_waiting_seconds": 0.0,
         "external_operator_model": redact(settings.external_operator_model) if settings.mode == "assistant" else None,
@@ -248,8 +280,14 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
             policy = scenario.create_engineering_policy(embodiment.current_frame, embodiment.plan, emit)
         elif settings.mode == "assistant":
             policy = ExternalPolicy(settings, frame=embodiment.current_frame, plan=embodiment.plan, bridge=control.bridge, emit=emit, capabilities=scenario.capabilities, policy_guidance=scenario.policy_guidance, scenario_revision=scenario.revision)
-        else:
+        elif resolved_provider == "vla-http":
+            from openocto.agents.vla import VLAHttpPolicy
+            policy = VLAHttpPolicy(settings, frame=embodiment.current_frame, plan=embodiment.plan, checkpoint=control.checkpoint, emit=emit, capabilities=scenario.capabilities)
+        elif resolved_provider == "openai" and not any(c.operation == "push" for c in scenario.capabilities) and not getattr(settings, "multiview", False) and getattr(settings, "max_usd_budget", None) is None:
             policy = VisualPolicy(settings, frame=embodiment.current_frame, plan=embodiment.plan, checkpoint=control.checkpoint, emit=emit, capabilities=scenario.capabilities, policy_guidance=scenario.policy_guidance)
+        else:
+            from openocto.agents.providers import UniversalVisualPolicy
+            policy = UniversalVisualPolicy(settings, frame=embodiment.current_frame, plan=embodiment.plan, checkpoint=control.checkpoint, emit=emit, capabilities=scenario.capabilities, policy_guidance=scenario.policy_guidance)
         scene = Scene(id=f"{scenario.id}-seed-{settings.seed}", instruction=redact(settings.instruction), init_seed=settings.seed, target=Target(scenario.id) if scoring_mode != "sandbox" else None)
         task = Task(name=scenario.name + " / " + settings.mode, scenes=[scene], scorer=scenario.create_scorer(scoring_mode), max_steps=settings.control_step_budget, metadata={**scenario_metadata, "backend": scenario.backend, "mode": settings.mode, "layout_seed_convention": "scene.init_seed is exact layout seed; Inspect separately records derived rollout seed"})
 
@@ -298,7 +336,28 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
             metrics["external_waiting_seconds"] = getattr(policy, "external_waiting_seconds", 0.0)
             transport = getattr(policy, "transport", None)
             if transport:
-                metrics.update(model_calls=transport.calls, http_requests=transport.calls, token_usage=dict(transport.usage) or None)
+                from openocto.agents.pricing import estimate_cost_usd
+                usage = dict(transport.usage) or None
+                est = estimate_cost_usd(settings.model, usage) if usage else {}
+                metrics.update(
+                    model_calls=transport.calls,
+                    http_requests=transport.calls,
+                    token_usage=usage,
+                    estimated_cost_usd=est.get("estimated_cost_usd"),
+                    pricing_table_version=est.get("pricing_table_version"),
+                )
+            elif hasattr(policy, "cost_summary"):
+                summary = policy.cost_summary()
+                client_calls = getattr(getattr(policy, "client", None), "calls", getattr(policy, "calls", 0))
+                metrics.update(
+                    model_calls=client_calls,
+                    http_requests=client_calls,
+                    token_usage=summary.get("token_usage"),
+                    api_cost_usd=summary.get("api_cost_usd"),
+                    estimated_cost_usd=summary.get("estimated_cost_usd"),
+                    pricing_table_version=summary.get("pricing_table_version"),
+                    grounding_stats=summary.get("grounding_stats"),
+                )
             metrics["successful_model_responses"] = getattr(policy, "successful_responses", 0)
             metrics["live_model"] = settings.mode != "engineering" and metrics["successful_model_responses"] > 0
             try:

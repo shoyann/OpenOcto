@@ -42,7 +42,7 @@ def test_sequential_rerun_files_stay_sealed_after_next_init_and_process_exit(tmp
         assert first["rerun_finalized"] and second["rerun_finalized"]
         print(json.dumps({"runs": [first["run_dir"], second["run_dir"]], "first_hash": before}))
     """)
-    env = {**os.environ, "MUJOCO_GL": "egl", "RERUN_ANALYTICS_ENABLED": "false"}
+    env = {**os.environ, "RERUN_ANALYTICS_ENABLED": "false", **({"MUJOCO_GL": "egl"} if sys.platform.startswith("linux") else {})}
     completed = subprocess.run([sys.executable, "-c", code, str(tmp_path)], env=env, capture_output=True, text=True, timeout=60, check=True)
     payload = json.loads(completed.stdout.splitlines()[-1])
     for run in payload["runs"]:

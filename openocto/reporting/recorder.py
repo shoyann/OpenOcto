@@ -23,9 +23,9 @@ from .protocol import batch_protocol, validate_external_provenance
 
 
 PUBLIC_CONFIG_KEYS = frozenset({
-    "model", "mode", "seed", "instruction", "control_step_budget", "max_model_calls",
-    "max_no_progress_calls", "api_timeout_seconds", "render_width", "render_height",
-    "physics_dt", "viewer", "backend", "backend_version", "robot", "asset_revision",
+    "model", "provider", "api_base_url", "mode", "seed", "instruction", "control_step_budget", "max_model_calls",
+    "max_no_progress_calls", "max_usd_budget", "api_timeout_seconds", "render_width", "render_height",
+    "physics_dt", "perturbation_profile", "multiview", "viewer", "backend", "backend_version", "robot", "asset_revision",
     "software_versions", "input_price_per_million", "output_price_per_million",
     "api_input_price_per_million", "api_output_price_per_million", "reasoning_effort",
     "max_output_tokens", "temperature", "settling_steps", "seeds",

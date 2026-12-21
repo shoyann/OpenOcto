@@ -17,7 +17,10 @@ BENCHMARK_INSTRUCTION = get_scenario().instruction
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_assignment=True)
     scenario_id: str = DEFAULT_SCENARIO_ID
+    provider: Literal["auto", "openai", "openai-chat", "anthropic", "gemini", "openrouter", "openai-compat", "vla-http"] = "auto"
     model: str = Field(default="gpt-6.1-sol", min_length=1, max_length=160)
+    api_base_url: str | None = Field(default=None, max_length=320)
+    api_key_env: str | None = Field(default=None, max_length=80)
     reasoning_effort: Literal["low", "medium", "high", "xhigh", "max"] | None = "low"
     external_operator_model: str | None = Field(default=None, max_length=160)
     mode: Literal["benchmark", "sandbox", "engineering", "assistant"] = "sandbox"
@@ -26,12 +29,17 @@ class Settings(BaseModel):
     control_step_budget: int = Field(default=20000, ge=1, le=1000000)
     max_model_calls: int = Field(default=80, ge=1, le=1000)
     max_no_progress_calls: int = Field(default=12, ge=1, le=1000)
+    max_usd_budget: float | None = Field(default=None, gt=0.0, le=10000.0)
+    input_price_per_million: float | None = Field(default=None, ge=0.0, le=1000.0)
+    output_price_per_million: float | None = Field(default=None, ge=0.0, le=1000.0)
     api_timeout_seconds: float = Field(default=60.0, ge=1, le=600)
     max_output_tokens: int = Field(default=4096, ge=128, le=16000)
     output_dir: Path = Path("runs")
     render_width: int = Field(default=640, ge=160, le=1280)
     render_height: int = Field(default=480, ge=120, le=960)
     physics_dt: float = Field(default=0.005, ge=0.001, le=0.005)
+    perturbation_profile: Literal["nominal", "lighting_shift", "physics_drift", "camera_jitter", "stress_test"] = "nominal"
+    multiview: bool = False
     allow_paid_api: bool = False
     viewer: bool = False
     label: str = Field(default="", max_length=160)
@@ -66,12 +74,18 @@ class Settings(BaseModel):
         values: dict[str, object] = {}
         mapping = {
             "OPENOCTO_SCENARIO": "scenario_id",
+            "OPENOCTO_PROVIDER": "provider",
             "OPENOCTO_MODEL": "model", "OPENOCTO_OUTPUT_DIR": "output_dir",
+            "OPENOCTO_API_BASE_URL": "api_base_url",
+            "OPENOCTO_API_KEY_ENV": "api_key_env",
             "OPENOCTO_REASONING_EFFORT": "reasoning_effort",
             "OPENOCTO_CONTROL_STEP_BUDGET": "control_step_budget",
             "OPENOCTO_API_TIMEOUT_SECONDS": "api_timeout_seconds",
             "OPENOCTO_MAX_MODEL_CALLS": "max_model_calls",
             "OPENOCTO_MAX_OUTPUT_TOKENS": "max_output_tokens",
+            "OPENOCTO_MAX_USD_BUDGET": "max_usd_budget",
+            "OPENOCTO_PERTURBATION": "perturbation_profile",
+            "OPENOCTO_MULTIVIEW": "multiview",
             "OPENOCTO_ALLOW_PAID_API": "allow_paid_api",
             "OPENOCTO_VIEWER": "viewer",
         }
