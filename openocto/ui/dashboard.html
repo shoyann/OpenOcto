@@ -97,6 +97,7 @@
   </div>
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="arena">Live Arena</button>
+    <button class="tab" data-tab="studio">3D Scene Studio</button>
     <button class="tab" data-tab="leaderboard">Leaderboard &amp; Analytics</button>
     <button class="tab" data-tab="suite">Matrix Suite Runner</button>
     <button class="tab" data-tab="inspector">Forensic Records</button>
@@ -198,7 +199,50 @@
     </aside>
   </section>
 
-  <!-- TAB 2: LEADERBOARD & ANALYTICS -->
+  <!-- TAB 2: 3D SCENE STUDIO & IMPORTER -->
+  <section id="tab-studio" hidden>
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Import Any 3D Asset or MuJoCo Scene</h2>
+        <p class="hint">Drop any <code>.glb</code>, <code>.gltf</code>, <code>.obj</code>, <code>.stl</code> 3D model (Blender / Sketchfab / CAD / YCB / 3DGS-mesh), raw MuJoCo MJCF <code>.xml</code> scene, or declarative <code>.scene.json</code>. OpenOcto automatically normalizes units, extracts textures, mounts the Franka Panda arm + RGB-D cameras, and seals the physics fingerprint.</p>
+        <div class="form-row"><label for="scene-file">Choose 3D File (.glb, .gltf, .obj, .stl, .xml, .json)</label><input id="scene-file" type="file" accept=".glb,.gltf,.obj,.stl,.xml,.json"></div>
+        <div class="split">
+          <div class="form-row"><label for="imp-id">Custom Scene ID (optional)</label><input id="imp-id" type="text" placeholder="e.g. scene_my_espresso"></div>
+          <div class="form-row">
+            <label for="imp-surface">Realistic Tabletop Material</label>
+            <select id="imp-surface">
+              <option value="oak_wood">Oak Wood (Kitchen)</option>
+              <option value="white_marble">White Carrara Marble</option>
+              <option value="esd_mat">ESD Anti-Static Mat (Electronics)</option>
+              <option value="brushed_steel">Brushed Stainless Steel</option>
+              <option value="dark_slate">Architectural Dark Slate</option>
+            </select>
+          </div>
+        </div>
+        <div class="split">
+          <div class="form-row"><label for="imp-size">Normalized Object Max Size (m)</label><input id="imp-size" type="number" value="0.064" min="0.02" max="0.35" step="0.005"></div>
+          <div class="form-row"><label for="imp-name">Display Title (optional)</label><input id="imp-name" type="text" placeholder="e.g. Espresso Mug Bench"></div>
+        </div>
+        <div class="form-row"><label for="imp-instr">Task Instruction (optional)</label><input id="imp-instr" type="text" placeholder="Pick up the imported 3D object and place it on the blue target pad."></div>
+        <div class="actions"><button class="primary" id="imp-upload-btn">Import, Compile Physics &amp; Mount Panda</button></div>
+        <div id="studio-out" style="margin-top:12px"></div>
+        <div class="split" id="studio-previews" style="margin-top:12px"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Zero-Code Declarative 3D Scene Composer</h2>
+        <p class="hint">Build custom multi-object 3D benchmarks with PBR materials, built-in 3D meshes (<code>ceramic_mug</code>, <code>lab_bottle</code>, <code>bowl</code>, <code>heatsink</code>, <code>gear_part</code>), and declarative independent predicates (<code>in_zone</code>, <code>on_top_of</code>, <code>upright</code>, <code>undisturbed</code>, <code>hazard_free</code>).</p>
+        <div class="form-row"><label for="tpl-select">Load Starting 3D Template</label><select id="tpl-select"></select></div>
+        <div class="form-row"><label for="bp-json">Scene Blueprint JSON (<code>openocto-scene-v1</code>)</label><textarea id="bp-json" style="min-height:280px;font-family:ui-monospace,monospace;font-size:11.5px"></textarea></div>
+        <div class="actions">
+          <button class="primary" id="bp-compile-btn">Compile &amp; Register into Arena</button>
+          <button id="bp-open-arena-btn" disabled>Load Compiled Scene in Live Arena</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LEADERBOARD & ANALYTICS -->
   <section id="tab-leaderboard" hidden>
     <div class="panel" style="margin-bottom:20px">
       <div class="bar">
@@ -375,9 +419,10 @@ openocto verify-bundle proof.zip</pre>
       document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
       btn.classList.add('active');
       const target=btn.dataset.tab;
-      ['arena','leaderboard','suite','inspector','flywheel'].forEach(t=>$('tab-'+t).hidden=t!==target);
+      ['arena','studio','leaderboard','suite','inspector','flywheel'].forEach(t=>$('tab-'+t).hidden=t!==target);
       if(target==='leaderboard') loadLeaderboard();
       if(target==='inspector') records();
+      if(target==='studio') loadSceneCatalog();
     };
   });
 
@@ -859,6 +904,93 @@ openocto verify-bundle proof.zip</pre>
       }catch(error){showError(error.message)}
     };
   });
+
+  // ---- 3D SCENE STUDIO & IMPORTER ----
+  let sceneTemplates=[], lastCompiledId=null;
+  async function refreshScenarioCatalog(selectId){
+    catalog=await api('/api/scenarios');
+    $('scenario').replaceChildren();
+    for(const scenario of catalog){
+      const tax=scenario.taxonomy||{};
+      const option=document.createElement('option');
+      option.value=scenario.id;
+      option.textContent=`${tax.tier?`[${tax.tier}] `:''}${scenario.name}`;
+      $('scenario').append(option);
+    }
+    if(selectId&&catalog.some(s=>s.id===selectId)) $('scenario').value=selectId;
+    changeMode();
+  }
+  async function loadSceneCatalog(){
+    if(sceneTemplates.length) return;
+    try{
+      const cat=await api('/api/scenes/catalog');
+      sceneTemplates=cat.templates||[];
+      $('tpl-select').replaceChildren();
+      sceneTemplates.forEach((t,i)=>{
+        const opt=document.createElement('option');opt.value=String(i);opt.textContent=`${t.name} (${t.id})`;
+        $('tpl-select').append(opt);
+      });
+      if(sceneTemplates.length){
+        const copy=structuredClone(sceneTemplates[0]);copy.id='scene_custom_1';
+        $('bp-json').value=JSON.stringify(copy,null,2);
+      }
+    }catch(error){showError(error.message)}
+  }
+  $('tpl-select').onchange=()=>{
+    const tpl=sceneTemplates[Number($('tpl-select').value)];
+    if(!tpl) return;
+    const copy=structuredClone(tpl);copy.id=tpl.id+'_custom';
+    $('bp-json').value=JSON.stringify(copy,null,2);
+  };
+  function renderStudioResult(res){
+    lastCompiledId=res.scenario.id;
+    $('bp-open-arena-btn').disabled=false;
+    const out=$('studio-out');out.replaceChildren(
+      element('p',`Compiled & registered "${res.scenario.name}" (${res.scenario.id}) with live MuJoCo physics!`,'notice ok')
+    );
+    const prev=$('studio-previews');prev.replaceChildren();
+    for(const [cam,url] of Object.entries(res.previews||{})){
+      const box=element('div',undefined,'chart-box');
+      box.append(element('p',`Camera: ${cam}`,'hint'));
+      const img=element('img');img.src=url+'?t='+Date.now();img.style.width='100%';img.style.borderRadius='6px';
+      box.append(img);prev.append(box);
+    }
+    refreshScenarioCatalog(res.scenario.id);
+  }
+  $('imp-upload-btn').onclick=async()=>{
+    showError('');
+    const file=$('scene-file').files?.[0];
+    if(!file){showError('Select a .glb, .gltf, .obj, .stl, .xml, or .json file first.');return}
+    $('studio-out').replaceChildren(element('p','Normalizing 3D geometry, mounting Franka Panda & compiling MuJoCo physics…','notice'));
+    try{
+      const buf=await file.arrayBuffer();
+      let bin='';const bytes=new Uint8Array(buf);
+      for(let i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]);
+      const b64=btoa(bin);
+      const res=await api('/api/scenes/import-upload',{method:'POST',body:JSON.stringify({
+        filename:file.name, content_base64:b64,
+        scene_id:$('imp-id').value.trim()||null, name:$('imp-name').value.trim()||null,
+        instruction:$('imp-instr').value.trim()||null,
+        surface_material:$('imp-surface').value, target_size_m:Number($('imp-size').value)||0.064,
+      })});
+      renderStudioResult(res);
+    }catch(error){showError(error.message);$('studio-out').replaceChildren()}
+  };
+  $('bp-compile-btn').onclick=async()=>{
+    showError('');
+    $('studio-out').replaceChildren(element('p','Compiling declarative 3D blueprint in MuJoCo…','notice'));
+    try{
+      const blueprint=JSON.parse($('bp-json').value);
+      const res=await api('/api/scenes/compose',{method:'POST',body:JSON.stringify({blueprint})});
+      renderStudioResult(res);
+    }catch(error){showError(error.message);$('studio-out').replaceChildren()}
+  };
+  $('bp-open-arena-btn').onclick=async()=>{
+    if(!lastCompiledId) return;
+    document.querySelector('.tab[data-tab="arena"]').click();
+    $('scenario').value=lastCompiledId;
+    $('scenario').onchange();
+  };
 
   // Initial bootstrap
   Promise.all([api('/api/config'),api('/api/scenarios'),api('/api/suites')]).then(([c,scenarios,suiteInfo])=>{

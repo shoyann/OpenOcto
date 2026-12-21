@@ -33,6 +33,8 @@ def _load_builtins():
         for spec in (lab001, lab002, lab003, lab004, lab005, lab006, lab007, lab008):
             _insert(spec)
         _loaded = True
+        from openocto.scenes.presets import register_builtin_3d_scenes
+        register_builtin_3d_scenes()
 
 
 def get_scenario(scenario_id: str = DEFAULT_SCENARIO_ID) -> ScenarioSpec:

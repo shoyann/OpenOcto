@@ -85,6 +85,14 @@ SUITES: dict[str, BenchmarkSuite] = {
         seeds_per_scenario=2,
         perturbation_profiles=("nominal", "lighting_shift", "physics_drift"),
     ),
+    "openocto-3d-v1": BenchmarkSuite(
+        id="openocto-3d-v1",
+        version="1.0.0",
+        name="OpenOcto Realistic 3D Environments v1.0",
+        description="PBR-textured 3D environments with realistic mesh objects (Kitchen Ceramic Mug, PCB CAD Heatsink, Industrial Bowl).",
+        scenario_ids=("scene_kitchen_mug", "scene_pcb_lab", "scene_warehouse_pack"),
+        seeds_per_scenario=2,
+    ),
 }
 
 

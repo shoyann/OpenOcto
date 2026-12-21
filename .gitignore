@@ -8,6 +8,7 @@ __pycache__/
 .env.*
 !.env.example
 runs/
+openocto/scenes/_generated_assets/
 !docs/results/v0.3/runs/
 artifacts/
 build/

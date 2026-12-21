@@ -20,7 +20,7 @@ def segment_color_regions(rgb: np.ndarray, color: str, *, min_pixels: int = 60) 
         "blue": (b > 110) & (b > r * 1.65) & (b > g * 1.30),
         "cyan": (g > 105) & (b > 115) & (g > r * 1.6) & (b > r * 1.8) & (np.abs(g - b) < 70),
         "yellow": (r > 130) & (g > 100) & (r > b * 2.0) & (g > b * 1.8) & (r < g * 1.65),
-        "purple": (r > 85) & (b > 110) & (r > g * 1.45) & (b > g * 1.75) & (b > r * 0.9),
+        "purple": (r > 85) & (b > 110) & (r > g * 1.40) & (b > g * 1.45) & (b > r * 0.9),
         "orange": (r > 150) & (g > 60) & (r > g * 1.12) & (r > b * 2.0) & (g > b * 1.4),
     }
     labels, count = ndimage.label(masks[color])

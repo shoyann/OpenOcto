@@ -41,7 +41,7 @@ OpenOcto combines **scientific anti-cheat integrity** with **production multi-mo
 - **Zero Silent Drift (`physics_fingerprint`)**: Every trial seals the compiled MuJoCo MJB binary hash, live controller/scorer bytecode, constants, perturbation profile, and hash-chained `events.jsonl` into `manifest.json`. Incompatible runs can never silently pool.
 - **Zero Oracle Leakage**: Policies receive only camera RGB frames and whitelisted public robot feedback (`joint_pos`, `eef_pos`, `gripper`). Ground-truth object poses, identities, and evaluator predicates never enter prompts or tools.
 - **Universal Frontier Model & VLA Gateway**: Benchmark **OpenAI** (Responses & Chat), **Anthropic Claude**, **Google Gemini**, **OpenRouter**, **local vLLM / Ollama VLMs** (Qwen-VL, DeepSeek-VL, Llama-4), **MCP Agents**, and **continuous HTTP VLA servers** (π0, OpenVLA, Octo, ACT) on the exact same physical arena—with real token metering and **hard USD dollar budget caps**.
-- **8 Tiered Physical Scenarios (`L1–L4`) + Robustness Perturbations**: Spanning perception, relational reasoning, 3-tier vertical tower stacking, causal clutter unblocking, non-prehensile pushing, 3D hazard-zone safety, and long-horizon 4-object packing—plus reproducible `lighting_shift`, `physics_drift`, `camera_jitter`, and `stress_test` profiles.
+- **8 Tiered Physical Scenarios (`L1–L4`) + Universal 3D Scene Importer (WorldForge)**: Spanning perception, relational reasoning, 3-tier vertical tower stacking, causal clutter unblocking, non-prehensile pushing, 3D hazard-zone safety, long-horizon 4-object packing, **3 built-in PBR-textured realistic 3D environments** (Oak Kitchen Mug, ESD Electronics CAD Lab, Brushed-Steel Warehouse Bench), PLUS **one-click import of arbitrary `.glb`/`.gltf`/`.obj`/`.stl` 3D assets, raw MuJoCo MJCF `.xml` rooms (auto-mounting Franka Panda via MuJoCo 3.3 `MjSpec`), and zero-code declarative `.scene.json` blueprints**!
 - **Parallel Matrix Suites, Statistical Leaderboards & Proof Bundles**: Run `(models × scenarios × seeds × perturbations)` in parallel with checkpoint/resume, 95% Wilson CIs, 5-axis capability radars, Cost-vs-Accuracy Pareto frontiers, matched-seed McNemar significance tests, static HTML/SVG badge export, and tamper-evident `.zip` evidence bundles (`openocto certify` / `verify-bundle`).
 - **Closed-Loop Embodied Data Flywheel**: Export verified trajectories straight into **SFT JSONL**, same-seed **DPO preference pairs**, and **LeRobot v2.1 Parquet** datasets.
 
@@ -145,6 +145,23 @@ openocto export-dataset runs --format dpo --output data/dpo.jsonl
 # Export low-level 200 Hz trajectories into LeRobot v2.1 Parquet format
 openocto export-dataset runs --format lerobot --output data/lerobot_v21
 ```
+
+## Import Any Realistic 3D Scene (`.glb`, `.gltf`, `.obj`, `.stl`, MJCF `.xml`, Declarative JSON)
+
+Drop ANY 3D model from Blender / Sketchfab / CAD / YCB / Objaverse / 3DGS-mesh OR any existing MuJoCo `.xml` environment — OpenOcto automatically normalizes units, extracts textures, mounts the Franka Panda arm + calibrated RGB-D & perspective cameras, compiles real MuJoCo contact physics, and seals all mesh/texture SHA-256 digests into `physics_fingerprint`:
+
+```bash
+# Import a .glb / .obj / .stl 3D model onto a textured tabletop and render previews
+openocto import-scene my_coffee_mug.glb --surface oak_wood --size 0.065 --preview
+
+# Auto-mount Franka Panda into ANY raw MuJoCo MJCF .xml 3D room
+openocto import-scene my_kitchen_room.xml --preview
+
+# Launch the Arena with your custom 3D scene loaded
+openocto --scene path/to/scene_my_coffee_mug.scene.json serve --scenario scene_my_coffee_mug
+```
+
+Or open the **3D Scene Studio** tab at `http://127.0.0.1:8765` to drag-and-drop 3D files or author zero-code `openocto-scene-v1` blueprints with declarative independent predicates (`in_zone`, `on_top_of`, `upright`, `undisturbed`, `hazard_free`) directly in your browser.
 
 ## External Scenario Packages & Commercial Architecture
 

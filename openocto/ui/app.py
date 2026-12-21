@@ -82,6 +82,22 @@ class BundleCertifyRequest(BaseModel):
     include_videos: bool = False
 
 
+class SceneUploadRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    filename: str = Field(min_length=3, max_length=180)
+    content_base64: str = Field(min_length=4, max_length=35_000_000)
+    scene_id: str | None = Field(default=None, max_length=64)
+    name: str | None = Field(default=None, max_length=140)
+    instruction: str | None = Field(default=None, max_length=4000)
+    surface_material: str = Field(default="oak_wood", max_length=40)
+    target_size_m: float = Field(default=0.064, gt=0.01, le=0.40)
+
+
+class SceneComposeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    blueprint: dict[str, Any]
+
+
 class AssistantAction(BaseModel):
     """One image-grounded external decision, tied to the observed request."""
 
@@ -596,6 +612,82 @@ def create_app(service: DashboardService | None = None) -> FastAPI:
         from openocto.worlds.perturbations import list_perturbation_profiles
 
         return {"suites": list_suites(), "perturbations": list_perturbation_profiles()}
+
+    @app.get("/api/scenes/catalog")
+    def scenes_catalog():
+        from openocto.scenes.materials import MESH_PRESETS, SURFACE_MATERIALS
+        from openocto.scenes.presets import BUILTIN_3D_PRESETS
+
+        return {
+            "surface_materials": list(SURFACE_MATERIALS),
+            "mesh_presets": list(MESH_PRESETS),
+            "supported_extensions": [".glb", ".gltf", ".obj", ".stl", ".xml", ".json"],
+            "templates": [bp.model_dump(by_alias=True, mode="json") for bp in BUILTIN_3D_PRESETS],
+        }
+
+    def _compile_and_preview_scene(bp, bp_file: Path) -> dict[str, Any]:
+        from openocto.scenes import register_scene_from_path
+
+        spec = register_scene_from_path(bp_file, overwrite=True)
+        previews: dict[str, str] = {}
+        settings = type(service.settings).model_validate(
+            {**service.settings.model_dump(), "scenario_id": spec.id, "seed": spec.benchmark_seeds[0], "mode": "engineering", "render_width": 480, "render_height": 360}
+        )
+        world = spec.create_world(settings, render=True)
+        try:
+            views = world.observe_multiview()
+            for cam_name, img in views.items():
+                rel = f"imported_scenes/{spec.id}_{cam_name}.png"
+                out_png = service.output_dir / rel
+                out_png.parent.mkdir(parents=True, exist_ok=True)
+                Image.fromarray(img).save(out_png, format="PNG")
+                previews[cam_name] = f"/artifacts/{rel}"
+        finally:
+            world.close()
+        return {"scenario": spec.public_dict(), "blueprint_path": str(bp_file), "previews": previews}
+
+    @app.post("/api/scenes/import-upload")
+    def scenes_import_upload(payload: SceneUploadRequest):
+        import base64
+        import re
+        from openocto.scenes import import_3d_asset_as_blueprint
+
+        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(payload.filename).name)
+        ext = Path(safe_name).suffix.lower()
+        if ext not in {".glb", ".gltf", ".obj", ".stl", ".xml", ".json"}:
+            raise HTTPException(400, f"Unsupported 3D file extension: {ext}")
+        raw = base64.b64decode(payload.content_base64)
+        dest_dir = service.output_dir / "imported_scenes"
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        raw_path = dest_dir / safe_name
+        raw_path.write_bytes(raw)
+        try:
+            bp, bp_file = import_3d_asset_as_blueprint(
+                raw_path,
+                scene_id=payload.scene_id or None,
+                name=payload.name or None,
+                instruction=payload.instruction or None,
+                surface_material=payload.surface_material,
+                target_size_m=payload.target_size_m,
+                output_dir=dest_dir,
+            )
+            return _compile_and_preview_scene(bp, bp_file)
+        except Exception as exc:
+            raise HTTPException(409, f"3D scene import failed: {exc}") from exc
+
+    @app.post("/api/scenes/compose")
+    def scenes_compose(payload: SceneComposeRequest):
+        from openocto.scenes import SceneBlueprint
+
+        try:
+            bp = SceneBlueprint.model_validate(payload.blueprint)
+            dest_dir = service.output_dir / "imported_scenes"
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            bp_file = dest_dir / f"{bp.id}.scene.json"
+            bp_file.write_text(json.dumps(bp.model_dump(by_alias=True, mode="json"), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            return _compile_and_preview_scene(bp, bp_file)
+        except Exception as exc:
+            raise HTTPException(409, f"3D scene compose failed: {exc}") from exc
 
     @app.get("/api/leaderboard")
     def leaderboard(include_engineering: bool = True, include_assistant: bool = True):

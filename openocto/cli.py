@@ -37,6 +37,13 @@ def _parser() -> argparse.ArgumentParser:
         metavar="DISTRIBUTION:ENTRYPOINT",
         help="Explicitly trust and load an installed scenario entry point (repeatable)",
     )
+    parser.add_argument(
+        "--scene",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="Load a custom 3D scene (.json blueprint, .xml MJCF, or .glb/.gltf/.obj/.stl asset; repeatable)",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("scenarios", help="List registered scenarios, tiers, capabilities and benchmark protocols")
     sub.add_parser("suites", help="List official benchmark suites and perturbation profiles")
@@ -117,6 +124,16 @@ def _parser() -> argparse.ArgumentParser:
     mcp_cmd = sub.add_parser("mcp", help="Run native Model Context Protocol (MCP) JSON-RPC 2.0 stdio server")
     mcp_cmd.add_argument("--port", type=int, default=8765, help="Loopback OpenOcto workbench port")
 
+    imp_cmd = sub.add_parser("import-scene", help="Import any .glb/.gltf/.obj/.stl/.xml/.json 3D asset or scene, mount Panda, and verify MuJoCo physics")
+    imp_cmd.add_argument("asset", type=Path, help="Path to 3D mesh (.glb/.gltf/.obj/.stl), MuJoCo MJCF (.xml), or OpenOcto scene (.json)")
+    imp_cmd.add_argument("--id", dest="scene_id", help="Custom lowercase scenario ID")
+    imp_cmd.add_argument("--name", help="Human-readable scene title")
+    imp_cmd.add_argument("--instruction", help="Task instruction for agents")
+    imp_cmd.add_argument("--surface", default="oak_wood", choices=["oak_wood", "white_marble", "brushed_steel", "esd_mat", "dark_slate", "cardboard", "ceramic_speckle"])
+    imp_cmd.add_argument("--size", type=float, default=0.064, help="Target max dimension in metres for raw mesh imports (default: 0.064m)")
+    imp_cmd.add_argument("--output-dir", type=Path, help="Output directory for normalized blueprint and preview PNGs")
+    imp_cmd.add_argument("--preview", action="store_true", help="Render overhead and 3/4 perspective PNG previews after compiling physics")
+
     for command in sub.choices.values():
         command.add_argument(
             "--plugin",
@@ -125,6 +142,14 @@ def _parser() -> argparse.ArgumentParser:
             default=[],
             metavar="DISTRIBUTION:ENTRYPOINT",
             help="Explicit trusted scenario entry point (repeatable)",
+        )
+        command.add_argument(
+            "--scene",
+            dest="command_scenes",
+            action="append",
+            default=[],
+            metavar="PATH",
+            help="Load a custom 3D scene (.json, .xml, .glb, .gltf, .obj, .stl; repeatable)",
         )
     return parser
 
@@ -150,6 +175,56 @@ def main() -> int:
         load_scenario_plugins((*environment_plugin_selectors(), *args.plugin, *args.command_plugins))
     except ScenarioPluginError as exc:
         parser.error(str(exc))
+    for scene_path in (*args.scene, *getattr(args, "command_scenes", ())):
+        from openocto.scenes import register_scene_from_path
+        try:
+            register_scene_from_path(scene_path, overwrite=True)
+        except Exception as exc:
+            parser.error(f"Cannot load 3D scene {scene_path}: {exc}")
+
+    if args.command == "import-scene":
+        from PIL import Image
+        from openocto.scenes import import_3d_asset_as_blueprint, load_scene_scenario
+
+        bp, bp_file = import_3d_asset_as_blueprint(
+            args.asset,
+            scene_id=args.scene_id,
+            name=args.name,
+            instruction=args.instruction,
+            surface_material=args.surface,
+            target_size_m=args.size,
+            output_dir=args.output_dir,
+        )
+        spec = load_scene_scenario(bp, base_dir=bp_file.parent)
+        settings = Settings(scenario_id="lab001", seed=bp.benchmark_seeds[0], mode="engineering")
+        body = spec.create_embodiment(settings, checkpoint=lambda: None, on_capture=None)
+        previews: dict[str, str] = {}
+        try:
+            from inspect_robots import Scene as InspectScene
+            body.reset(InspectScene(id=f"{spec.id}-import", instruction=bp.instruction, init_seed=bp.benchmark_seeds[0]))
+            fp = spec.capture_physics_fingerprint(body)
+            if args.preview:
+                views = body.world.observe_multiview()
+                for cam_name, img in views.items():
+                    out_png = bp_file.parent / f"{bp.id}_{cam_name}.png"
+                    Image.fromarray(img).save(out_png, format="PNG")
+                    previews[cam_name] = str(out_png)
+        finally:
+            body.close()
+        print(
+            json.dumps(
+                {
+                    "valid": True,
+                    "scenario_id": bp.id,
+                    "blueprint_path": str(bp_file),
+                    "physics_fingerprint_sha256": fp["sha256"],
+                    "previews": previews,
+                    "run_command": f"openocto --scene {bp_file} serve --scenario {bp.id}",
+                },
+                indent=2,
+            )
+        )
+        return 0
 
     if args.command == "suites":
         from openocto.scenarios.suites import list_suites
