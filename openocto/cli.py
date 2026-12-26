@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import signal
+import shlex
 import shutil
 import subprocess
 import sys
@@ -28,7 +30,7 @@ def _parse_model_spec(raw: str):
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="openocto",
-        description="OpenOcto v1.0 · Verifiable LLM + Robot Arm Benchmark Infrastructure",
+        description="OpenOcto v1.0.1 · Verifiable LLM + Robot Arm Benchmark Infrastructure",
     )
     parser.add_argument(
         "--plugin",
@@ -77,7 +79,7 @@ def _parser() -> argparse.ArgumentParser:
         command.add_argument("--provider", choices=["auto", "openai", "openai-chat", "anthropic", "gemini", "openrouter", "openai-compat", "vla-http"])
         command.add_argument("--model")
         command.add_argument("--api-base-url", dest="api_base_url")
-        command.add_argument("--max-usd", dest="max_usd_budget", type=float, help="Hard USD cost cap for this run")
+        command.add_argument("--max-usd", dest="max_usd_budget", type=float, help="Shared estimated USD limit for the full run or fixed-seed batch")
         command.add_argument("--perturbation", dest="perturbation_profile", choices=["nominal", "lighting_shift", "physics_drift", "camera_jitter", "stress_test"])
         command.add_argument("--multiview", action="store_true", help="Attach auxiliary perspective/wrist camera views")
         command.add_argument("--output-dir", type=Path)
@@ -92,8 +94,9 @@ def _parser() -> argparse.ArgumentParser:
     suite_cmd = sub.add_parser("suite", help="Run a parallel multi-model benchmark suite with resume and USD caps")
     suite_cmd.add_argument("--suite", dest="suite_id", default="openocto-quick-v1", help="Benchmark suite ID")
     suite_cmd.add_argument("--model", dest="models", action="append", default=[], help="Model spec (e.g. engineering, openai:gpt-5.4, anthropic:claude-sonnet-4-6, gemini:gemini-2.5-pro); repeatable")
+    suite_cmd.add_argument("--models", dest="model_list", help="Comma-separated model specs (e.g. for CI dry runs)")
     suite_cmd.add_argument("--workers", type=int, default=2, help="Parallel worker count")
-    suite_cmd.add_argument("--max-usd", dest="max_usd_budget", type=float, help="Hard suite-wide USD cap")
+    suite_cmd.add_argument("--max-usd", dest="max_usd_budget", type=float, help="Shared estimated USD limit for the suite")
     suite_cmd.add_argument("--seeds", type=int, help="Optional cap on seeds per scenario")
     suite_cmd.add_argument("--perturbation", action="append", default=[], choices=["nominal", "lighting_shift", "physics_drift", "camera_jitter", "stress_test"])
     suite_cmd.add_argument("--output-dir", type=Path, default=Path("runs/suites"))
@@ -204,7 +207,10 @@ def main() -> int:
             output_dir=args.output_dir,
         )
         spec = load_scene_scenario(bp, base_dir=bp_file.parent)
-        settings = Settings(scenario_id="lab001", seed=bp.benchmark_seeds[0], mode="engineering")
+        settings = Settings(mode="engineering").model_copy(update={
+            "scenario_id": spec.id, "seed": spec.benchmark_seeds[0], "instruction": spec.instruction,
+            "physics_dt": spec.physics_dt, "control_step_budget": spec.control_step_budget,
+        })
         body = spec.create_embodiment(settings, checkpoint=lambda: None, on_capture=None)
         previews: dict[str, str] = {}
         try:
@@ -227,7 +233,7 @@ def main() -> int:
                     "blueprint_path": str(bp_file),
                     "physics_fingerprint_sha256": fp["sha256"],
                     "previews": previews,
-                    "run_command": f"openocto --scene {bp_file} serve --scenario {bp.id}",
+                    "run_command": shlex.join(["openocto", "--scene", str(bp_file), "serve", "--scenario", bp.id]),
                 },
                 indent=2,
             )
@@ -257,7 +263,10 @@ def main() -> int:
         bp_file = out_dir / f"{bp.id}.scene.json"
         bp_file.write_text(json.dumps(bp.model_dump(by_alias=True, mode="json"), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         spec = load_scene_scenario(bp, base_dir=out_dir)
-        settings = Settings(scenario_id="lab001", seed=bp.benchmark_seeds[0], mode="engineering")
+        settings = Settings(mode="engineering").model_copy(update={
+            "scenario_id": spec.id, "seed": spec.benchmark_seeds[0], "instruction": spec.instruction,
+            "physics_dt": spec.physics_dt, "control_step_budget": spec.control_step_budget,
+        })
         body = spec.create_embodiment(settings, checkpoint=lambda: None, on_capture=None)
         previews: dict[str, str] = {}
         try:
@@ -279,7 +288,7 @@ def main() -> int:
                     "blueprint_path": str(bp_file),
                     "physics_fingerprint_sha256": fp["sha256"],
                     "previews": previews,
-                    "run_command": f"openocto --scene {bp_file} serve --scenario {bp.id}",
+                    "run_command": shlex.join(["openocto", "--scene", str(bp_file), "serve", "--scenario", bp.id]),
                 },
                 indent=2,
                 ensure_ascii=False,
@@ -391,7 +400,15 @@ def main() -> int:
         from openocto.evaluation.runner import RunControl
         from openocto.evaluation.suite import SuiteConfig, estimate_suite, run_suite
 
-        model_specs = tuple(_parse_model_spec(m) for m in (args.models or ["engineering"]))
+        if args.max_usd_budget is not None and (not math.isfinite(args.max_usd_budget) or not 0 < args.max_usd_budget <= 10000):
+            parser.error("--max-usd must be finite and in (0, 10000]")
+        models = list(args.models)
+        if args.model_list is not None:
+            names = [name.strip() for name in args.model_list.split(",")]
+            if not all(names):
+                parser.error("--models requires nonempty comma-separated model specs")
+            models.extend(names)
+        model_specs = tuple(_parse_model_spec(m) for m in (models or ["engineering"]))
         allow_paid = os.environ.get("OPENOCTO_ALLOW_PAID_API", "").lower() in ("1", "true", "yes")
         cfg = SuiteConfig(
             suite_id=args.suite_id,
@@ -407,13 +424,22 @@ def main() -> int:
             resume_dir=args.resume,
         )
         if args.dry_run:
-            print(json.dumps(estimate_suite(cfg), indent=2))
+            estimate = estimate_suite(cfg)
+            print(json.dumps(estimate, indent=2))
+            if args.max_usd_budget is not None and (
+                estimate["exceeds_budget"] or not all(m["pricing_known"] for m in estimate["models"])
+            ):
+                return 2
             return 0
         control = RunControl()
         signal.signal(signal.SIGINT, lambda *_: control.cancel())
         signal.signal(signal.SIGTERM, lambda *_: control.cancel())
         summary = run_suite(cfg, control=control)
         print(json.dumps(summary, indent=2, default=str))
+        if summary.get("cancelled"):
+            return 3
+        if summary.get("budget_halted") or summary.get("completed_slots") != summary.get("total_slots"):
+            return 2
         return 0
 
     if args.command == "replay":

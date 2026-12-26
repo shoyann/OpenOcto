@@ -7,13 +7,15 @@ import hashlib
 import html
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any
 import zipfile
 
 from openocto.analytics.taxonomy import summarize_run_telemetry
 from openocto.reporting.outcomes import validate_outcome
-from openocto.reporting.recorder import verify_run
+from openocto.reporting.protocol import physics_compatibility, recorded_protocol
+from openocto.reporting.recorder import validate_recorded_snapshots, verify_event_log, verify_run
 from openocto.scenarios.suites import CAPABILITY_AXES, scenario_taxonomy
 
 
@@ -28,11 +30,24 @@ def wilson_ci(successes: int, total: int, z: float = 1.959963984540054) -> tuple
     return (round(max(0.0, center - half), 4), round(min(1.0, center + half), 4))
 
 
+def _paired_rows(rows):
+    """Do not choose an arbitrary winner when a seed was attempted more than once."""
+    pairs = {}
+    for row in rows:
+        if not isinstance(row.get("success"), bool):
+            continue
+        identity = row.get("comparison_identity") or row.get("physics_fingerprint_sha256")
+        if not identity:
+            continue
+        key = (row["scenario_id"], row["seed"], row["perturbation_profile"], identity)
+        pairs[key] = row if key not in pairs else None
+    return {key: row for key, row in pairs.items() if row is not None}
+
+
 def pairwise_significance(rows_a: list[dict[str, Any]], rows_b: list[dict[str, Any]]) -> dict[str, Any]:
-    """Matched-seed exact McNemar two-sided test across shared (scenario_id, seed, perturbation)."""
-    map_a = {(r["scenario_id"], r["seed"], r["perturbation_profile"]): r for r in rows_a if isinstance(r.get("success"), bool)}
-    map_b = {(r["scenario_id"], r["seed"], r["perturbation_profile"]): r for r in rows_b if isinstance(r.get("success"), bool)}
-    shared = sorted(set(map_a) & set(map_b))
+    """Match unique trials on scenario, seed, perturbation and measured physical identity."""
+    map_a, map_b = _paired_rows(rows_a), _paired_rows(rows_b)
+    shared = map_a.keys() & map_b.keys()
     n10 = n01 = n11 = n00 = 0
     for key in shared:
         a_ok = bool(map_a[key]["success"])
@@ -73,7 +88,50 @@ def _actor_label(row: dict[str, Any]) -> tuple[str, str]:
         return (f"assistant::{op}", f"External Assistant / {op}")
     provider = row.get("provider") or row.get("decision_source") or "api"
     model = row.get("model") or "unknown"
+    source = row.get("decision_source")
+    if source in {"openai-chat-api", "openai-responses-api"}:
+        transport = "Chat" if source == "openai-chat-api" else "Responses"
+        return (f"{mode}::{provider}::{source}::{model}", f"{model} ({provider}, {transport})")
     return (f"{mode}::{provider}::{model}", f"{model} ({provider})")
+
+
+def _comparison_keys(record: dict[str, Any]) -> tuple[str, str]:
+    """Return a cross-seed cohort key and a stricter within-seed pairing key."""
+    physics = physics_compatibility([record])
+    if physics["physics_validation_issues"]:
+        raise ValueError("; ".join(physics["physics_validation_issues"]))
+    protocol = recorded_protocol(record)
+    profile = record.get("perturbation_profile") or "nominal"
+    seed = record.get("seed")
+    if type(seed) is not int or not isinstance(profile, str):
+        raise ValueError("Invalid recorded seed or perturbation profile")
+    fingerprint = record.get("physics_fingerprint")
+    if physics["physics_compatibility_basis"] == "legacy_source":
+        provenance = record["provenance"]
+        measured = ("legacy", provenance["source_sha256"], provenance["asset_sha256"])
+        world = {}
+    elif physics["physics_configuration_verified"]:
+        measured = ("measured", physics["physics_fingerprint_sha256"])
+        world = fingerprint["configuration"]["world"]
+    else:
+        raise ValueError("Missing executed physics configuration")
+    perturbation = world.get("perturbation") or {}
+    if perturbation.get("profile", "nominal") != profile:
+        raise ValueError("Recorded perturbation profile was not applied")
+    family = measured
+    # Seeded robustness suites intentionally vary individual samples. Only an
+    # explicit shared family and a matching sample allow cross-seed statistics.
+    if profile != "nominal" and "perturbation_family_sha256" in world:
+        from openocto.worlds.perturbations import sample_perturbation
+
+        digest = world["perturbation_family_sha256"]
+        if (not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest)
+                or perturbation != sample_perturbation(profile, seed)):
+            raise ValueError("Invalid perturbation family or sample")
+        family = ("family", digest)
+    policy = (protocol, record.get("backend"), record.get("backend_version"), record.get("robot"),
+              bool(record.get("multiview")), record.get("render_width"), record.get("render_height"))
+    return (json.dumps((policy, family), sort_keys=True), json.dumps((policy, measured), sort_keys=True))
 
 
 def build_leaderboard(
@@ -89,7 +147,8 @@ def build_leaderboard(
 
     verified_rows: list[dict[str, Any]] = []
     rejected_runs: list[dict[str, Any]] = []
-    physics_fingerprints_by_scenario: dict[str, set[str]] = defaultdict(set)
+    identities = defaultdict(set)
+    samples = defaultdict(set)
 
     for res_path in result_paths:
         run_dir = res_path.parent
@@ -101,9 +160,9 @@ def build_leaderboard(
                 raise ValueError("result.json is not an object")
             if require_verified:
                 verify_run(run_dir)
-                outcome = validate_outcome(record)
-                if not outcome["valid"]:
-                    raise ValueError("; ".join(outcome["issues"]))
+            outcome = validate_outcome(record)
+            if not outcome["valid"]:
+                raise ValueError("; ".join(outcome["issues"]))
             mode = record.get("mode")
             if mode == "engineering" and not include_engineering:
                 continue
@@ -113,13 +172,30 @@ def build_leaderboard(
                 continue
             row = summarize_run_telemetry(run_dir, record)
             row["run_key"] = run_dir.relative_to(root).as_posix()
+            if outcome["scored"] or record.get("status") == "safety_abort":
+                cohort, measured = _comparison_keys(record)
+                key = (row["scenario_id"], row["perturbation_profile"])
+                row["comparison_identity"] = measured
+                identities[key].add(cohort)
+                samples[(key, row["seed"])].add(measured)
             verified_rows.append(row)
-            if row.get("physics_fingerprint_sha256"):
-                physics_fingerprints_by_scenario[f"{row['scenario_id']}@{row['perturbation_profile']}"].add(
-                    str(row["physics_fingerprint_sha256"])
-                )
         except Exception as exc:
             rejected_runs.append({"run_dir": str(run_dir), "error": f"{type(exc).__name__}: {exc}"})
+
+    # Exclude the whole conflicting cohort, independent of discovery order.
+    conflicts = {key for key, values in identities.items() if len(values) > 1}
+    conflicts.update(key for (key, _), values in samples.items() if len(values) > 1)
+    physics_warnings = [
+        f"{sid}@{profile}: incompatible recorded physics or protocol; excluded from ranking"
+        for sid, profile in sorted(conflicts)
+    ]
+    eligible_rows = []
+    for row in verified_rows:
+        if (row["scenario_id"], row["perturbation_profile"]) in conflicts:
+            rejected_runs.append({"run_dir": str(root / row["run_key"]), "error": "Incompatible physics or protocol"})
+        else:
+            eligible_rows.append(row)
+    verified_rows = eligible_rows
 
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     labels: dict[str, str] = {}
@@ -129,22 +205,32 @@ def build_leaderboard(
         labels[actor_id] = label
 
     entries: list[dict[str, Any]] = []
+    unranked_entries = []
     scenario_ids_seen = sorted({r["scenario_id"] for r in verified_rows})
 
     for actor_id, rows in grouped.items():
         scored = [r for r in rows if isinstance(r.get("success"), bool)]
+        safety_aborts = sum(r["status"] == "safety_abort" for r in rows)
+        # Physical safety aborts count against safety, never against task success.
+        safety_samples = len(scored) + safety_aborts
+        mean_safety = sum(r["safety_score"] for r in scored) / safety_samples if safety_samples else None
+        if not scored:
+            unranked_entries.append({
+                "actor_id": actor_id, "label": labels[actor_id], "total_trials": len(rows),
+                "scored_trials": 0, "safety_aborts": safety_aborts, "mean_safety_score": mean_safety,
+            })
+            continue
         nominal = [r for r in scored if r.get("perturbation_profile") == "nominal"]
         perturbed = [r for r in scored if r.get("perturbation_profile") != "nominal"]
 
         successes = sum(1 for r in scored if r["success"] is True)
-        pass_rate = successes / len(scored) if scored else 0.0
+        pass_rate = successes / len(scored)
         ci_low, ci_high = wilson_ci(successes, len(scored))
 
-        mean_progress = sum(r["progress_score"] for r in scored) / len(scored) if scored else 0.0
-        mean_safety = sum(r["safety_score"] for r in scored) / len(scored) if scored else 1.0
-        mean_steps = sum(r["control_steps"] for r in scored) / len(scored) if scored else 0.0
-        mean_wall = sum(r["wall_seconds"] for r in scored) / len(scored) if scored else 0.0
-        mean_latency = sum(r["inference_seconds"] for r in scored) / len(scored) if scored else 0.0
+        mean_progress = sum(r["progress_score"] for r in scored) / len(scored)
+        mean_steps = sum(r["control_steps"] for r in scored) / len(scored)
+        mean_wall = sum(r["wall_seconds"] for r in scored) / len(scored)
+        mean_latency = sum(r["inference_seconds"] for r in scored) / len(scored)
 
         costs = [float(r["estimated_cost_usd"]) for r in scored if isinstance(r.get("estimated_cost_usd"), (int, float))]
         total_cost = sum(costs) if costs else None
@@ -200,10 +286,12 @@ def build_leaderboard(
                 "label": labels[actor_id],
                 "mode": sample_row.get("mode"),
                 "provider": sample_row.get("provider"),
+                "decision_source": sample_row.get("decision_source"),
                 "model": sample_row.get("model"),
                 "is_model": sample_row.get("mode") != "engineering",
                 "total_trials": len(rows),
                 "scored_trials": len(scored),
+                "safety_aborts": safety_aborts,
                 "successes": successes,
                 "pass_rate": round(pass_rate, 4),
                 "wilson_ci_95": [ci_low, ci_high],
@@ -249,18 +337,13 @@ def build_leaderboard(
             if sig["matched_trials"] > 0:
                 pairwise.append({"actor_a": labels[a], "actor_b": labels[b], **sig})
 
-    # Physics drift warning if multiple physics fingerprints exist for the same scenario+perturbation
-    physics_warnings = [
-        f"{key} has {len(fps)} distinct recorded physics fingerprints (not silently pooled)"
-        for key, fps in sorted(physics_fingerprints_by_scenario.items())
-        if len(fps) > 1
-    ]
-
     return {
         "schema": "openocto-leaderboard-v1",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "root_dir": str(root),
-        "verified_trial_count": len(verified_rows),
+        "verified_trial_count": len(verified_rows) if require_verified else 0,
+        "scored_trial_count": sum(e["scored_trials"] for e in entries),
+        "unranked_entries": unranked_entries,
         "rejected_run_count": len(rejected_runs),
         "scenarios": scenario_ids_seen,
         "capability_axes": [{"key": k, "label": lbl} for k, lbl in CAPABILITY_AXES],
@@ -301,8 +384,9 @@ def export_leaderboard(root_dir: str | Path, output_dir: str | Path, **kwargs: A
     (out / "leaderboard.json").write_text(json.dumps(board, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     top = board["entries"][0] if board["entries"] else None
-    badge_val = f"{top['composite_score']:.1f} ({top['pass_rate'] * 100:.0f}%)" if top else "No Runs"
-    (out / "badge.svg").write_text(render_badge_svg("OpenOcto Verified", badge_val), encoding="utf-8")
+    badge_val = f"{top['composite_score']:.1f} ({top['pass_rate'] * 100:.0f}%)" if top else "No scored trials"
+    badge_title = "OpenOcto Verified" if top and kwargs.get("require_verified", True) else "OpenOcto"
+    (out / "badge.svg").write_text(render_badge_svg(badge_title, badge_val), encoding="utf-8")
 
     rows_html = ""
     for e in board["entries"]:
@@ -318,11 +402,16 @@ def export_leaderboard(root_dir: str | Path, output_dir: str | Path, **kwargs: A
             f"<td>{e['scored_trials']}</td><td>{e['mean_control_steps']:.0f}</td><td>{cost_str}</td></tr>"
         )
     if not rows_html:
-        rows_html = '<tr><td colspan="9">No verified trials found.</td></tr>'
+        rows_html = '<tr><td colspan="9">No eligible scored trials found.</td></tr>'
 
+    warnings = "".join(f"<p>{html.escape(w)}</p>" for w in board["physics_warnings"])
+    unranked = "".join(
+        f'<p>{html.escape(actor["label"])}: unranked (no task verdicts; {actor["safety_aborts"]} safety aborts)</p>'
+        for actor in board["unranked_entries"]
+    )
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OpenOcto Verified Embodied Benchmark Leaderboard</title>
+<title>OpenOcto Embodied Benchmark Leaderboard</title>
 <style>
 body{{font-family:Inter,system-ui,sans-serif;background:#0b1219;color:#dce7ee;margin:0;padding:32px}}
 .wrap{{max-width:1280px;margin:auto}}h1{{margin:0 0 8px;font-size:28px}}
@@ -332,9 +421,10 @@ th,td{{padding:12px 14px;border-bottom:1px solid #233443;text-align:left;font-si
 small{{color:#8da8b9}}pre{{background:#131f2a;padding:16px;border-radius:6px;overflow:auto;font-size:12px}}
 </style></head><body><div class="wrap">
 <h1>OpenOcto Embodied Benchmark Leaderboard</h1>
-<p class="sub">Generated {html.escape(board['generated_at_utc'])} · {board['verified_trial_count']} cryptographically verified physical trials · MuJoCo contact physics + independent scorers</p>
+<p class="sub">Generated {html.escape(board['generated_at_utc'])} · {board['scored_trial_count']} scored trials · MuJoCo contact physics + independent scorers</p>
 <table><thead><tr><th>Rank</th><th>Model / Operator</th><th>Composite</th><th>Strict Pass (95% CI)</th><th>Progress</th><th>Safety</th><th>Trials</th><th>Mean Steps</th><th>Est. $/Trial</th></tr></thead>
 <tbody>{rows_html}</tbody></table>
+{warnings}{unranked}
 <h2 style="margin-top:32px">Machine-Readable Evidence</h2>
 <p><a href="leaderboard.json" style="color:#6ee7df">leaderboard.json</a> · <a href="badge.svg" style="color:#6ee7df">badge.svg</a></p>
 </div></body></html>"""
@@ -347,6 +437,26 @@ small{{color:#8da8b9}}pre{{background:#131f2a;padding:16px;border-radius:6px;ove
     }
 
 
+_REQUIRED_TRIAL_FILES = frozenset({"manifest.json", "events.jsonl", "config.json", "result.json"})
+_OPTIONAL_TRIAL_FILES = frozenset({"report.html", "video.mp4"})
+
+
+def _trial_entry(prefix, result, file_count, event_count):
+    return {
+        "trial_prefix": prefix,
+        "run_id": result["run_id"],
+        "scenario_id": result.get("scenario_id"),
+        "seed": result.get("seed"),
+        "mode": result.get("mode"),
+        "model": result.get("model"),
+        "status": result.get("status"),
+        "success": result.get("success"),
+        "physics_fingerprint_sha256": (result.get("physics_fingerprint") or {}).get("sha256"),
+        "verified_files": file_count,
+        "verified_events": event_count,
+    }
+
+
 def export_evidence_bundle(
     run_dirs: list[str | Path],
     bundle_path: str | Path,
@@ -354,7 +464,10 @@ def export_evidence_bundle(
     include_videos: bool = False,
 ) -> dict[str, Any]:
     """Package verified trials into a single tamper-evident .zip proof bundle with root SHA-256 attestation."""
+    if not run_dirs:
+        raise ValueError("At least one trial is required")
     verified_entries: list[dict[str, Any]] = []
+    run_ids = set()
     dest = Path(bundle_path).resolve()
     dest.parent.mkdir(parents=True, exist_ok=True)
     file_hashes: dict[str, str] = {}
@@ -367,6 +480,9 @@ def export_evidence_bundle(
             outcome = validate_outcome(result)
             if not outcome["valid"]:
                 raise ValueError(f"Run {rdir.name} failed outcome consistency: {outcome['issues']}")
+            if not result.get("run_id") or result["run_id"] in run_ids:
+                raise ValueError("Each trial must have a unique run_id")
+            run_ids.add(result["run_id"])
             prefix = f"trials/{idx:03d}_{rdir.name}"
             for rel_name in ("config.json", "result.json", "manifest.json", "events.jsonl", "report.html"):
                 src = rdir / rel_name
@@ -380,21 +496,7 @@ def export_evidence_bundle(
                 arc = f"{prefix}/video.mp4"
                 zf.writestr(arc, data)
                 file_hashes[arc] = hashlib.sha256(data).hexdigest()
-            verified_entries.append(
-                {
-                    "trial_prefix": prefix,
-                    "run_id": result.get("run_id") or rdir.name,
-                    "scenario_id": result.get("scenario_id"),
-                    "seed": result.get("seed"),
-                    "mode": result.get("mode"),
-                    "model": result.get("model"),
-                    "status": result.get("status"),
-                    "success": result.get("success"),
-                    "physics_fingerprint_sha256": (result.get("physics_fingerprint") or {}).get("sha256"),
-                    "verified_files": verification["files"],
-                    "verified_events": verification["events"],
-                }
-            )
+            verified_entries.append(_trial_entry(prefix, result, verification["files"], verification["events"]))
 
         canonical_files = json.dumps(file_hashes, sort_keys=True, separators=(",", ":")).encode("utf-8")
         root_sha256 = hashlib.sha256(canonical_files).hexdigest()
@@ -411,49 +513,80 @@ def export_evidence_bundle(
     return {"bundle_path": str(dest), "trial_count": len(verified_entries), "root_sha256": root_sha256}
 
 
+def _verify_bundled_trial(zf, prefix, file_hashes):
+    """Validate a partial bundle against the original full run manifest."""
+    if not _REQUIRED_TRIAL_FILES.issubset(file_hashes):
+        raise ValueError(f"Missing required trial files in {prefix}")
+    manifest = json.loads(zf.read(f"{prefix}/manifest.json"))
+    result = json.loads(zf.read(f"{prefix}/result.json"))
+    config = json.loads(zf.read(f"{prefix}/config.json"))
+    validate_recorded_snapshots(config, result)
+    if not isinstance(manifest, dict) or manifest.get("schema") != "openocto-artifact-manifest-v1":
+        raise ValueError(f"Invalid trial manifest in {prefix}")
+    sealed = manifest.get("files")
+    if not isinstance(sealed, dict) or any(
+        sealed.get(name) != digest for name, digest in file_hashes.items() if name != "manifest.json"
+    ):
+        raise ValueError(f"Original trial manifest disagrees with bundled files in {prefix}")
+    if (not isinstance(result.get("run_id"), str) or not result["run_id"]
+            or result["run_id"] != manifest.get("run_id")):
+        raise ValueError(f"Trial run_id mismatch in {prefix}")
+    outcome = validate_outcome(result)
+    if not outcome["valid"]:
+        raise ValueError(f"Bundled trial {prefix} outcome invalid: {outcome['issues']}")
+    with zf.open(f"{prefix}/events.jsonl") as lines:
+        count = verify_event_log(lines, manifest)
+    return _trial_entry(prefix, result, len(sealed), count)
+
+
 def verify_evidence_bundle(bundle_path: str | Path) -> dict[str, Any]:
-    """Independently verify a tamper-evident OpenOcto proof bundle (.zip)."""
-    src = Path(bundle_path).resolve()
-    if not src.is_file():
-        raise ValueError(f"Evidence bundle not found: {src}")
-    with zipfile.ZipFile(src, "r") as zf:
-        manifest = json.loads(zf.read("bundle_manifest.json").decode("utf-8"))
-        if manifest.get("schema") != "openocto-evidence-bundle-v1":
+    """Derive trial membership from covered files and check all declared metadata."""
+    if not Path(bundle_path).is_file():
+        raise ValueError(f"Evidence bundle not found: {bundle_path}")
+    with zipfile.ZipFile(bundle_path, "r") as zf:
+        names = zf.namelist()
+        if len(set(names)) != len(names) or "bundle_manifest.json" not in names:
+            raise ValueError("Missing bundle manifest or duplicate archive entries")
+        manifest = json.loads(zf.read("bundle_manifest.json"))
+        if not isinstance(manifest, dict) or manifest.get("schema") != "openocto-evidence-bundle-v1":
             raise ValueError("Unsupported evidence bundle schema")
         files = manifest.get("files")
-        if not isinstance(files, dict) or not files:
-            raise ValueError("Bundle manifest has no covered files")
+        if not isinstance(files, dict) or not files or set(files) != set(names) - {"bundle_manifest.json"}:
+            raise ValueError("Bundle file coverage mismatch")
+        by_prefix = defaultdict(dict)
         for arc, expected_hash in files.items():
-            actual = hashlib.sha256(zf.read(arc)).hexdigest()
+            parts = arc.split("/")
+            if (len(parts) != 3 or parts[0] != "trials" or not re.fullmatch(r"[0-9]{3,}_.+", parts[1])
+                    or parts[2] not in _REQUIRED_TRIAL_FILES | _OPTIONAL_TRIAL_FILES):
+                raise ValueError(f"Invalid bundle member: {arc}")
+            with zf.open(arc) as stream:
+                actual = hashlib.file_digest(stream, "sha256").hexdigest()
             if actual != expected_hash:
                 raise ValueError(f"Bundle integrity violation: {arc} hash mismatch")
+            by_prefix[arc.rsplit("/", 1)[0]][parts[2]] = actual
         canonical_files = json.dumps(files, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        expected_root = hashlib.sha256(canonical_files).hexdigest()
-        if manifest.get("root_sha256") != expected_root:
+        if manifest.get("root_sha256") != hashlib.sha256(canonical_files).hexdigest():
             raise ValueError("Bundle root_sha256 mismatch")
-        # Also verify every bundled trial's internal hash-chained events.jsonl and outcome consistency
-        for trial in manifest.get("trials", ()):
-            prefix = trial["trial_prefix"]
-            result = json.loads(zf.read(f"{prefix}/result.json").decode("utf-8"))
-            outcome = validate_outcome(result)
-            if not outcome["valid"]:
-                raise ValueError(f"Bundled trial {prefix} outcome invalid: {outcome['issues']}")
-            prev = "0" * 64
-            for line in zf.read(f"{prefix}/events.jsonl").decode("utf-8").splitlines():
-                rec = json.loads(line)
-                dig = rec.pop("sha256")
-                if rec["previous_hash"] != prev:
-                    raise ValueError(f"Broken event chain inside bundle trial {prefix}")
-                calc = hashlib.sha256(
-                    json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
-                ).hexdigest()
-                if calc != dig:
-                    raise ValueError(f"Broken event hash inside bundle trial {prefix}")
-                prev = dig
+        trials = manifest.get("trials")
+        if (not isinstance(trials, list) or len(trials) != len(by_prefix)
+                or type(manifest.get("trial_count")) is not int or len(trials) != manifest["trial_count"]):
+            raise ValueError("Bundle trial count mismatch")
+        run_ids = set()
+        for trial in trials:
+            prefix = trial.get("trial_prefix") if isinstance(trial, dict) else None
+            if not isinstance(prefix, str) or prefix not in by_prefix:
+                raise ValueError("Unknown or repeated trial prefix")
+            expected = _verify_bundled_trial(zf, prefix, by_prefix.pop(prefix))
+            # Canonical JSON distinguishes booleans from integers in typed fields.
+            if json.dumps(trial, sort_keys=True) != json.dumps(expected, sort_keys=True):
+                raise ValueError(f"Trial metadata mismatch in {prefix}")
+            if expected["run_id"] in run_ids:
+                raise ValueError("Duplicate trial run_id")
+            run_ids.add(expected["run_id"])
     return {
         "valid": True,
         "schema": manifest["schema"],
-        "trial_count": manifest["trial_count"],
+        "trial_count": len(run_ids),
         "file_count": len(files),
         "root_sha256": manifest["root_sha256"],
     }

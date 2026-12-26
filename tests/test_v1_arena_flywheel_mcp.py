@@ -62,7 +62,8 @@ def _make_verified_trial(
     rec.event("visual_grounding", {"control_steps": 0, "target": {"bbox": [0.2, 0.2, 0.4, 0.4], "point": [0.3, 0.3]}, "measured_depth_metres": 1.75, "pixel": [100, 100], "confidence": 0.96, "estimated_world_position": [0.4, 0.0, 0.05]})
     rec.event("tool_call", {"operation": "pick", "arguments": {"explanation": "Pick block", "target": {"bbox": [0.2, 0.2, 0.4, 0.4], "point": [0.3, 0.3]}}, "planned_control_steps": 3})
     for step in range(3):
-        rec.event("control_step", {"step": step + 1, "simulated_seconds": (step + 1) * 0.005, "action": [0.4, 0.0, 0.1, 0.0], "operation": "pick", "skill_end": step == 2})
+        rec.event("control_step", {"robot_before": {"joint_pos": [step * .01] * 7, "eef_pos": [0.4, 0., 0.3], "gripper": [1.]},
+                                   "state_time_before": step * .005, "step": step + 1, "simulated_seconds": (step + 1) * 0.005, "action": [0.4, 0.0, 0.1, 0.0], "operation": "pick", "skill_end": step == 2})
     rec.event("tool_result", {"operation": "pick", "feedback": {"operation": "pick", "code": "grasp_detected" if success else "empty_gripper"}})
     metrics = {
         **cfg,
@@ -104,8 +105,8 @@ def test_leaderboard_pareto_significance_static_export_and_proof_bundles(tmp_pat
     lo, hi = wilson_ci(8, 10)
     assert 0.4 < lo < 0.8 < hi < 1.0
     sig = pairwise_significance(
-        [{"scenario_id": "lab002", "seed": i, "perturbation_profile": "nominal", "success": True} for i in range(6)],
-        [{"scenario_id": "lab002", "seed": i, "perturbation_profile": "nominal", "success": False} for i in range(6)],
+        [{"scenario_id": "lab002", "seed": i, "perturbation_profile": "nominal", "physics_fingerprint_sha256": "a" * 64, "success": True} for i in range(6)],
+        [{"scenario_id": "lab002", "seed": i, "perturbation_profile": "nominal", "physics_fingerprint_sha256": "a" * 64, "success": False} for i in range(6)],
     )
     assert sig["matched_trials"] == 6 and sig["significant_at_0_05"] is True
 

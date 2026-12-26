@@ -10,25 +10,41 @@ on:
         description: "Comma-separated model specs (e.g. engineering or openai:gpt-5.4)"
         default: "engineering"
       max_usd:
-        description: "Hard suite-wide USD cost cap"
+        description: "Estimated suite budget in USD"
         default: "2.00"
+
+permissions:
+  contents: read
 
 jobs:
   benchmark-gate:
     runs-on: ubuntu-24.04
+    env:
+      OPENOCTO_ALLOW_PAID_API: "false"
+      OPENOCTO_RUN_LIVE_TESTS: "0"
+      MUJOCO_GL: disable
+      RERUN_ANALYTICS_ENABLED: "false"
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned uv and Python
+        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        with:
+          version: "0.11.21"
+          python-version: "3.11.15"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install locked dependencies
+        run: uv sync --frozen
       - name: Run deterministic physics & contract tests
-        env:
-          MUJOCO_GL: disable
-          OPENOCTO_ALLOW_PAID_API: "false"
         run: uv run --frozen pytest -q -m "not live_api and not rendering"
       - name: Dry-run suite budget check
+        env:
+          SUITE_ID: ${{ inputs.suite }}
+          MODEL_LIST: ${{ inputs.models }}
+          USD_LIMIT: ${{ inputs.max_usd }}
         run: |
-          uv run --frozen openocto suite \
-            --suite "${{ inputs.suite }}" \
-            --model engineering \
-            --max-usd "${{ inputs.max_usd }}" \
-            --dry-run
+          uv run --frozen openocto suite --dry-run \
+            --suite "$SUITE_ID" --models "$MODEL_LIST" --max-usd "$USD_LIMIT"

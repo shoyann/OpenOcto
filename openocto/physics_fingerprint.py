@@ -225,6 +225,16 @@ def panda_configuration(embodiment) -> dict:
         "__init__", "reset", "step", "plan", "_observation")]
     scorer_methods = [world.evaluate, world.stability_metrics, scenario.evaluator, scenario.evaluate,
                       scenario.create_scorer, ScenarioScorer.__init__, ScenarioScorer.__call__, classify_outcome]
+    from openocto.worlds.extended_panda import ExtendedPandaWorld, extended_tabletop_root
+    from openocto.worlds.perturbations import sample_perturbation
+    if isinstance(world, ExtendedPandaWorld):
+        control_methods.extend((ExtendedPandaWorld.__init__, PandaWorld.plan_skill,
+                                world._interpolate_waypoints, world._apply_physics_perturbation,
+                                extended_tabletop_root, sample_perturbation))
+        scorer_methods.extend((world.finger_contacts_by_body, ExtendedPandaWorld._gripper_geoms.func))
+        scorer_methods.extend(getattr(world, name) for name in (
+            "hazard_clearance", "_eval_predicate", "_supported_by"
+        ) if hasattr(world, name))
     factories = [scenario.world_factory, scenario.embodiment_factory]
     geometry = []
     for i in range(model.ngeom):
@@ -238,7 +248,7 @@ def panda_configuration(embodiment) -> dict:
                 **{key: _implementation_value(getattr(task, key)) for key in task_keys},
                 **{key: getattr(task, key) for key in ("frame_name", "frame_type") if hasattr(task, key)}}
     packages = ("mujoco", "mink", "numpy", "scipy", "daqp", "qpsolvers", "inspect-robots")
-    return {
+    configuration = {
         "world": {"model_format": "mujoco-mjb-v1", "model_sha256": model_digest,
                   "model_bytes": int(buffer.size), "timestep": float(model.opt.timestep),
                   "geometry": geometry, "body_mass": model.body_mass.tolist()},
@@ -274,3 +284,18 @@ def panda_configuration(embodiment) -> dict:
                     "python": platform.python_version(), "python_implementation": platform.python_implementation(),
                     "machine": platform.machine(), "byteorder": sys.byteorder},
     }
+
+    if isinstance(world, ExtendedPandaWorld):
+        configuration["controller"]["place_retreat_height"] = world.place_retreat_height
+        if any(cap.operation == "push" for cap in scenario.capabilities):
+            configuration["controller"].update(
+                push_height=world.push_height, push_approach_backoff=world.push_approach_backoff,
+                push_speed=world.push_speed,
+            )
+        # The layout seed is provenance, not a physical difference at nominal.
+        # Retain the full sampled record (including seed) for randomized runs.
+        perturbation = dict(world.perturbation)
+        if world.perturbation_profile == "nominal":
+            perturbation.pop("seed", None)
+        configuration["world"]["perturbation"] = perturbation
+    return configuration

@@ -2,7 +2,7 @@
   <img src="docs/assets/openocto-icon.png" width="160" height="160" alt="OpenOcto icon">
 </p>
 
-<h1 align="center">OpenOcto Arena v1.0</h1>
+<h1 align="center">OpenOcto Arena v1.0.1</h1>
 
 <p align="center"><strong>The Verifiable LLM + Robot Arm Benchmark, Certification &amp; Data Flywheel Infrastructure.</strong></p>
 
@@ -34,13 +34,13 @@
   <a href="docs/media/v0.3/README.md">Recording provenance</a>
 </p>
 
-## Why OpenOcto v1.0?
+## Why OpenOcto?
 
 OpenOcto combines **scientific anti-cheat integrity** with **production multi-model evaluation infrastructure**:
 
 - **Zero Silent Drift (`physics_fingerprint`)**: Every trial seals the compiled MuJoCo MJB binary hash, live controller/scorer bytecode, constants, perturbation profile, and hash-chained `events.jsonl` into `manifest.json`. Incompatible runs can never silently pool.
 - **Zero Oracle Leakage**: Policies receive only camera RGB frames and whitelisted public robot feedback (`joint_pos`, `eef_pos`, `gripper`). Ground-truth object poses, identities, and evaluator predicates never enter prompts or tools.
-- **Universal Frontier Model & VLA Gateway**: Benchmark **OpenAI** (Responses & Chat), **Anthropic Claude**, **Google Gemini**, **OpenRouter**, **local vLLM / Ollama VLMs** (Qwen-VL, DeepSeek-VL, Llama-4), **MCP Agents**, and **continuous HTTP VLA servers** (π0, OpenVLA, Octo, ACT) on the exact same physical arena—with real token metering and **hard USD dollar budget caps**.
+- **Universal Frontier Model & VLA Gateway**: Benchmark **OpenAI** (Responses & Chat), **Anthropic Claude**, **Google Gemini**, **OpenRouter**, **local vLLM / Ollama VLMs** (Qwen-VL, DeepSeek-VL, Llama-4), **MCP Agents**, and **continuous HTTP VLA servers** (π0, OpenVLA, Octo, ACT) in a shared arena. OpenOcto tracks reported usage and checks estimated cost before each budgeted request.
 - **8 Tiered Physical Scenarios (`L1–L4`) + Universal 3D Scene Importer (WorldForge)**: Spanning perception, relational reasoning, 3-tier vertical tower stacking, causal clutter unblocking, non-prehensile pushing, 3D hazard-zone safety, long-horizon 4-object packing, **3 built-in PBR-textured realistic 3D environments** (Oak Kitchen Mug, ESD Electronics CAD Lab, Brushed-Steel Warehouse Bench), PLUS **one-click import of arbitrary `.glb`/`.gltf`/`.obj`/`.stl` 3D assets, raw MuJoCo MJCF `.xml` rooms (auto-mounting Franka Panda via MuJoCo 3.3 `MjSpec`), and zero-code declarative `.scene.json` blueprints**!
 - **Parallel Matrix Suites, Statistical Leaderboards & Proof Bundles**: Run `(models × scenarios × seeds × perturbations)` in parallel with checkpoint/resume, 95% Wilson CIs, 5-axis capability radars, Cost-vs-Accuracy Pareto frontiers, matched-seed McNemar significance tests, static HTML/SVG badge export, and tamper-evident `.zip` evidence bundles (`openocto certify` / `verify-bundle`).
 - **Closed-Loop Embodied Data Flywheel**: Export verified trajectories straight into **SFT JSONL**, same-seed **DPO preference pairs**, and **LeRobot v2.1 Parquet** datasets.
@@ -69,7 +69,7 @@ Open **[localhost:8765](http://127.0.0.1:8765)** to access the bilingual (`中�
 1. **Live Arena** — Real-time MuJoCo RGB camera + live HTML5 canvas bounding-box & 3D grounding overlay + **Human Click-Teleop** (click directly to Pick / Place / 2-Click Push for Human Baselines & Gold Demo collection) + **Live 3D Depth & Reachability Probe** + **3/4 Perspective Studio View & 360° Interactive Browser Orbit Camera**.
 2. **3D Scene Studio** — **Text-to-3D-Benchmark Generator** (Chinese & English single-sentence scene compiler), **Visual 2D Drag-and-Drop Tabletop Layout Editor**, persistent custom scene library across restarts, and drag-and-drop `.glb`/`.gltf`/`.obj`/`.stl`/MJCF `.xml`/`.json` uploader.
 3. **Leaderboard & Analytics** — Multi-model & human rankings, 95% Wilson CIs, 5-axis capability radar, Pareto cost-vs-accuracy chart, scenario heatmap, and automated failure taxonomy.
-4. **Matrix Suite Runner** — Dry-run USD cost estimator + parallel multi-model suite execution with hard dollar caps.
+4. **Matrix Suite Runner** — Estimate costs offline, run uncapped trials in parallel, or share an estimated budget across sequential trials.
 5. **Forensic & Battles** — Cryptographic manifest verifier, interactive turn-by-turn grounding frame scrubber, **Head-to-Head Battle Card** side-by-side HTML exporter, and `.zip` proof bundle sealing.
 6. **Data, MCP & Robots** — One-click SFT / DPO / LeRobot dataset export, MCP & VLA snippets, and the **Multi-Robot Embodiment Registry** (`franka_panda`, `ur5e_robotiq`, `xarm7`, `so101_lerobot`).
 
@@ -90,8 +90,12 @@ Named suites (`openocto suites`): `openocto-core-v1`, `openocto-quick-v1`, `open
 
 ## Universal Model & VLA Gateway
 
+The official GPT benchmark uses OpenAI Responses. A spending limit, multiple camera views or a push-capable scenario selects Chat Completions for OpenAI. These runs and other providers have a separate `provider_batch_complete` summary. Each result records its actual decision source.
+
+Custom URLs are available for `openai-compat` and `vla-http`. To send a credential, set `OPENOCTO_API_BASE_URL` to the intended endpoint and use `OPENOCTO_COMPAT_API_KEY` or `OPENOCTO_VLA_API_KEY` respectively. Remote VLA requires explicit API authorization and cannot run with a USD limit because it lacks usage metering.
+
 ```bash
-# OpenAI (Responses API)
+# OpenAI with a shared estimate across seeds (Chat Completions)
 OPENOCTO_ALLOW_PAID_API=true OPENAI_API_KEY=... \
   openocto benchmark --scenario lab004 --provider openai --model gpt-5.4 --max-usd 1.50
 
@@ -103,7 +107,7 @@ OPENOCTO_ALLOW_PAID_API=true ANTHROPIC_API_KEY=... \
 OPENOCTO_ALLOW_PAID_API=true GEMINI_API_KEY=... \
   openocto benchmark --scenario lab007 --provider gemini --model gemini-2.5-pro
 
-# OpenRouter / Local vLLM / Ollama (Qwen-VL, DeepSeek-VL, Llama-4)
+# Local vLLM / Ollama (Qwen-VL, DeepSeek-VL, Llama-4)
 openocto run --scenario lab006 --provider openai-compat \
   --api-base-url http://127.0.0.1:8000/v1 --model qwen3-vl-72b
 
@@ -116,15 +120,19 @@ openocto mcp --port 8765
 
 ## Parallel Suites, Leaderboards & Proof Bundles
 
+`--max-usd` applies to the entire suite or fixed-seed batch. Capped suites use one worker. Unknown prices or missing usage stop further budgeted calls. The local estimate can differ from the provider invoice. Use a provider-side limit when you need a billing ceiling.
+
+The offline gate accepts repeated `--model` or a comma-separated `--models` list. With a limit it exits with code 2 if the estimate is over budget or pricing is unknown. Resume accepts matching v1.0.1 checkpoints, preserves known spend and retries unscored trials. See the [release notes](docs/releases/v1.0.1.md) for compatibility details.
+
 ```bash
 # 1) Pre-flight dry-run cost estimate
 openocto suite --suite openocto-core-v1 \
   --model openai:gpt-5.4 --model anthropic:claude-sonnet-4-6 --model gemini:gemini-2.5-pro \
   --workers 4 --max-usd 10.00 --dry-run
 
-# 2) Run parallel matrix evaluation with checkpoint/resume & hard USD cap
+# 2) Run a checkpointed matrix with a shared estimated budget
 OPENOCTO_ALLOW_PAID_API=true openocto suite --suite openocto-quick-v1 \
-  --model engineering --model openai:gpt-5.4 --workers 4 --max-usd 2.00
+  --model engineering --model openai:gpt-5.4 --max-usd 2.00
 
 # 3) Export static interactive leaderboard HTML + JSON + SVG verification badge
 openocto leaderboard runs --export site/leaderboard
@@ -135,6 +143,8 @@ openocto verify-bundle release-proof.zip
 ```
 
 ## Closed-Loop Data Flywheel
+
+LeRobot exports pair each action with its pre-action joint and gripper state. The exporter reports skipped historical episodes when these samples are missing. SFT and DPO recover visual targets from supported engineering recordings and skip incomplete examples.
 
 ```bash
 # Export verified successful trials as multimodal SFT JSONL

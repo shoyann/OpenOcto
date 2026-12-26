@@ -7,11 +7,14 @@ from __future__ import annotations
 
 from collections import defaultdict
 import json
+import math
 from pathlib import Path
 from typing import Any
 
 from openocto.analytics.taxonomy import classify_failure, extract_grounding_timeline
+from openocto.perception import VisualTarget
 from openocto.reporting.outcomes import validate_outcome
+from openocto.reporting.protocol import physics_compatibility
 from openocto.reporting.recorder import verify_run
 
 
@@ -39,25 +42,42 @@ def _discover_verified_runs(root_dir: str | Path, *, verified_only: bool = True)
     return found
 
 
-def _extract_turns(run_dir: Path, record: dict[str, Any]) -> list[dict[str, Any]]:
-    timeline = extract_grounding_timeline(run_dir)
-    turns: list[dict[str, Any]] = []
-    for item in timeline:
+def _extract_turns(run_dir: Path) -> tuple[list[dict[str, Any]], int]:
+    """Keep only replayable visual actions. Never infer targets from privileged states."""
+    turns = []
+    skipped = 0
+    for item in extract_grounding_timeline(run_dir):
         if item["type"] != "tool_call":
             continue
-        frame_rel = item.get("frame_path")
-        frame_abs = str((run_dir / frame_rel).resolve()) if frame_rel else None
-        turns.append(
-            {
-                "turn": item["turn"],
-                "frame_path": frame_abs,
-                "frame_sim_seconds": item.get("frame_sim_seconds", 0.0),
-                "operation": item.get("operation"),
-                "arguments": item.get("arguments"),
-                "planned_control_steps": item.get("planned_control_steps"),
-            }
-        )
-    return turns
+        operation = item.get("operation")
+        arguments = item.get("arguments")
+        frame = (run_dir / item["frame_path"]).resolve() if item.get("frame_path") else None
+        if (not isinstance(operation, str) or not operation or not isinstance(arguments, dict)
+                or not frame or not frame.is_relative_to(run_dir) or not frame.is_file()):
+            skipped += 1
+            continue
+        required = {"pick": ("target",), "place": ("target",), "push": ("start_target", "end_target")}
+        try:
+            for field in required.get(operation, ()):
+                VisualTarget.model_validate(arguments.get(field))
+        except ValueError:
+            skipped += 1
+            continue
+        # The tool schema requires an explanation string. An empty string
+        # carries no invented rationale for early engineering target logs.
+        arguments.setdefault("explanation", "")
+        if not isinstance(arguments["explanation"], str) or len(arguments["explanation"]) > 500:
+            skipped += 1
+            continue
+        turns.append({
+            "turn": item["turn"],
+            "frame_path": str(frame),
+            "frame_sim_seconds": item.get("frame_sim_seconds", 0.0),
+            "operation": operation,
+            "arguments": arguments,
+            "planned_control_steps": item.get("planned_control_steps"),
+        })
+    return turns, skipped
 
 
 def export_sft_dataset(
@@ -72,14 +92,15 @@ def export_sft_dataset(
     dest = Path(output_path).resolve()
     dest.parent.mkdir(parents=True, exist_ok=True)
     examples = 0
-    exported_runs = 0
+    exported_runs = skipped_turns = 0
     with dest.open("w", encoding="utf-8") as fh:
         for rdir, record in runs:
             if record.get("success") is not True:
                 continue
             if record.get("mode") == "engineering" and not include_engineering:
                 continue
-            turns = _extract_turns(rdir, record)
+            turns, missing = _extract_turns(rdir)
+            skipped_turns += missing
             if not turns:
                 continue
             exported_runs += 1
@@ -107,6 +128,7 @@ def export_sft_dataset(
         "output_path": str(dest),
         "exported_runs": exported_runs,
         "exported_examples": examples,
+        "skipped_turns": skipped_turns,
     }
 
 
@@ -118,36 +140,44 @@ def export_dpo_dataset(
 ) -> dict[str, Any]:
     """Pair verified success vs failure trajectories on the exact same (scenario, seed, physics_fingerprint)."""
     runs = _discover_verified_runs(root_dir, verified_only=verified_only)
-    buckets: dict[tuple[str, int, str], dict[str, list[tuple[Path, dict[str, Any]]]]] = defaultdict(
-        lambda: {"pass": [], "fail": []}
-    )
+    buckets = defaultdict(lambda: {"pass": [], "fail": []})
+    skipped_turns = skipped_runs = 0
     for rdir, record in runs:
         if not isinstance(record.get("success"), bool):
             continue
-        fp = str((record.get("physics_fingerprint") or {}).get("sha256") or "legacy")
-        key = (str(record.get("scenario_id") or "lab001"), int(record.get("seed") or 0), fp)
-        buckets[key]["pass" if record["success"] else "fail"].append((rdir, record))
+        physics = physics_compatibility([record])
+        if physics["physics_validation_issues"]:
+            skipped_runs += 1
+            continue
+        fp = physics["physics_fingerprint_sha256"]
+        provenance = record.get("provenance") or {}
+        identity = fp or (provenance["source_sha256"], provenance["asset_sha256"])
+        prompt = record.get("task_instruction") or record.get("instruction")
+        key = (record.get("scenario_id") or "lab001", record.get("seed"), identity, prompt)
+        turns, missing = _extract_turns(rdir)
+        skipped_turns += missing
+        if not turns or missing:
+            # A partial trajectory would attribute the verdict to different actions.
+            skipped_runs += 1
+            continue
+        buckets[key]["pass" if record["success"] else "fail"].append((rdir, record, turns))
 
     dest = Path(output_path).resolve()
     dest.parent.mkdir(parents=True, exist_ok=True)
     pairs = 0
     with dest.open("w", encoding="utf-8") as fh:
-        for (scenario_id, seed, fp), group in sorted(buckets.items()):
+        for (scenario_id, seed, identity, prompt), group in buckets.items():
             if not group["pass"] or not group["fail"]:
                 continue
-            for pass_dir, pass_rec in group["pass"]:
-                chosen_turns = _extract_turns(pass_dir, pass_rec)
-                for fail_dir, fail_rec in group["fail"]:
-                    rejected_turns = _extract_turns(fail_dir, fail_rec)
-                    if not chosen_turns or not rejected_turns:
-                        continue
+            for pass_dir, pass_rec, chosen_turns in group["pass"]:
+                for fail_dir, fail_rec, rejected_turns in group["fail"]:
                     attribution = classify_failure(fail_rec)
                     row = {
                         "schema": "openocto-dpo-v1",
                         "scenario_id": scenario_id,
                         "seed": seed,
-                        "physics_fingerprint_sha256": fp,
-                        "prompt": pass_rec.get("task_instruction") or pass_rec.get("instruction"),
+                        "physics_fingerprint_sha256": identity if isinstance(identity, str) else None,
+                        "prompt": prompt,
                         "chosen": {
                             "run_id": pass_rec.get("run_id") or pass_dir.name,
                             "model": pass_rec.get("model"),
@@ -170,8 +200,28 @@ def export_dpo_dataset(
         "format": "dpo-jsonl",
         "output_path": str(dest),
         "exported_pairs": pairs,
+        "skipped_runs": skipped_runs,
+        "skipped_turns": skipped_turns,
         "matched_buckets": sum(1 for g in buckets.values() if g["pass"] and g["fail"]),
     }
+
+
+def _step_vectors(payload, index, dt):
+    """Accept an exact pre-action robot observation, never a held video sample."""
+    robot = payload.get("robot_before")
+    if not isinstance(robot, dict):
+        raise ValueError("missing_robot_before")
+    fields = (robot.get("joint_pos"), robot.get("eef_pos"), robot.get("gripper"), payload.get("action"))
+    for vector, size in zip(fields, (7, 3, 1, 4), strict=True):
+        if (not isinstance(vector, list) or len(vector) != size
+                or not all(type(v) in (int, float) and math.isfinite(v) for v in vector)):
+            raise ValueError("invalid_vectors")
+    time_before = payload.get("state_time_before")
+    if (type(payload.get("step")) is not int or payload["step"] != index + 1 or type(time_before) not in (int, float)
+            or not math.isclose(time_before, index * dt, abs_tol=1e-6)):
+        raise ValueError("misaligned_control_step")
+    joints, eef, grip, action = fields
+    return {"action": action, "observation.state": joints + eef + grip, "timestamp": time_before}
 
 
 def export_lerobot_dataset(
@@ -187,16 +237,15 @@ def export_lerobot_dataset(
 
     runs = _discover_verified_runs(root_dir, verified_only=verified_only)
     out = Path(output_dir).resolve()
-    data_dir = out / "data" / "chunk-000"
     meta_dir = out / "meta"
-    data_dir.mkdir(parents=True, exist_ok=True)
     meta_dir.mkdir(parents=True, exist_ok=True)
 
     task_to_index: dict[str, int] = {}
     episodes_meta: list[dict[str, Any]] = []
     total_frames = 0
     global_index = 0
-    fps = 200
+    fps = None
+    skipped_episodes = []
 
     for rdir, record in runs:
         if success_only and record.get("success") is not True:
@@ -205,45 +254,28 @@ def export_lerobot_dataset(
         if not events_path.is_file():
             continue
 
-        instruction = str(record.get("task_instruction") or record.get("instruction") or record.get("scenario_id") or "")
-        if instruction not in task_to_index:
-            task_to_index[instruction] = len(task_to_index)
-        task_index = task_to_index[instruction]
-
-        latest_state = [0.0] * 11  # 7 joint_pos + 3 eef_pos + 1 gripper
-        step_rows: list[dict[str, Any]] = []
-        for line in events_path.read_text(encoding="utf-8", errors="replace").splitlines():
-            if not line.strip():
-                continue
-            try:
-                ev = json.loads(line)
-            except ValueError:
-                continue
-            kind = ev.get("kind")
-            payload = ev.get("payload") or {}
-            if kind == "observation":
-                robot = payload.get("robot") or {}
-                jp = list(robot.get("joint_pos") or [0.0] * 7)[:7]
-                eef = list(robot.get("eef_pos") or [0.0] * 3)[:3]
-                grip = list(robot.get("gripper") or [0.0])[:1]
-                if len(jp) == 7 and len(eef) == 3 and len(grip) == 1:
-                    latest_state = [float(x) for x in (*jp, *eef, *grip)]
-            elif kind == "control_step":
-                act = [float(x) for x in (payload.get("action") or [0.0, 0.0, 0.0, 0.0])]
-                step_rows.append(
-                    {
-                        "action": act,
-                        "observation.state": list(latest_state),
-                        "timestamp": float(payload.get("simulated_seconds") or 0.0),
-                        "operation": str(payload.get("operation") or ""),
-                    }
-                )
-        if not step_rows:
+        dt = record.get("physics_timestep_seconds", record.get("physics_dt"))
+        step_rows = []
+        try:
+            if type(dt) not in (int, float) or not math.isfinite(dt) or dt <= 0:
+                raise ValueError("invalid_timestep")
+            with events_path.open(encoding="utf-8") as stream:
+                for line in stream:
+                    event = json.loads(line)
+                    if event.get("kind") == "control_step":
+                        step_rows.append(_step_vectors(event["payload"], len(step_rows), dt))
+            if not step_rows or record.get("control_steps") != len(step_rows):
+                raise ValueError("incomplete_control_steps")
+            if fps is not None and not math.isclose(dt, 1.0 / fps, abs_tol=1e-9):
+                raise ValueError("incompatible_timestep")
+        except (ValueError, TypeError, KeyError) as exc:
+            skipped_episodes.append({"run_id": record.get("run_id") or rdir.name, "reason": str(exc)})
             continue
 
+        instruction = str(record.get("task_instruction") or record.get("instruction") or record.get("scenario_id") or "")
+        task_index = task_to_index.setdefault(instruction, len(task_to_index))
         ep_idx = len(episodes_meta)
-        dt = float(record.get("physics_timestep_seconds") or record.get("physics_dt") or 0.005)
-        fps = max(1, round(1.0 / dt))
+        fps = round(1.0 / dt) if (1.0 / dt).is_integer() else 1.0 / dt
         n = len(step_rows)
         table = pa.table(
             {
@@ -258,7 +290,9 @@ def export_lerobot_dataset(
                 "next.success": pa.array([bool(record.get("success")) and i == n - 1 for i in range(n)], type=pa.bool_()),
             }
         )
-        pq.write_table(table, data_dir / f"episode_{ep_idx:06d}.parquet")
+        chunk_dir = out / "data" / f"chunk-{ep_idx // 1000:03d}"
+        chunk_dir.mkdir(parents=True, exist_ok=True)
+        pq.write_table(table, chunk_dir / f"episode_{ep_idx:06d}.parquet")
         global_index += n
         total_frames += n
         episodes_meta.append(
@@ -288,6 +322,7 @@ def export_lerobot_dataset(
         "robot_type": "franka_panda",
         "fps": fps,
         "total_episodes": len(episodes_meta),
+        "skipped_episodes": skipped_episodes,
         "total_frames": total_frames,
         "total_tasks": len(task_to_index),
         "chunks_size": 1000,
@@ -306,6 +341,7 @@ def export_lerobot_dataset(
         "format": "lerobot-v2.1",
         "output_dir": str(out),
         "total_episodes": len(episodes_meta),
+        "skipped_episodes": skipped_episodes,
         "total_frames": total_frames,
         "total_tasks": len(task_to_index),
     }

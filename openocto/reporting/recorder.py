@@ -271,28 +271,49 @@ def verify_run(run_dir: str | Path) -> dict[str, Any]:
     """Raise ValueError on missing, altered, reordered or truncated artifacts."""
     root = Path(run_dir)
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    if (not isinstance(manifest, dict) or not isinstance(manifest.get("files"), dict)
+            or not {"config.json", "result.json", "events.jsonl"}.issubset(manifest["files"])):
+        raise ValueError("Manifest must cover result.json, config.json and events.jsonl")
     for name, expected in manifest["files"].items():
         path = (root / name).resolve()
         if not path.is_relative_to(root.resolve()):
             raise ValueError("Artifact manifest path escapes the run directory")
         if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError(f"Artifact hash mismatch: {name}")
+    with (root / "events.jsonl").open(encoding="utf-8") as lines:
+        count = verify_event_log(lines, manifest)
+    # Validate recorded snapshots, never reconstruct old runs from current code.
+    config = json.loads((root / "config.json").read_text(encoding="utf-8"))
+    result = json.loads((root / "result.json").read_text(encoding="utf-8"))
+    validate_recorded_snapshots(config, result)
+    return {"valid": True, "files": len(manifest["files"]), "events": count}
+
+
+def verify_event_log(lines, manifest: dict[str, Any]) -> int:
+    """Check sequence, links and final seal for a directory or a bundled trial."""
     previous = "0" * 64
     count = 0
-    for line in (root / "events.jsonl").read_text(encoding="utf-8").splitlines():
+    for line in lines:
         record = json.loads(line)
-        digest = record.pop("sha256")
-        if record["sequence"] != count or record["previous_hash"] != previous:
+        if not isinstance(record, dict) or type(record.get("sequence")) is not int:
+            raise ValueError("Malformed event record")
+        digest = record.pop("sha256", None)
+        if record["sequence"] != count or record.get("previous_hash") != previous:
             raise ValueError("Broken event sequence")
         if hashlib.sha256(_canonical(record)).hexdigest() != digest:
             raise ValueError("Broken event hash")
         previous = digest
         count += 1
-    if count != manifest["event_count"] or previous != manifest["final_event_hash"]:
+    if (not count or type(manifest.get("event_count")) is not int
+            or count != manifest["event_count"] or previous != manifest.get("final_event_hash")):
         raise ValueError("Truncated event log")
-    # Validate recorded snapshots, never reconstruct old runs from current code.
-    config = json.loads((root / "config.json").read_text(encoding="utf-8"))
-    result = json.loads((root / "result.json").read_text(encoding="utf-8"))
+    return count
+
+
+def validate_recorded_snapshots(config: dict[str, Any], result: dict[str, Any]) -> None:
+    """Check recorded identities without reconstructing or re-scoring a trial."""
+    if not isinstance(config, dict) or not isinstance(result, dict):
+        raise ValueError("Run configuration and result must be objects")
     validate_external_provenance(result)
     # Preflight blockers have no physical config; their result still validates
     # the external source manifest. Executed configs must agree independently.
@@ -311,10 +332,20 @@ def verify_run(run_dir: str | Path) -> dict[str, Any]:
             raise ValueError("Config and result physics fingerprints disagree")
         if result.get("physics_configuration_unchanged") is True and result.get("physics_fingerprint_final_sha256") != digest:
             raise ValueError("Final physics fingerprint disagrees with the unchanged configuration claim")
-    return {"valid": True, "files": len(manifest["files"]), "events": count}
 
 
-def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protocol: dict[str, Any] | None = None) -> dict[str, Any]:
+# The legacy official protocol is specific to Responses. Other wire protocols
+# have their own fixed-seed summaries and cannot be promoted to official runs.
+PROVIDER_SOURCES = {
+    "openai-chat-api": ("openai", "openai-chat"),
+    **{f"{name}-api": (name,) for name in ("anthropic", "gemini", "openrouter", "openai-compat", "vla-http")},
+}
+
+
+def aggregate_runs(
+    run_dirs: list[str | Path], output_dir: str | Path, *,
+    protocol: dict[str, Any] | None = None, provider_batch: bool = False,
+) -> dict[str, Any]:
     """Summarize one recorded scenario protocol without treating blockers as failure."""
 
     def asset_hash(record: dict[str, Any]) -> Any:
@@ -344,7 +375,8 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protoc
                       "control_step_budget", "max_output_tokens", "reasoning_effort", "temperature",
                       "max_model_calls", "max_no_progress_calls", "api_timeout_seconds", "viewer", "render_width",
                       "render_height", "scene_revision", "instruction", "task_instruction", "decision_source",
-                      "scenario_id", "scenario_revision", "scoring_version", "benchmark_protocol")
+                      "scenario_id", "scenario_revision", "scoring_version", "benchmark_protocol",
+                      "provider", "api_base_url", "multiview", "perturbation_profile")
     signatures = {_canonical({**{k: r.get(k) for k in signature_keys}, "asset_sha256": asset_hash(r)})
                   for r in benchmark}
     seeds = [r.get("seed") for r in benchmark]
@@ -374,7 +406,15 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protoc
         if not isinstance(asset_hash(r), str) or not asset_hash(r).strip() or not r.get("physics_timestep_seconds"):
             issues.append("Executed trials require an asset fingerprint and actual physics_timestep_seconds")
             break
-        if r.get("decision_source") != "openai-responses-api" or not str(r.get("model", "")).removeprefix("openai/").startswith("gpt-"):
+        if provider_batch:
+            providers = PROVIDER_SOURCES.get(str(r.get("decision_source")), ())
+            if r.get("provider") not in providers:
+                issues.append("Provider benchmark requires a matching provider and recorded transport")
+                break
+        elif (r.get("decision_source") != "openai-responses-api"
+              or r.get("provider") not in (None, "auto", "openai")
+              or r.get("multiview") or r.get("max_usd_budget") is not None
+              or not str(r.get("model", "")).removeprefix("openai/").startswith("gpt-")):
             issues.append("Executed official trials require the OpenAI Responses GPT policy")
             break
         if r.get("task_instruction") != instruction or not r.get("control_step_budget") or not r.get("max_output_tokens"):
@@ -404,8 +444,14 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protoc
         status, reason = "blocked", "no_live_trials_executed"
     else:
         status, reason = "blocked", "fixed_seed_benchmark_not_complete"
+    from openocto.agents.pricing import BudgetGuard
+    totals = BudgetGuard()
+    for record in benchmark:
+        totals.reconcile(record)
     summary = {
         **physics,
+        "spent_estimated_usd": round(totals.spent_usd, 8),
+        "cost_unverified": totals.unmetered,
         "schema": "openocto-benchmark-summary-v1" if protocol["protocol_revision"].endswith("legacy-v0.1") else "openocto-benchmark-summary-v2",
         "scenario_id": protocol["scenario_id"], "scenario_revision": protocol["scenario_revision"],
         "benchmark_protocol": protocol, "expected_seeds": list(expected), "expected_trial_count": expected_count,
@@ -421,7 +467,10 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protoc
         "homogeneous_configuration": homogeneous, "complete_fixed_seed_set": complete_seeds,
         "scoring_versions": sorted(version for version in versions if version is not None),
         "validation_issues": issues,
-        "official_batch_complete": eligible,
+        "batch_kind": "provider" if provider_batch else "official_responses",
+        "provider_batch_complete": eligible and provider_batch,
+        "official_batch_complete": eligible and not provider_batch,
+        "decision_source": benchmark[0].get("decision_source") if benchmark and homogeneous else None,
         "acceptance": "passed" if eligible and successes > 0 else "failed" if eligible else "blocked_or_not_verified",
         "excluded_exploratory_or_engineering": len(records) - len(benchmark),
         "excluded_nonbenchmark": len(records) - len(benchmark),
@@ -432,8 +481,12 @@ def aggregate_runs(run_dirs: list[str | Path], output_dir: str | Path, *, protoc
     }
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
+    if provider_batch:
+        summary["schema"] = "openocto-provider-benchmark-v1"
     _write_json(output / "aggregate.json", summary)
     content = '<p class="notice">Engineering, external assistant and exploratory runs are excluded. Blocked and technical outcomes remain distinguishable. Physics backends are never pooled.</p>'
+    if provider_batch:
+        content += '<p class="notice">Provider benchmark. Excluded from official Responses results.</p>'
     content += f'<pre>{html.escape(json.dumps({k: v for k, v in summary.items() if k != "trials"}, indent=2))}</pre>'
     content += "<table><tr><th>Seed</th><th>Status</th><th>Success</th><th>Reason</th><th>Model calls</th><th>Control steps</th><th>Report</th></tr>"
     for r, path in zip(records, run_dirs, strict=True):

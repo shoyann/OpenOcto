@@ -17,7 +17,6 @@ Server HTTP contract:
 """
 from __future__ import annotations
 
-import os
 import time
 from collections.abc import Callable
 from typing import Any
@@ -33,7 +32,9 @@ from openocto.agents.contracts import (
     resolve_capability,
     validate_plan,
 )
-from openocto.agents.providers import encode_rgb_base64, redact_all_secrets
+from openocto.agents.providers import (
+    encode_rgb_base64, is_loopback_url, provider_api_key, redact_all_secrets, validated_endpoint,
+)
 from openocto.perception import RGBDFrame, VisualTarget, ground_target
 
 
@@ -61,14 +62,14 @@ class VLAHttpPolicy(PolicyBase):
         self.capabilities = tuple(capabilities)
         self.checkpoint, self.emit = checkpoint, emit
         endpoint = getattr(settings, "api_base_url", None) or settings.model
-        if endpoint.startswith("vla://"):
-            endpoint = "http://" + endpoint[len("vla://"):]
-        elif endpoint.startswith("vla-http://"):
-            endpoint = "http://" + endpoint[len("vla-http://"):]
-        elif not endpoint.startswith(("http://", "https://")):
-            raise ConfigError("VLA HTTP policy requires --api-base-url http(s)://... or model vla://host:port")
-        self.endpoint = endpoint.rstrip("/")
-        api_key = os.environ.get(getattr(settings, "api_key_env", None) or "OPENOCTO_VLA_API_KEY", "")
+        self.endpoint = validated_endpoint("vla-http", endpoint)
+        self.local = is_loopback_url(self.endpoint)
+        if not self.local:
+            if not settings.allow_paid_api:
+                raise ConfigError("Remote VLA requires explicit API authorization")
+            if settings.max_usd_budget is not None:
+                raise ConfigError("Cannot enforce an estimated budget for unmetered remote VLA")
+        api_key = provider_api_key("vla-http", getattr(settings, "api_key_env", None), endpoint=self.endpoint)
         headers = {"Content-Type": "application/json"}
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
@@ -146,22 +147,32 @@ class VLAHttpPolicy(PolicyBase):
             capability = resolve_capability(self.capabilities, str(data.get("operation", "")))
             operation = capability.operation
             position: Any = None
+            arguments = {"explanation": str(data.get("explanation", ""))[:500]}
+
+            def visual_target(name: str) -> VisualTarget:
+                target = VisualTarget.model_validate(data[name])
+                arguments[name] = target.model_dump(mode="json")
+                return target
+
             if operation == "push":
                 rgbd = self.frame()
-                start_pos = ground_target(rgbd, VisualTarget.model_validate(data["start_target"])).position
-                end_pos = ground_target(rgbd, VisualTarget.model_validate(data["end_target"])).position
+                start_pos = ground_target(rgbd, visual_target("start_target")).position
+                end_pos = ground_target(rgbd, visual_target("end_target")).position
                 controls = validate_plan(self.plan(operation, (start_pos, end_pos)), self.info.action_space)
             else:
                 if capability.requires_target:
-                    grounded = ground_target(self.frame(), VisualTarget.model_validate(data["target"]))
+                    grounded = ground_target(self.frame(), visual_target("target"))
                     if grounded.confidence < 0.5:
                         raise TechnicalAbort("vla_low_depth_confidence")
                     position = grounded.position
                 controls = validate_plan(self.plan(operation, position), self.info.action_space)
             if capability.manipulation:
                 self.attempts += 1
-            note = {"mode": "visual_skill", "operation": operation, "planned_control_steps": len(controls), "explanation": str(data.get("explanation", ""))[:500]}
-            self.history.append(redact_all_secrets(note))
+            note = redact_all_secrets({
+                "mode": "visual_skill", "operation": operation, "planned_control_steps": len(controls),
+                "explanation": arguments["explanation"], "arguments": arguments,
+            })
+            self.history.append(note)
             self.emit("tool_call", note)
             actions = [
                 Action(
@@ -209,8 +220,8 @@ class VLAHttpPolicy(PolicyBase):
                 "manipulation_attempts": self.attempts,
                 "recovery_actions": self.recovery_actions,
                 "inference_seconds": self.inference_seconds,
-                "api_cost_usd": 0.0,
-                "estimated_cost_usd": 0.0,
+                "api_cost_usd": None,
+                "estimated_cost_usd": 0.0 if self.local else None,
             }
         )
         record.policy_transcript = self.transcript()

@@ -1,20 +1,21 @@
 """Parallel matrix benchmark suite runner with checkpoint/resume, dry-run costing, and USD caps."""
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import dataclass, field
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
-import threading
 import time
 from typing import Any, Callable
 
-from openocto.agents.pricing import estimate_trial_cost
+from openocto.agents.pricing import BudgetGuard, accounted_cost, estimate_trial_cost
 from openocto.analytics.leaderboard import export_leaderboard
 from openocto.config import Settings
 from openocto.evaluation.runner import RunControl, run_episode
 from openocto.reporting.recorder import verify_run
+from openocto.reporting.outcomes import validate_outcome
 from openocto.scenarios import get_scenario
 from openocto.scenarios.suites import get_suite, scenario_taxonomy
 
@@ -62,18 +63,32 @@ class SuiteConfig:
 
 def build_trial_matrix(config: SuiteConfig) -> list[TrialSlot]:
     suite = get_suite(config.suite_id)
+    if config.seeds_override is not None and config.seeds_override <= 0:
+        raise ValueError("seeds_override must be positive")
+    if config.max_usd_budget is not None and not (0 < config.max_usd_budget <= 10000):
+        raise ValueError("max_usd_budget must be positive and at most 10000")
     perturbations = config.perturbation_override or suite.perturbation_profiles
     slots: list[TrialSlot] = []
     for model_spec in config.models:
+        if model_spec.mode not in {"benchmark", "engineering"}:
+            raise ValueError("Suite trials require benchmark or engineering mode")
         for sid in suite.scenario_ids:
             spec = get_scenario(sid)
             max_seeds = config.seeds_override if config.seeds_override is not None else suite.seeds_per_scenario
             seeds = spec.benchmark_seeds[:max_seeds] if max_seeds is not None else spec.benchmark_seeds
             for pert in perturbations:
+                spec.validate_perturbation(pert)
                 for seed in seeds:
                     slot_id = f"{model_spec.slug}__{sid}__{pert}__s{seed}"
                     slots.append(TrialSlot(slot_id, model_spec, sid, int(seed), pert))
+    if not slots or len({slot.slot_id for slot in slots}) != len(slots):
+        raise ValueError("Suite requires unique nonempty trial slots; check model labels and perturbations")
     return slots
+
+
+def _workers(config: SuiteConfig) -> int:
+    # A paid trial has exclusive use of the remaining allowance until reconciled.
+    return 1 if config.max_usd_budget is not None else max(1, config.workers)
 
 
 def estimate_suite(config: SuiteConfig) -> dict[str, Any]:
@@ -108,6 +123,7 @@ def estimate_suite(config: SuiteConfig) -> dict[str, Any]:
         entry["estimated_output_tokens"] += est["estimated_output_tokens"]
         if est.get("estimated_cost_usd") is None:
             entry["pricing_known"] = False
+            entry["estimated_usd"] = None
             any_unknown = True
         else:
             entry["estimated_usd"] = round(entry["estimated_usd"] + float(est["estimated_cost_usd"]), 6)
@@ -116,32 +132,67 @@ def estimate_suite(config: SuiteConfig) -> dict[str, Any]:
     return {
         "suite_id": config.suite_id,
         "total_trials": len(slots),
-        "workers": max(1, config.workers),
+        "workers": _workers(config),
         "max_usd_budget": config.max_usd_budget,
-        "estimated_total_usd": None if (any_unknown and total_usd == 0.0) else round(total_usd, 6),
+        "estimated_total_usd": None if any_unknown else round(total_usd, 6),
+        "pricing_known": not any_unknown,
         "exceeds_budget": bool(config.max_usd_budget is not None and total_usd > config.max_usd_budget),
         "models": list(by_model.values()),
     }
 
 
-def _load_checkpoint(state_path: Path) -> dict[str, dict[str, Any]]:
-    if not state_path.is_file():
-        return {}
-    try:
-        data = json.loads(state_path.read_text(encoding="utf-8"))
-        return data.get("completed_slots") or {}
-    except (OSError, ValueError):
-        return {}
-
-
-def _save_checkpoint(state_path: Path, suite_meta: dict[str, Any], completed_slots: dict[str, dict[str, Any]]) -> None:
-    payload = {
-        **suite_meta,
-        "updated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "completed_count": len(completed_slots),
-        "completed_slots": completed_slots,
+def _matrix_digest(config: SuiteConfig, slots: list[TrialSlot]) -> str:
+    """A resume can change workers, the cap or authorization, but not the experiment."""
+    matrix = {
+        "suite": config.suite_id, "width": config.render_width, "height": config.render_height,
+        "slots": [asdict(slot) for slot in slots],
+        "scenarios": {sid: get_scenario(sid).public_dict() for sid in {s.scenario_id for s in slots}},
     }
-    state_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return hashlib.sha256(json.dumps(matrix, sort_keys=True).encode()).hexdigest()
+
+
+def _save_checkpoint(path: Path, meta: dict, attempts: list[dict], completed: dict, *, active=None) -> None:
+    payload = {
+        **meta, "updated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "completed_count": len(completed), "completed_slots": completed,
+        "attempts": attempts, "active_slot": active,
+    }
+    staged = path.with_suffix(".tmp")
+    staged.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    staged.replace(path)
+
+
+def _restore(path: Path, meta: dict, slots: list[TrialSlot]) -> tuple[list[dict], dict]:
+    # Never reinterpret a missing, corrupt or incompatible checkpoint as an empty balance.
+    if not path.is_file():
+        raise ValueError("Cannot resume without suite_state.json")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("matrix_sha256") != meta["matrix_sha256"] or data.get("suite_id") != meta["suite_id"]:
+        raise ValueError("Cannot resume a different or unidentified suite matrix")
+    if data.get("active_slot"):
+        raise ValueError("An interrupted paid trial has unreconciled spend; review its artifacts before resuming")
+    attempts = data["attempts"]
+    by_id = {s.slot_id: s for s in slots}
+    completed = {}
+    for info in attempts:
+        slot = by_id.get(info["slot_id"])
+        if slot is None:
+            raise ValueError("Checkpoint contains an unrelated trial")
+        rdir = Path(info["run_dir"]).resolve()
+        if not rdir.is_relative_to(path.parent / "trials"):
+            raise ValueError("Trial is outside the resumed suite")
+        verify_run(rdir)
+        result = json.loads((rdir / "result.json").read_text(encoding="utf-8"))
+        if (result.get("scenario_id") != slot.scenario_id or result.get("seed") != slot.seed
+                or result.get("perturbation_profile") != slot.perturbation_profile
+                or result.get("mode") != slot.model_spec.mode
+                or (slot.model_spec.mode == "benchmark" and result.get("model") != slot.model_spec.model)):
+            raise ValueError("Recorded trial does not match the resumed slot")
+        info["estimated_cost_usd"] = accounted_cost(result)
+        info["cost_unverified"] = bool(result.get("cost_unverified") or info["estimated_cost_usd"] is None)
+        if validate_outcome(result)["scored"]:
+            completed[slot.slot_id] = info
+    return attempts, completed
 
 
 def _run_slot_in_subprocess(settings_dict: dict[str, Any]) -> dict[str, Any]:
@@ -159,45 +210,33 @@ def run_suite(
     control: RunControl | None = None,
     on_progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
-    """Execute a resumable, parallel multi-model benchmark suite with hard USD budget enforcement."""
+    """Execute a resumable multi-model suite, serializing trials when a shared cap is set."""
     control = control or RunControl()
     started = time.monotonic()
-    slots = build_trial_matrix(config)
-
     if config.resume_dir is not None:
         suite_dir = Path(config.resume_dir).resolve()
     else:
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
         suite_dir = (Path(config.output_dir) / f"suite-{config.suite_id}-{stamp}").resolve()
     trials_root = suite_dir / "trials"
-    trials_root.mkdir(parents=True, exist_ok=True)
     state_path = suite_dir / "suite_state.json"
-
-    completed_slots = _load_checkpoint(state_path)
-    # Verify previously completed slots before skipping them
-    valid_completed: dict[str, dict[str, Any]] = {}
-    for slot_id, info in completed_slots.items():
-        rdir = info.get("run_dir")
-        if rdir and Path(rdir).is_dir():
-            try:
-                verify_run(rdir)
-                valid_completed[slot_id] = info
-            except Exception:
-                pass
-    completed_slots = valid_completed
-
+    if config.resume_dir is not None and config.max_usd_budget is None and state_path.is_file():
+        # Omitting --max-usd on resume must never disable a previously set cap.
+        previous = json.loads(state_path.read_text(encoding="utf-8"))
+        config = replace(config, max_usd_budget=previous.get("max_usd_budget"))
+    slots = build_trial_matrix(config)
     suite_meta = {
-        "schema": "openocto-suite-v1",
-        "suite_id": config.suite_id,
-        "suite_dir": str(suite_dir),
-        "total_slots": len(slots),
-        "workers": max(1, config.workers),
-        "max_usd_budget": config.max_usd_budget,
+        "schema": "openocto-suite-v2",
+        "suite_id": config.suite_id, "matrix_sha256": _matrix_digest(config, slots),
+        "suite_dir": str(suite_dir), "total_slots": len(slots),
+        "workers": _workers(config), "max_usd_budget": config.max_usd_budget,
     }
-
-    lock = threading.Lock()
-    spent_usd = sum(float(v.get("estimated_cost_usd") or 0.0) for v in completed_slots.values())
-    budget_halted = threading.Event()
+    attempts, completed_slots = _restore(state_path, suite_meta, slots) if config.resume_dir is not None else ([], {})
+    trials_root.mkdir(parents=True, exist_ok=True)
+    budget = BudgetGuard(config.max_usd_budget)
+    for attempt in attempts:
+        budget.reconcile(attempt)
+    budget_halted = config.max_usd_budget is not None and (budget.unmetered or not budget.remaining())
     pending_slots = [s for s in slots if s.slot_id not in completed_slots]
 
     def _build_slot_settings(slot: TrialSlot, remaining_usd: float | None) -> Settings:
@@ -216,13 +255,13 @@ def run_suite(
             perturbation_profile=slot.perturbation_profile,
             multiview=slot.model_spec.multiview,
             allow_paid_api=config.allow_paid_api,
-            max_usd_budget=remaining_usd if (remaining_usd and remaining_usd > 0) else None,
+            max_usd_budget=remaining_usd,
             label=slot.model_spec.label or slot.model_spec.slug,
         )
 
     def _record_result(slot: TrialSlot, result: dict[str, Any]) -> dict[str, Any]:
-        nonlocal spent_usd
-        cost = float(result.get("api_cost_usd") or result.get("estimated_cost_usd") or 0.0)
+        nonlocal budget_halted
+        cost = accounted_cost(result)
         slot_record = {
             "slot_id": slot.slot_id,
             "model_slug": slot.model_spec.slug,
@@ -236,65 +275,75 @@ def run_suite(
             "success": result.get("success"),
             "control_steps": result.get("control_steps"),
             "estimated_cost_usd": cost,
+            "cost_unverified": bool(result.get("cost_unverified") or cost is None),
             "run_dir": result.get("run_dir"),
         }
-        with lock:
-            spent_usd += cost
-            if config.max_usd_budget is not None and spent_usd >= config.max_usd_budget:
-                budget_halted.set()
+        budget.reconcile(result)
+        budget_halted = config.max_usd_budget is not None and (
+            budget.unmetered or not budget.remaining() or "usd_budget_" in str(result.get("termination_reason"))
+        )
+        attempts.append(slot_record)
+        if validate_outcome(result)["scored"]:
             completed_slots[slot.slot_id] = slot_record
-            _save_checkpoint(state_path, suite_meta, completed_slots)
-            done = len(completed_slots)
+        _save_checkpoint(state_path, suite_meta, attempts, completed_slots)
         if on_progress:
             on_progress(
                 {
                     "suite_id": config.suite_id,
-                    "completed": done,
+                    "completed": len(completed_slots),
                     "total": len(slots),
-                    "spent_usd": round(spent_usd, 6),
+                    "spent_usd": round(budget.spent_usd, 8),
                     "latest": slot_record,
                 }
             )
         return slot_record
 
-    workers = max(1, min(config.workers, len(pending_slots) or 1))
+    workers = min(_workers(config), len(pending_slots) or 1)
+    _save_checkpoint(state_path, suite_meta, attempts, completed_slots)
     if workers == 1:
         for slot in pending_slots:
-            if control.cancelled.is_set() or budget_halted.is_set():
+            if control.cancelled.is_set() or budget_halted:
                 break
-            remaining = max(0.0, config.max_usd_budget - spent_usd) if config.max_usd_budget is not None else None
-            if remaining is not None and remaining <= 0.0 and slot.model_spec.mode != "engineering":
-                budget_halted.set()
-                break
-            result = run_episode(_build_slot_settings(slot, remaining), control=control)
+            settings = _build_slot_settings(slot, budget.remaining())
+            if config.max_usd_budget is not None and slot.model_spec.mode == "benchmark":
+                _save_checkpoint(state_path, suite_meta, attempts, completed_slots, active=slot.slot_id)
+            result = run_episode(settings, control=control)
             _record_result(slot, result)
     else:
+        # Only uncapped work is parallel. Limit the queue and drain every started
+        # future on cancellation so costs and completed trials are never dropped.
         with ProcessPoolExecutor(max_workers=workers) as pool:
-            future_map = {}
-            for slot in pending_slots:
-                if control.cancelled.is_set() or budget_halted.is_set():
+            pending = iter(pending_slots)
+            active = {}
+            while True:
+                while len(active) < workers and not control.cancelled.is_set():
+                    slot = next(pending, None)
+                    if slot is None:
+                        break
+                    payload = _build_slot_settings(slot, None).model_dump(mode="json")
+                    active[pool.submit(_run_slot_in_subprocess, payload)] = slot
+                if not active:
                     break
-                remaining = max(0.0, config.max_usd_budget - spent_usd) if config.max_usd_budget is not None else None
-                settings_dict = _build_slot_settings(slot, remaining).model_dump(mode="json")
-                future_map[pool.submit(_run_slot_in_subprocess, settings_dict)] = slot
-            for fut in as_completed(future_map):
-                slot = future_map[fut]
-                result = fut.result()
-                _record_result(slot, result)
-                if control.cancelled.is_set() or budget_halted.is_set():
-                    for pending_fut in future_map:
-                        pending_fut.cancel()
-                    break
+                if control.cancelled.is_set():
+                    for future in active:
+                        future.cancel()
+                done, _ = wait(active, return_when=FIRST_COMPLETED)
+                for future in done:
+                    slot = active.pop(future)
+                    if not future.cancelled():
+                        _record_result(slot, future.result())
 
-    _save_checkpoint(state_path, suite_meta, completed_slots)
+    _save_checkpoint(state_path, suite_meta, attempts, completed_slots)
     exported = export_leaderboard(trials_root, suite_dir / "leaderboard", include_engineering=True, include_assistant=True)
     summary = {
         **suite_meta,
         "wall_seconds": round(time.monotonic() - started, 3),
         "completed_slots": len(completed_slots),
-        "budget_halted": budget_halted.is_set(),
+        "attempted_slots": len(attempts),
+        "cost_unverified": budget.unmetered,
+        "budget_halted": budget_halted,
         "cancelled": control.cancelled.is_set(),
-        "spent_estimated_usd": round(spent_usd, 6),
+        "spent_estimated_usd": round(budget.spent_usd, 8),
         "leaderboard_json": exported["json_path"],
         "leaderboard_html": exported["html_path"],
         "badge_svg": exported["badge_path"],

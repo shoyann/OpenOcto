@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 from .outcomes import SCORABLE_STATUSES, validate_outcome
 from .protocol import batch_protocol, physics_compatibility
-from .recorder import aggregate_runs, sanitize, verify_run
+from .recorder import PROVIDER_SOURCES, aggregate_runs, sanitize, verify_run
 
 
 def engineering_compatibility(records: list[dict]) -> dict:
@@ -112,6 +112,8 @@ def inspect_run(output_dir: str | Path, run_key: str) -> dict[str, Any]:
         "sandbox": "Exploratory instruction; excluded from the official API benchmark",
         "benchmark": "Benchmark protocol trial; official batch completion requires the full compatible fixed-seed set",
     }.get(mode, "Unknown or historical mode; no benchmark eligibility inferred")
+    if mode == "benchmark" and str(result.get("decision_source")) in PROVIDER_SOURCES:
+        classification = "Provider benchmark trial; excluded from the official Responses benchmark"
     outcome = ({"checked": True, **validate_outcome(result)} if verification["valid"] else
                {"checked": False, "valid": None, "scored": False, "success": None,
                 "issues": ["Artifact integrity must be verified before checking the recorded outcome"]})
@@ -171,7 +173,11 @@ def compare_runs(output_dir: str | Path, run_keys: list[str]) -> dict[str, Any]:
             # These mature gates write derived reports. Their temporary outputs
             # never touch the original experiments and disappear after this call.
             with TemporaryDirectory(prefix="openocto-comparison-") as temporary:
-                summary = aggregate(paths, temporary)
+                if mode == "benchmark":
+                    provider_batch = all(str(r.get("decision_source")) in PROVIDER_SOURCES for r in records)
+                    summary = aggregate(paths, temporary, provider_batch=provider_batch)
+                else:
+                    summary = aggregate(paths, temporary)
         else:
             response["validation_issues"] = ["Exploratory or unknown modes have no pooled benchmark score"]
             return response

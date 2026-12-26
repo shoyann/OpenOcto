@@ -1,4 +1,4 @@
-"""Versioned transparent API cost estimation and hard USD budget enforcement.
+"""Versioned API cost estimation and local estimated USD limits.
 
 Estimated costs are computed explicitly from measured token usage and a versioned
 pricing table, and are always kept distinct from provider-billed `api_cost_usd`.
@@ -6,6 +6,8 @@ pricing table, and are always kept distinct from provider-billed `api_cost_usd`.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
+import math
 from typing import Any
 
 from openocto.agents.contracts import TechnicalAbort
@@ -112,7 +114,7 @@ def estimate_cost_usd(
     billable_input = max(0, input_tokens - cached_tokens)
 
     if input_price_per_million is not None and output_price_per_million is not None:
-        cost = (billable_input * input_price_per_million + output_tokens * output_price_per_million) / 1_000_000.0
+        cost = (input_tokens * input_price_per_million + output_tokens * output_price_per_million) / 1_000_000.0
         return {
             "estimated_cost_usd": round(cost, 8),
             "pricing_table_version": PRICING_TABLE_VERSION,
@@ -164,21 +166,69 @@ def estimate_trial_cost(
 
 
 class BudgetGuard:
-    """Thread-safe hard USD budget circuit breaker across one episode or an entire suite."""
+    """One sequential budget ledger. The scheduler serializes capped trials."""
 
     def __init__(self, max_usd: float | None = None):
-        if max_usd is not None and max_usd <= 0:
+        if max_usd is not None and (not math.isfinite(max_usd) or max_usd <= 0):
             raise ValueError("max_usd must be positive when configured")
         self.max_usd = max_usd
         self.spent_usd = 0.0
+        self.unmetered = False
+        self.halted_reason = None
+
+    def check_request(self, settings, messages: list[dict], tools: list[dict]) -> None:
+        """Reserve room for the whole request against the configured tariff.
+
+        Charge at least one token per serialized byte and pad image messages and
+        provider framing. This is conservative local admission control; only a
+        provider-side limit can guarantee a ceiling on an external invoice.
+        """
+        self.check()
+        if self.max_usd is None:
+            return
+        serialized = json.dumps([messages, tools], ensure_ascii=False).encode("utf-8")
+        images = sum(
+            part.get("type") == "image_base64"
+            for msg in messages if isinstance(msg.get("content"), list)
+            for part in msg["content"] if isinstance(part, dict)
+        )
+        usage = {"input_tokens": len(serialized) + 1024 + 2048 * images,
+                 "output_tokens": settings.max_output_tokens}
+        estimate = estimate_cost_usd(
+            settings.model, usage,
+            input_price_per_million=getattr(settings, "input_price_per_million", None),
+            output_price_per_million=getattr(settings, "output_price_per_million", None),
+        )["estimated_cost_usd"]
+        if estimate is None or not math.isfinite(estimate):
+            self.halted_reason = "usd_budget_pricing_unknown"
+            raise TechnicalAbort(self.halted_reason + ": request not sent")
+        if estimate > self.remaining():
+            self.halted_reason = "usd_budget_cap_reached"
+            raise TechnicalAbort(self.halted_reason + ": insufficient remaining budget for next request")
 
     def record(self, delta_usd: float | None) -> float:
-        if delta_usd is not None and delta_usd > 0:
+        if delta_usd is None or not math.isfinite(delta_usd) or delta_usd < 0:
+            self.unmetered = True
+            if self.max_usd is not None:
+                self.halted_reason = "usd_budget_cost_unknown"
+                raise TechnicalAbort(self.halted_reason + ": no further calls allowed")
+        elif delta_usd > 0:
             self.spent_usd += float(delta_usd)
         return self.spent_usd
 
+    def reconcile(self, result: dict[str, Any]) -> None:
+        """Keep known charges even if a later request could not be metered."""
+        cost = accounted_cost(result)
+        if cost is not None:
+            self.record(cost)
+        if cost is None or result.get("cost_unverified"):
+            self.unmetered = True
+
     def check(self) -> None:
+        if self.max_usd is not None and self.unmetered:
+            raise TechnicalAbort("usd_budget_cost_unknown: no further calls allowed")
         if self.max_usd is not None and self.spent_usd >= self.max_usd:
+            self.halted_reason = "usd_budget_cap_reached"
             raise TechnicalAbort(
                 f"usd_budget_cap_reached: spent=${self.spent_usd:.4f} >= cap=${self.max_usd:.4f}"
             )
@@ -187,3 +237,16 @@ class BudgetGuard:
         if self.max_usd is None:
             return None
         return max(0.0, self.max_usd - self.spent_usd)
+
+
+def accounted_cost(result: dict[str, Any]) -> float | None:
+    """Return known spend. The separate cost_unverified flag denotes partial totals."""
+    for key in ("budget_spent_usd", "api_cost_usd", "estimated_cost_usd"):
+        value = result.get(key)
+        if value is not None:
+            if type(value) not in (float, int) or not math.isfinite(value) or value < 0:
+                return None
+            return float(value)
+    if result.get("http_requests") or result.get("model_calls"):
+        return None
+    return 0.0

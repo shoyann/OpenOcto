@@ -1,5 +1,6 @@
 """LAB-006: non-prehensile push-to-goal with physical affordance reasoning."""
 from openocto.agents.contracts import Capability
+from openocto.worlds.perturbations import PERTURBATION_PROFILES
 from .base import ScenarioSpec
 from .panda import REQUIREMENTS, SAFETY, embodiment, evaluate
 
@@ -27,7 +28,6 @@ def physics_configuration(embodiment_obj):
     configuration = panda_configuration(embodiment_obj)
     w = embodiment_obj.world
     configuration["scorer"]["push_task_parameters"] = task_configuration()
-    configuration["world"]["perturbation"] = w.perturbation
     configuration["implementation"]["push_helpers_sha256"] = semantic_implementation_digest(
         w.plan_skill, task_configuration,
     )
@@ -66,6 +66,7 @@ SCENARIO = ScenarioSpec(
     ),
     safety_constraints=SAFETY,
     requirements=(*REQUIREMENTS, "Non-prehensile push skill"),
+    perturbation_profiles=tuple(PERTURBATION_PROFILES),
     world_factory=world,
     embodiment_factory=embodiment,
     evaluator=evaluate,

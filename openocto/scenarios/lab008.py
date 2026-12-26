@@ -1,4 +1,5 @@
 """LAB-008: long-horizon 4-object dual-zone packing with protected divider."""
+from openocto.worlds.perturbations import PERTURBATION_PROFILES
 from .base import ScenarioSpec
 from .panda import REQUIREMENTS, SAFETY, capabilities, embodiment, evaluate
 
@@ -26,7 +27,6 @@ def physics_configuration(embodiment_obj):
     configuration = panda_configuration(embodiment_obj)
     w = embodiment_obj.world
     configuration["scorer"]["packing_task_parameters"] = task_configuration()
-    configuration["world"]["perturbation"] = w.perturbation
     configuration["implementation"]["packing_helpers_sha256"] = semantic_implementation_digest(
         w._check_block, task_configuration,
     )
@@ -58,6 +58,7 @@ SCENARIO = ScenarioSpec(
     ),
     safety_constraints=SAFETY,
     requirements=(*REQUIREMENTS, "Long-horizon multi-object spatial packing"),
+    perturbation_profiles=tuple(PERTURBATION_PROFILES),
     world_factory=world,
     embodiment_factory=embodiment,
     evaluator=evaluate,

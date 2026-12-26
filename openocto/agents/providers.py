@@ -1,7 +1,7 @@
 """Universal multi-provider frontier VLM harness (OpenAI, Anthropic, Gemini, OpenRouter, local VLMs).
 
 Preserves OpenOcto's strict information boundaries, deterministic grounding,
-credential redaction, real HTTP metering, and hard USD budget caps across every
+credential redaction, HTTP metering, and local estimated USD limits across every
 model family without mutating the official OpenAI Responses transport in gpt.py.
 """
 from __future__ import annotations
@@ -10,6 +10,7 @@ import base64
 import copy
 from dataclasses import dataclass
 from io import BytesIO
+from ipaddress import ip_address
 import json
 import os
 import re
@@ -61,6 +62,7 @@ DEFAULT_API_KEY_ENVS: dict[str, str] = {
     "gemini": "GEMINI_API_KEY",
     "openrouter": "OPENROUTER_API_KEY",
     "openai-compat": "OPENOCTO_COMPAT_API_KEY",
+    "vla-http": "OPENOCTO_VLA_API_KEY",
 }
 
 
@@ -79,7 +81,7 @@ def resolve_provider(provider: str | None, model: str, api_base_url: str | None 
         return "gemini"
     if lower.startswith("openrouter/"):
         return "openrouter"
-    if api_base_url and not api_base_url.startswith("https://api.openai.com"):
+    if api_base_url and api_base_url.rstrip("/") != DEFAULT_BASE_URLS["openai"]:
         return "openai-compat"
     if lower.startswith(("openai/", "gpt-", "o3", "o4")):
         return "openai"
@@ -95,14 +97,58 @@ def strip_provider_prefix(model: str) -> str:
     return model
 
 
-def provider_api_key(provider: str, api_key_env: str | None = None) -> str | None:
-    env_name = api_key_env or DEFAULT_API_KEY_ENVS.get(provider, "OPENAI_API_KEY")
+def provider_api_key(provider: str, api_key_env: str | None = None, *, endpoint: str | None = None) -> str | None:
+    """Bind ambient credentials to one provider and a trusted destination."""
+    if provider in {"openai-compat", "vla-http"}:
+        # An arbitrary URL from a CLI override or UI request is not authority
+        # to send the credential configured for a different server.
+        trusted = os.environ.get("OPENOCTO_API_BASE_URL")
+        if not trusted or not endpoint:
+            return None
+        try:
+            if validated_endpoint(provider, trusted) != validated_endpoint(provider, endpoint):
+                return None
+        except ConfigError:
+            return None
+    expected = DEFAULT_API_KEY_ENVS.get(provider)
+    env_name = api_key_env or expected
+    if not env_name:
+        return None
+    reserved = set(DEFAULT_API_KEY_ENVS.values()) | {"GOOGLE_API_KEY"}
+    if env_name in reserved and env_name != expected and not (provider == "gemini" and env_name == "GOOGLE_API_KEY"):
+        return None
     value = os.environ.get(env_name)
-    if not value and provider == "gemini":
+    if not value and provider == "gemini" and not api_key_env:
         value = os.environ.get("GOOGLE_API_KEY")
-    if not value and provider == "openai-compat":
-        value = os.environ.get("OPENAI_API_KEY")
     return value
+
+
+def validated_endpoint(provider: str, url: str | None) -> str:
+    """Only explicitly configurable clients may use a non-standard address."""
+    default = DEFAULT_BASE_URLS.get(provider)
+    base = (url or default or "").rstrip("/")
+    if provider == "vla-http":
+        base = re.sub(r"^vla(?:-http)?://", "http://", base)
+    elif provider != "openai-compat" and (not default or base != default):
+        raise ConfigError("Provider does not accept a custom API endpoint")
+    try:
+        endpoint = httpx.URL(base)
+    except (httpx.InvalidURL, ValueError) as exc:
+        raise ConfigError("Invalid provider API endpoint") from exc
+    if (endpoint.scheme not in ("http", "https") or not endpoint.host or endpoint.userinfo
+            or endpoint.query or endpoint.fragment):
+        raise ConfigError("Expected an HTTP(S) API base URL without credentials, query or fragment")
+    return str(endpoint)
+
+
+def is_loopback_url(url: str) -> bool:
+    host = httpx.URL(url).host
+    if host == "localhost":
+        return True
+    try:
+        return ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 def redact_all_secrets(value: Any) -> Any:
@@ -208,6 +254,11 @@ class ProviderResponse:
     http_status: int
     provider_model: str | None = None
     reported_cost_usd: float | None = None
+    usage_complete: bool = True
+
+
+def _token_count(value: Any) -> bool:
+    return type(value) is int and value >= 0
 
 
 class UniversalModelClient:
@@ -230,7 +281,7 @@ class UniversalModelClient:
         self.model = strip_provider_prefix(model)
         self.raw_model = model
         self.api_key = api_key or ""
-        self.api_base_url = (api_base_url or DEFAULT_BASE_URLS.get(provider, "https://api.openai.com/v1")).rstrip("/")
+        self.api_base_url = validated_endpoint(provider, api_base_url)
         self.max_output_tokens = max_output_tokens
         self.timeout_s = timeout_s
         self.max_retries = max_retries
@@ -333,6 +384,10 @@ class UniversalModelClient:
         }
         if self.provider in ("openai", "openai-chat"):
             payload["parallel_tool_calls"] = False
+            if self.model.startswith(("gpt-5", "gpt-6", "o3", "o4")):
+                payload["max_completion_tokens"] = payload.pop("max_tokens")
+                if self.reasoning_effort:
+                    payload["reasoning_effort"] = self.reasoning_effort
 
         response = self._post_with_retry(url, headers, payload)
         data = response.json()
@@ -356,6 +411,8 @@ class UniversalModelClient:
         if not usage["total_tokens"]:
             usage["total_tokens"] = usage["input_tokens"] + usage["output_tokens"]
         reported_cost = raw_usage.get("cost")
+        if type(reported_cost) not in (float, int):
+            reported_cost = None
         self._accumulate_usage(usage, float(reported_cost) if isinstance(reported_cost, (int, float)) else None)
         return ProviderResponse(
             content=choice.get("content"),
@@ -363,6 +420,8 @@ class UniversalModelClient:
             usage=usage,
             http_status=response.status_code,
             provider_model=data.get("model"),
+            usage_complete=(_token_count(raw_usage.get("prompt_tokens", raw_usage.get("input_tokens")))
+                            and _token_count(raw_usage.get("completion_tokens", raw_usage.get("output_tokens")))),
             reported_cost_usd=float(reported_cost) if isinstance(reported_cost, (int, float)) else None,
         )
 
@@ -456,7 +515,9 @@ class UniversalModelClient:
                 )
         raw_usage = data.get("usage") or {}
         usage = {
-            "input_tokens": int(raw_usage.get("input_tokens") or 0),
+            "input_tokens": (int(raw_usage.get("input_tokens") or 0)
+                             + int(raw_usage.get("cache_read_input_tokens") or 0)
+                             + int(raw_usage.get("cache_creation_input_tokens") or 0)),
             "output_tokens": int(raw_usage.get("output_tokens") or 0),
             "cached_input_tokens": int(raw_usage.get("cache_read_input_tokens") or 0),
         }
@@ -468,6 +529,8 @@ class UniversalModelClient:
             usage=usage,
             http_status=response.status_code,
             provider_model=data.get("model"),
+            usage_complete=(_token_count(raw_usage.get("input_tokens"))
+                            and _token_count(raw_usage.get("output_tokens"))),
         )
 
     def _complete_gemini(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> ProviderResponse:
@@ -555,7 +618,7 @@ class UniversalModelClient:
         raw_usage = data.get("usageMetadata") or {}
         usage = {
             "input_tokens": int(raw_usage.get("promptTokenCount") or 0),
-            "output_tokens": int(raw_usage.get("candidatesTokenCount") or 0),
+            "output_tokens": int(raw_usage.get("candidatesTokenCount") or 0) + int(raw_usage.get("thoughtsTokenCount") or 0),
             "total_tokens": int(raw_usage.get("totalTokenCount") or 0),
         }
         if not usage["total_tokens"]:
@@ -566,6 +629,8 @@ class UniversalModelClient:
             tool_calls=tuple(tool_calls),
             usage=usage,
             http_status=response.status_code,
+            usage_complete=(_token_count(raw_usage.get("promptTokenCount"))
+                            and _token_count(raw_usage.get("candidatesTokenCount"))),
             provider_model=data.get("modelVersion") or self.model,
         )
 
@@ -629,12 +694,11 @@ class UniversalVisualPolicy(PolicyBase):
         self.budget_guard = budget_guard or BudgetGuard(getattr(settings, "max_usd_budget", None))
         self._owns_client = client is None
         if client is None:
-            is_local = self.provider == "openai-compat" and str(getattr(settings, "api_base_url", "") or "").startswith(
-                ("http://127.0.0.1", "http://localhost")
-            )
+            endpoint = validated_endpoint(self.provider, getattr(settings, "api_base_url", None))
+            is_local = self.provider == "openai-compat" and is_loopback_url(endpoint)
             if not settings.allow_paid_api and not is_local:
                 raise ConfigError("Paid API execution is disabled; set OPENOCTO_ALLOW_PAID_API=true to authorize")
-            api_key = provider_api_key(self.provider, getattr(settings, "api_key_env", None))
+            api_key = provider_api_key(self.provider, getattr(settings, "api_key_env", None), endpoint=endpoint)
             if not api_key and not is_local:
                 env_hint = getattr(settings, "api_key_env", None) or DEFAULT_API_KEY_ENVS.get(self.provider, "OPENAI_API_KEY")
                 raise ConfigError(f"{env_hint} is not configured for provider '{self.provider}'")
@@ -647,6 +711,9 @@ class UniversalVisualPolicy(PolicyBase):
                 timeout_s=settings.api_timeout_seconds,
                 reasoning_effort=settings.reasoning_effort,
             )
+        # A failed transport can still incur costs; do not retry a capped request.
+        if self.budget_guard.max_usd is not None and isinstance(client, UniversalModelClient):
+            client.max_retries = 0
         self.client = client
         self.messages: list[dict[str, Any]] = []
         self.calls = self.attempts = self.recovery_actions = 0
@@ -750,7 +817,7 @@ class UniversalVisualPolicy(PolicyBase):
         schemas = extended_tool_schemas(self.capabilities)
         while True:
             self.checkpoint()
-            self.budget_guard.check()
+            self.budget_guard.check_request(self.settings, self.messages, schemas)
             if self.calls >= self.settings.max_model_calls:
                 raise TechnicalAbort("model_call_guard: infrastructure limit; no benchmark verdict")
             if self.no_progress_calls >= self.settings.max_no_progress_calls:
@@ -767,7 +834,6 @@ class UniversalVisualPolicy(PolicyBase):
                 raise TechnicalAbort(f"{self.provider}_api_error:{type(exc).__name__}:http={status}") from None
             finally:
                 self.inference_seconds += time.monotonic() - start
-            self.checkpoint()
             self.successful_responses += 1
 
             turn_est = estimate_cost_usd(
@@ -777,7 +843,13 @@ class UniversalVisualPolicy(PolicyBase):
                 output_price_per_million=getattr(self.settings, "output_price_per_million", None),
             )
             turn_cost = response.reported_cost_usd if response.reported_cost_usd is not None else turn_est.get("estimated_cost_usd")
+            if response.reported_cost_usd is None and (
+                not getattr(response, "usage_complete", True) or not response.usage.get("input_tokens")
+                or not _token_count(response.usage.get("output_tokens"))
+            ):
+                turn_cost = None
             self.budget_guard.record(turn_cost)
+            self.checkpoint()
 
             self.messages.append(
                 redact_all_secrets(
@@ -889,6 +961,10 @@ class UniversalVisualPolicy(PolicyBase):
             "estimated_cost_usd": est.get("estimated_cost_usd"),
             "pricing_table_version": PRICING_TABLE_VERSION,
             "cost_basis": "provider_reported" if reported is not None else est.get("basis"),
+            "budget_spent_usd": self.budget_guard.spent_usd,
+            "budget_halted": self.budget_guard.halted_reason,
+            "cost_unverified": (self.budget_guard.unmetered
+                                or getattr(self.client, "calls", self.calls) > self.successful_responses),
             "grounding_stats": {
                 "attempts": self.grounding_attempts,
                 "rejections": self.grounding_rejections,

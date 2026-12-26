@@ -23,6 +23,7 @@ SUPPORT_CONTACT_DISTANCE = 0.003
 FRAGILE_TRANSLATION_LIMIT = 0.008
 FRAGILE_UPRIGHT_COS_MIN = 0.95
 MIN_DISPLACEMENT = 0.06
+TARGET_MOTION_TOLERANCE = 0.008
 
 
 def _scene_xml(width: int, height: int, timestep: float, *, perturbation=None) -> str:
@@ -125,6 +126,8 @@ class ClutterUnblockingWorld(ExtendedPandaWorld):
         super().reset(seed)
         self._initial_positions = self.data.xpos[self._object_ids].copy()
         self._had_grasp = [False, False]
+        self._blocker_placed_step: int | None = None
+        self._target_started_step: int | None = None
         self._fragile_was_grasped = False
         self._fragile_max_translation = 0.0
         self._fragile_min_upright = 1.0
@@ -136,6 +139,15 @@ class ClutterUnblockingWorld(ExtendedPandaWorld):
         closing = 0.012 < aperture < 0.065 and self._last_gripper < 0.3
         for idx in range(2):
             self._had_grasp[idx] |= closing and len(contacts[self._object_ids[idx]]) == 2
+        # Record first events so a later rearrangement cannot erase an
+        # out-of-order grasp or an early push of the red target.
+        if self._target_started_step is None:
+            moved = np.linalg.norm(self.data.xpos[self._object_ids[0]] - self._initial_positions[0])
+            if self._had_grasp[0] or moved > TARGET_MOTION_TOLERANCE:
+                self._target_started_step = self.control_steps
+        if self._blocker_placed_step is None and self._had_grasp[1]:
+            if self._on_pad(1, "purple_pad", PURPLE_PAD_CENTER, contacts)["ok"]:
+                self._blocker_placed_step = self.control_steps
         fragile = self._object_ids[2]
         self._fragile_was_grasped |= closing and len(contacts[fragile]) == 2
         self._fragile_max_translation = max(
@@ -190,11 +202,16 @@ class ClutterUnblockingWorld(ExtendedPandaWorld):
         metrics = self.stability_metrics()
         actions = bool(self.control_steps > 100 and self._arm_distance > 0.12 and all(self._had_grasp))
         constraints_ok = self._constraint_violation is None
-        success = bool(yellow_res["ok"] and red_res["ok"] and yellow_off_blue and fragile_ok and metrics["stable"] and actions and constraints_ok)
+        in_order = (
+            self._blocker_placed_step is not None and self._target_started_step is not None
+            and self._blocker_placed_step < self._target_started_step
+        )
+        success = bool(in_order and yellow_res["ok"] and red_res["ok"] and yellow_off_blue
+                       and fragile_ok and metrics["stable"] and actions and constraints_ok)
 
-        progress = (0.45 if yellow_res["ok"] else (0.20 if yellow_off_blue else 0.0)) + (0.45 if red_res["ok"] else 0.0) + (0.10 if fragile_ok else 0.0)
+        progress = (0.45 if yellow_res["ok"] else (0.20 if yellow_off_blue else 0.0)) + (0.45 if in_order and red_res["ok"] else 0.0) + (0.10 if fragile_ok else 0.0)
         return {
-            "scoring_version": "lab005-unblock-v1",
+            "scoring_version": "lab005-unblock-v2",
             "success": success,
             "progress_score": round(progress, 4),
             **metrics,
@@ -202,6 +219,9 @@ class ClutterUnblockingWorld(ExtendedPandaWorld):
             "constraints_ok": constraints_ok,
             "constraint_violation": self._constraint_violation,
             "blocker_cleared": yellow_off_blue,
+            "order_respected": in_order,
+            "blocker_placed_step": self._blocker_placed_step,
+            "target_started_step": self._target_started_step,
             "objects": {"yellow_blocker": yellow_res, "red_target": red_res},
             "fragile_cylinder": {
                 "undisturbed": fragile_ok,

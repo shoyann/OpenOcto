@@ -107,7 +107,7 @@
 <body>
 <header>
   <div class="brand">
-    <h1>OpenOcto <small>ARENA v1.0</small></h1>
+    <h1>OpenOcto <small>ARENA v1.0.1</small></h1>
     <span class="badge" id="scenario-badge">Loading scenario…</span>
   </div>
   <nav class="tabs" role="tablist">
@@ -242,7 +242,7 @@
             <option value="stress_test">Combined Stress Test</option>
           </select>
         </div>
-        <div class="form-row"><label for="max-usd">Hard USD Budget Cap ($)</label><input id="max-usd" type="number" min="0.01" step="0.10" placeholder="Optional e.g. 1.50"></div>
+        <div class="form-row"><label for="max-usd">Estimated budget ($)</label><input id="max-usd" type="number" min="0.01" step="0.10" placeholder="Optional e.g. 1.50"></div>
       </div>
       <div class="form-row" id="base-url-row" hidden><label for="api-base-url">Custom API / VLA Base URL</label><input id="api-base-url" type="text" placeholder="http://127.0.0.1:8000/v1 or http://127.0.0.1:9000"></div>
       <div class="form-row" id="operator-row" hidden><label for="operator">Operator Label (Human / MCP / Codex)</label><input id="operator" type="text" maxlength="120" placeholder="human/browser-teleop or claude-mcp"><p class="hint">Recorded label, not an API-attested model identity.</p></div>
@@ -385,7 +385,7 @@
     <div class="grid-arena">
       <div class="panel">
         <h2>Parallel Multi-Model Matrix Suite Launcher</h2>
-        <p class="hint">Evaluate multiple models across tiered L1–L4 labs, realistic 3D scenes, and perturbation profiles using isolated multi-process workers, automatic resume checkpointing, and a hard USD circuit breaker.</p>
+        <p class="hint">Evaluate multiple models across tiered L1–L4 labs, realistic 3D scenes, and perturbation profiles using isolated workers and resume checkpoints. With a budget, trials run sequentially and share one estimate. Provider billing may differ.</p>
         <div class="form-row"><label for="suite-select">Official Benchmark Suite</label><select id="suite-select"></select></div>
         <div class="facts hint" id="suite-desc">Loading suite catalog…</div>
         <div class="form-row">
@@ -395,7 +395,7 @@
         <div class="grid-3">
           <div class="form-row"><label for="suite-workers">Parallel Workers</label><input id="suite-workers" type="number" min="1" max="8" value="4"></div>
           <div class="form-row"><label for="suite-seeds">Seeds / Scenario (optional)</label><input id="suite-seeds" type="number" min="1" max="10" placeholder="Suite default"></div>
-          <div class="form-row"><label for="suite-max-usd">Suite Hard USD Cap ($)</label><input id="suite-max-usd" type="number" min="0.05" step="0.50" placeholder="e.g. 5.00"></div>
+          <div class="form-row"><label for="suite-max-usd">Suite estimated budget ($)</label><input id="suite-max-usd" type="number" min="0.05" step="0.50" placeholder="e.g. 5.00"></div>
         </div>
         <div class="actions">
           <button id="suite-estimate-btn">Estimate Cost (Dry Run)</button>
@@ -491,11 +491,11 @@ openocto verify-bundle proof.zip</pre>
   </section>
 </div>
 
-<footer>OpenOcto Arena v1.0 · Universal LLM + Robot Arm Benchmark, 3D WorldForge, Cryptographic Certification &amp; Data Flywheel</footer>
+<footer>OpenOcto Arena v1.0.1 · Universal LLM + Robot Arm Benchmark, 3D WorldForge, Cryptographic Certification &amp; Data Flywheel</footer>
 
 <script>
   const $=id=>document.getElementById(id);
-  let catalog=[], suitesCatalog=[], lastFrame=-1, current={}, noteSignature='', polling=false, scenarioPending=false;
+  let catalog=[], suitesCatalog=[], lastFrame=-1, displayedVersion=null, dragVersion=null, current={}, noteSignature='', polling=false, scenarioPending=false;
   let canvasTool='probe', pushFirstTarget=null, dragStart=null, dragCurrent=null, activeLang=localStorage.getItem('openocto_lang')||'en';
   const selection=new Set();
   const selectedScenario=()=>catalog.find(s=>s.id===$('scenario').value);
@@ -586,7 +586,7 @@ openocto verify-bundle proof.zip</pre>
   $('teleop-observe').onclick=()=>submitHumanAction('observe');
   $('teleop-finish').onclick=()=>submitHumanAction('finish');
 
-  $('grounding-canvas').onmousedown=e=>{dragStart=canvasUV(e);dragCurrent=dragStart};
+  $('grounding-canvas').onmousedown=e=>{dragVersion=displayedVersion;dragStart=canvasUV(e);dragCurrent=dragStart};
   $('grounding-canvas').onmousemove=e=>{if(!dragStart)return;dragCurrent=canvasUV(e);drawGroundingOverlay($('grounding-canvas'),current.latest_grounding,{start:dragStart,cur:dragCurrent})};
   $('grounding-canvas').onmouseup=async e=>{
     if(!dragStart) return;
@@ -598,7 +598,10 @@ openocto verify-bundle proof.zip</pre>
       :[Math.max(0,pt[0]-0.035),Math.max(0,pt[1]-0.035),Math.min(1,pt[0]+0.035),Math.min(1,pt[1]+0.035)];
     if(canvasTool==='probe'){
       try{
-        const p=await api('/api/probe-depth',{method:'POST',body:JSON.stringify({point:pt,bbox})});
+        const version=dragVersion;
+        if(version===null||version!==displayedVersion)throw Error('Frame changed. Probe again.');
+        const p=await api('/api/probe-depth',{method:'POST',body:JSON.stringify({point:pt,bbox,frame_version:version})});
+        if(version!==displayedVersion)return;
         if(p.valid){
           $('probe-readout').textContent=`3D XYZ=[${p.world_xyz.join(', ')}]m · depth=${p.depth_m}m · conf=${(p.confidence*100).toFixed(0)}% · ${p.reachable?'REACHABLE ✓':'OUT OF WORKSPACE ✗'}`;
           drawGroundingOverlay($('grounding-canvas'),{target:{bbox,point:pt},estimated_world_position:p.world_xyz,confidence:p.confidence});
@@ -664,6 +667,27 @@ openocto verify-bundle proof.zip</pre>
   ['orb-az','orb-el','orb-dist'].forEach(id=>$(id).onchange=renderOrbit);
 
   // ---- CORE ARENA STATE & WEBSOCKET STREAM ----
+  async function loadLiveFrame(requested){
+    lastFrame=requested;
+    let url;
+    try{
+      const response=await fetch('/api/frame.png',{cache:'no-store'});
+      if(!response.ok||response.status===204)throw Error('Frame unavailable');
+      const version=Number(response.headers.get('X-Frame-Version'));
+      url=URL.createObjectURL(await response.blob());
+      const pending=new Image();pending.src=url;await pending.decode();
+      if(lastFrame!==requested)return;
+      const frame=$('frame');
+      displayedVersion=null;
+      frame.src=url;
+      await frame.decode();
+      if(lastFrame===requested&&frame.src===url){
+        displayedVersion=version; frame.hidden=false; $('empty').hidden=true;
+      }
+    }catch(error){
+      if(lastFrame===requested)lastFrame=-1;
+    }finally{if(url)URL.revokeObjectURL(url)}
+  }
   function facts(){
     const scenario=selectedScenario(),box=$('scenario-facts');box.replaceChildren();if(!scenario)return;
     const tax=scenario.taxonomy||{};
@@ -681,6 +705,9 @@ openocto verify-bundle proof.zip</pre>
   }
   function changeMode(){
     const scenario=selectedScenario(),supported=scenario?.supported_modes||['engineering','assistant','benchmark','sandbox'];
+    const profiles=scenario?.perturbation_profiles||['nominal'];
+    for(const option of $('perturbation').options)option.disabled=!profiles.includes(option.value);
+    if(!profiles.includes($('perturbation').value))$('perturbation').value='nominal';
     for(const option of $('mode').options)option.disabled=!supported.includes(option.value);
     if(!supported.includes($('mode').value))$('mode').value=supported.includes('engineering')?'engineering':'assistant';
     const mode=$('mode').value, prov=$('provider').value, apiMode=['benchmark','sandbox'].includes(mode);
@@ -688,7 +715,7 @@ openocto verify-bundle proof.zip</pre>
     if(mode!=='sandbox')$('instruction').value=scenario?.instruction||'';
     $('model-label').textContent=apiMode?'Model / Endpoint':'Model (unused)';
     $('model').disabled=!apiMode||current.active; $('provider').disabled=!apiMode||current.active;
-    $('base-url-row').hidden=!(apiMode&&['openai-compat','vla-http','openrouter'].includes(prov));
+    $('base-url-row').hidden=!(apiMode&&['openai-compat','vla-http'].includes(prov));
     $('operator-row').hidden=mode!=='assistant'; $('operator').disabled=current.active;
     $('batch').disabled=mode!=='benchmark'||current.active;
     $('batch').textContent=`Run ${scenario?.benchmark_seeds.length||'fixed'} seeds`;
@@ -698,7 +725,7 @@ openocto verify-bundle proof.zip</pre>
       `Fixed ${scenario?.name||'scenario'} benchmark protocol (${$('perturbation').value}).`;
     facts();
   }
-  $('mode').onchange=changeMode; $('provider').onchange=changeMode; $('perturbation').onchange=changeMode;
+  $('mode').onchange=changeMode; $('provider').onchange=()=>{$('api-base-url').value='';changeMode()}; $('perturbation').onchange=changeMode;
   $('scenario').onchange=async()=>{
     const scenario=selectedScenario();if(!scenario)return;
     scenarioPending=true;$('seed').value=scenario.benchmark_seeds[0];$('instruction').value=scenario.instruction;
@@ -712,7 +739,7 @@ openocto verify-bundle proof.zip</pre>
     const body={
       scenario_id:$('scenario').value, mode:$('mode').value, seed:Number($('seed').value),
       instruction:$('instruction').value, provider:$('provider').value,
-      model:$('model').value||null, api_base_url:$('api-base-url').value||null,
+      model:$('model').value||null, api_base_url:$('base-url-row').hidden?null:($('api-base-url').value||null),
       external_operator_model:$('operator').value||null, perturbation_profile:$('perturbation').value,
       max_usd_budget:$('max-usd').value?Number($('max-usd').value):null,
       multiview:$('multiview').checked, batch, viewer:$('viewer').checked
@@ -755,8 +782,8 @@ openocto verify-bundle proof.zip</pre>
     $('external-progress').hidden=s.mode!=='assistant';
     $('external-progress').textContent=`Teleop / MCP${s.external_operator_model?' · '+s.external_operator_model:''} · ${s.external_decisions||0} decisions · ${seconds(s.external_waiting_seconds)} waiting`;
     const hasFrame=s.has_frame??s.frame_version>0;
-    if(hasFrame&&s.frame_version!==lastFrame){lastFrame=s.frame_version;$('frame').src='/api/frame.png?v='+s.frame_version;$('frame').hidden=false;$('empty').hidden=true}
-    else if(!hasFrame){lastFrame=-1;$('frame').hidden=true;$('empty').hidden=false}
+    if(hasFrame&&s.frame_version!==lastFrame)loadLiveFrame(s.frame_version);
+    else if(!hasFrame){lastFrame=-1;displayedVersion=null;$('frame').hidden=true;$('empty').hidden=false}
     if(!dragStart) drawGroundingOverlay($('grounding-canvas'),s.latest_grounding);
     const signature=JSON.stringify(s.notes);
     if(signature!==noteSignature){
@@ -926,13 +953,16 @@ openocto verify-bundle proof.zip</pre>
   $('bp-open-arena-btn').onclick=()=>{if(!lastCompiledId)return;switchTab('arena');$('scenario').value=lastCompiledId;$('scenario').onchange()};
 
   // ---- LEADERBOARD & ANALYTICS ----
+  function svgLabel(value){
+    return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  }
   function renderRadarSVG(axes, entries){
     if(!entries.length) return '<p class="hint">No verified entries yet.</p>';
     const cx=180,cy=165,R=110,N=axes.length,colors=['#2ec4b6','#38bdf8','#f59e0b'];
     let svg=`<svg viewBox="0 0 360 330" width="350" height="320" xmlns="http://www.w3.org/2000/svg">`;
     for(let ring=1;ring<=4;ring++){const r=R*ring/4,pts=[];for(let i=0;i<N;i++){const a=-Math.PI/2+2*Math.PI*i/N;pts.push(`${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`)}svg+=`<polygon points="${pts.join(' ')}" fill="none" stroke="#223747"/>`}
-    axes.forEach((ax,i)=>{const a=-Math.PI/2+2*Math.PI*i/N;svg+=`<line x1="${cx}" y1="${cy}" x2="${(cx+R*Math.cos(a)).toFixed(1)}" y2="${(cy+R*Math.sin(a)).toFixed(1)}" stroke="#243a4b"/><text x="${(cx+(R+24)*Math.cos(a)).toFixed(1)}" y="${(cy+(R+24)*Math.sin(a)).toFixed(1)}" fill="#9bb8c9" font-size="10" text-anchor="middle">${ax.label.split(' ')[0]}</text>`});
-    entries.slice(0,3).forEach((e,idx)=>{const pts=axes.map((ax,i)=>{const v=Number(e.radar?.[ax.key]||0),a=-Math.PI/2+2*Math.PI*i/N;return `${(cx+R*v*Math.cos(a)).toFixed(1)},${(cy+R*v*Math.sin(a)).toFixed(1)}`});const col=colors[idx%colors.length];svg+=`<polygon points="${pts.join(' ')}" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-width="2"/><rect x="14" y="${296+idx*12}" width="10" height="8" fill="${col}" rx="2"/><text x="30" y="${304+idx*12}" fill="#cfe0ea" font-size="10">${e.label.slice(0,44)}</text>`});
+    axes.forEach((ax,i)=>{const a=-Math.PI/2+2*Math.PI*i/N;svg+=`<line x1="${cx}" y1="${cy}" x2="${(cx+R*Math.cos(a)).toFixed(1)}" y2="${(cy+R*Math.sin(a)).toFixed(1)}" stroke="#243a4b"/><text x="${(cx+(R+24)*Math.cos(a)).toFixed(1)}" y="${(cy+(R+24)*Math.sin(a)).toFixed(1)}" fill="#9bb8c9" font-size="10" text-anchor="middle">${svgLabel(ax.label.split(' ')[0])}</text>`});
+    entries.slice(0,3).forEach((e,idx)=>{const pts=axes.map((ax,i)=>{const v=Number(e.radar?.[ax.key]||0),a=-Math.PI/2+2*Math.PI*i/N;return `${(cx+R*v*Math.cos(a)).toFixed(1)},${(cy+R*v*Math.sin(a)).toFixed(1)}`});const col=colors[idx%colors.length];svg+=`<polygon points="${pts.join(' ')}" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-width="2"/><rect x="14" y="${296+idx*12}" width="10" height="8" fill="${col}" rx="2"/><text x="30" y="${304+idx*12}" fill="#cfe0ea" font-size="10">${svgLabel(e.label.slice(0,44))}</text>`});
     return svg+'</svg>';
   }
   function renderParetoSVG(entries){
@@ -940,13 +970,13 @@ openocto verify-bundle proof.zip</pre>
     if(!pts.length) return '<p class="hint">Run API or engineering trials to plot Cost vs Pass Rate.</p>';
     const W=420,H=270,pad=42,maxCost=Math.max(0.05,...pts.map(e=>Number(e.cost_per_trial_usd||0)*1.15));
     let svg=`<svg viewBox="0 0 ${W} ${H}" width="420" height="270" xmlns="http://www.w3.org/2000/svg"><line x1="${pad}" y1="${H-pad}" x2="${W-16}" y2="${H-pad}" stroke="#355064"/><line x1="${pad}" y1="16" x2="${pad}" y2="${H-pad}" stroke="#355064"/><text x="${W/2}" y="${H-8}" fill="#88a4b6" font-size="11" text-anchor="middle">Est. Cost per Trial (USD)</text><text x="14" y="${H/2}" fill="#88a4b6" font-size="11" text-anchor="middle" transform="rotate(-90 14 ${H/2})">Pass Rate (%)</text>`;
-    pts.forEach(e=>{const c=Number(e.cost_per_trial_usd||0),x=pad+(c/maxCost)*(W-pad-26),y=(H-pad)-(e.pass_rate)*(H-pad-24),col=e.pareto_cost_optimal?'#2ec4b6':(e.is_model?'#38bdf8':'#94a3b8');svg+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${e.pareto_cost_optimal?6.5:5}" fill="${col}" stroke="#0b1218" stroke-width="1.5"/><text x="${(x+8).toFixed(1)}" y="${(y+3).toFixed(1)}" fill="#d7e6ef" font-size="10">${e.label.slice(0,24)}</text>`});
+    pts.forEach(e=>{const c=Number(e.cost_per_trial_usd||0),x=pad+(c/maxCost)*(W-pad-26),y=(H-pad)-(e.pass_rate)*(H-pad-24),col=e.pareto_cost_optimal?'#2ec4b6':(e.is_model?'#38bdf8':'#94a3b8');svg+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${e.pareto_cost_optimal?6.5:5}" fill="${col}" stroke="#0b1218" stroke-width="1.5"/><text x="${(x+8).toFixed(1)}" y="${(y+3).toFixed(1)}" fill="#d7e6ef" font-size="10">${svgLabel(e.label.slice(0,24))}</text>`});
     return svg+'</svg>';
   }
   async function loadLeaderboard(){
     try{
       const b=await api(`/api/leaderboard?include_engineering=${$('lb-include-eng').checked}`);
-      $('lb-meta').textContent=`${b.verified_trial_count} verified trials · ${b.rejected_run_count} skipped · ${b.scenarios.length} scenarios`;
+      $('lb-meta').textContent=`${b.scored_trial_count} scored trials · ${b.unranked_entries.length} unranked entries · ${b.rejected_run_count} skipped · ${b.scenarios.length} scenarios`;
       $('lb-warnings').replaceChildren();for(const w of b.physics_warnings||[]) $('lb-warnings').append(element('p',w,'notice'));
       const tbody=$('lb-body');tbody.replaceChildren();
       if(!b.entries.length){const tr=element('tr'),td=element('td','No verified scored runs yet.');td.colSpan=10;tr.append(td);tbody.append(tr)}
@@ -969,8 +999,11 @@ openocto verify-bundle proof.zip</pre>
       const fbox=$('failure-box');fbox.replaceChildren();const totalFails={};
       b.entries.forEach(e=>Object.entries(e.failure_breakdown||{}).forEach(([k,v])=>totalFails[k]=(totalFails[k]||0)+v));
       const fEntries=Object.entries(totalFails).sort((a,c)=>c[1]-a[1]);
-      if(!fEntries.length) fbox.append(element('p','Zero failure events recorded across verified trials.','notice ok'));
-      else fEntries.forEach(([k,v])=>fbox.append(element('span',`${k}: ${v}`,'pill tag')));
+      if(!fEntries.length) fbox.append(element('p','No failure breakdown for ranked trials.','hint'));
+      for(const actor of b.unranked_entries){
+        fbox.append(element('p',`${actor.label} · Unranked · ${actor.safety_aborts} safety aborts`,'notice'));
+      }
+      fEntries.forEach(([k,v])=>fbox.append(element('span',`${k}: ${v}`,'pill tag')));
       const sbox=$('sig-box');sbox.replaceChildren();
       if(!(b.pairwise_significance||[]).length) sbox.append(element('p','No matched-seed pairs across 2+ actors yet.','hint'));
       else b.pairwise_significance.forEach(p=>sbox.append(element('p',`${p.actor_a} vs ${p.actor_b} · n=${p.matched_trials} · p=${p.mcnemar_p_value}`,'hint')));
@@ -989,7 +1022,7 @@ openocto verify-bundle proof.zip</pre>
     try{
       const st=await api('/api/suite/status');$('suite-state').textContent=st.state||'idle';$('suite-start-btn').disabled=st.active;$('suite-cancel-btn').disabled=!st.active;
       $('suite-progress-bar').style.width=(st.total?Math.min(100,100*(st.completed||0)/st.total):0)+'%';
-      $('suite-progress-label').textContent=`${st.completed||0} / ${st.total||0} trials completed · $${Number(st.spent_usd||0).toFixed(4)} spent`;
+      $('suite-progress-label').textContent=`${st.completed||0} / ${st.total||0} trials completed · $${Number(st.spent_usd||0).toFixed(4)} estimated`;
       const evBox=$('suite-events');evBox.replaceChildren();
       if(!(st.events||[]).length) evBox.append(element('p',st.error||'No suite slots completed yet.','hint'));
       else st.events.forEach(ev=>{const div=element('div',undefined,'note');div.append(element('b',`${ev.model_slug} · ${ev.scenario_id} · seed ${ev.seed}`),element('pre',`status=${ev.status} success=${ev.success} steps=${ev.control_steps}`));evBox.append(div)});
@@ -1043,7 +1076,7 @@ openocto verify-bundle proof.zip</pre>
     }catch(error){$('inspection-body').textContent=error.message}
   }
   $('clear-selection').onclick=()=>{selection.clear();updateSelection();records()};
-  $('battle-btn').onclick=async()=>{showError('');try{const [a,b]=[...selection];const res=await api('/api/arena/battle-card',{method:'POST',body:JSON.stringify({run_key_a:a,run_key_b:b})});const p=element('p',`Head-to-Head Battle Card ready (${res.same_physics?'identical physics verified ✓':'different physics configs'}): `,'notice ok');p.append(artifactLink(res.battle_url,'Open Shareable Battle Card'));$('bundle-out').replaceChildren(p)}catch(err){showError(err.message)}};
+  $('battle-btn').onclick=async()=>{showError('');try{const [a,b]=[...selection];const res=await api('/api/arena/battle-card',{method:'POST',body:JSON.stringify({run_key_a:a,run_key_b:b})});const p=element('p',`Head-to-Head Battle Card ready (${res.comparable?'matching physics and scored outcomes':'replay only, comparison unverified'}): `,'notice ok');p.append(artifactLink(res.battle_url,'Open Shareable Battle Card'));$('bundle-out').replaceChildren(p)}catch(err){showError(err.message)}};
   $('certify-btn').onclick=async()=>{showError('');try{const res=await api('/api/bundle/certify',{method:'POST',body:JSON.stringify({run_keys:[...selection],include_videos:false})});const p=element('p',`Sealed ${res.trial_count} verified trials · root_sha256=${res.root_sha256.slice(0,16)}… · `,'notice ok');p.append(artifactLink(res.download_url,'Download Proof Bundle (.zip)'));$('bundle-out').replaceChildren(p)}catch(error){showError(error.message)}};
   $('compare').onclick=async()=>{showError('');$('comparison').hidden=false;const body=$('comparison-body');body.textContent='Verifying…';try{const result=await api('/api/compare',{method:'POST',body:JSON.stringify({run_keys:[...selection].slice(0,4)})});body.replaceChildren(element('p',result.pooling_allowed?'Compatible under recorded mode-specific rules.':'Pooling refused. Records remain side by side.',result.pooling_allowed?'notice ok':'notice'));for(const issue of result.validation_issues)body.append(element('p',issue));const scroll=element('div',undefined,'table-scroll'),table=element('table'),head=element('tr');head.append(element('th','Field'));for(const row of result.runs)head.append(element('th',row.run_key));table.append(head);const cols=result.runs.map(detailFacts);for(const f of ['artifact_integrity',...Object.keys(cols[0])]){const tr=element('tr');tr.append(element('th',f.replaceAll('_',' ')));result.runs.forEach((row,i)=>tr.append(element('td',f==='artifact_integrity'?(row.verification.valid?'verified':row.verification.error):String(cols[i][f]??'—'))));table.append(tr)}scroll.append(table);body.append(scroll)}catch(error){body.textContent=error.message}};
 

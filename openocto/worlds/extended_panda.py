@@ -4,6 +4,7 @@ Strictly subclasses PandaWorld without altering LAB-001/002/003 physics or finge
 """
 from __future__ import annotations
 
+from functools import cached_property
 from typing import Any
 import xml.etree.ElementTree as ET
 
@@ -74,12 +75,23 @@ def extended_tabletop_root(
     return root
 
 
+def add_hazard_volume(body: ET.Element, name: str, center, half_size, height: float) -> None:
+    """Invisible, non-colliding volume used only for exact MuJoCo distance queries."""
+    ET.SubElement(
+        body, "geom", name=name, type="box",
+        pos=f"{center[0]} {center[1]} {height / 2}",
+        size=f"{half_size[0]} {half_size[1]} {height / 2}",
+        rgba="0 0 0 0", contype="0", conaffinity="0",
+    )
+
+
 class ExtendedPandaWorld(PandaWorld):
     """PandaWorld with multi-camera rendering, adaptive lift clearance, push skill, and perturbations."""
 
     push_height: float = 0.036
     push_approach_backoff: float = 0.065
     push_speed: float = 0.11
+    place_retreat_height: float = 0.0
     extra_cameras: tuple[str, ...] = ("front_iso",)
 
     def __init__(
@@ -137,6 +149,37 @@ class ExtendedPandaWorld(PandaWorld):
             if b2 in self._finger_bodies and b1 in contacts:
                 contacts[b1].add(b2)
         return contacts
+
+    @cached_property
+    def _gripper_geoms(self) -> tuple[int, ...]:
+        bodies = self._finger_bodies | {self.model.body("hand").id}
+        return tuple(
+            gid for gid, bid in enumerate(self.model.geom_bodyid)
+            if bid in bodies and (self.model.geom_contype[gid] or self.model.geom_conaffinity[gid])
+        )
+
+    def hazard_clearance(self, volume_name: str) -> float:
+        """Minimum distance to the grip site or any hand/finger collision shape."""
+        gid = self.model.geom(volume_name).id
+        delta = np.abs(self.data.site_xpos[self._site] - self.data.geom_xpos[gid])
+        clearance = float(np.linalg.norm(np.maximum(delta - self.model.geom_size[gid], 0.0)))
+        for gripper_geom in self._gripper_geoms:
+            distance = mujoco.mj_geomDistance(
+                self.model, self.data, gid, gripper_geom, clearance, None
+            )
+            if distance <= 0:
+                # MuJoCo can return zero on degenerate mesh distance queries
+                # even when the world-space bounding boxes are disjoint.
+                local_box = self.model.geom_aabb[gripper_geom]
+                rotation = self.data.geom_xmat[gripper_geom].reshape(3, 3)
+                center = self.data.geom_xpos[gripper_geom] + rotation @ local_box[:3]
+                extents = np.abs(rotation) @ local_box[3:]
+                gap = np.abs(center - self.data.geom_xpos[gid]) - extents - self.model.geom_size[gid]
+                distance = float(np.linalg.norm(np.maximum(gap, 0.0)))
+                if distance == 0:
+                    return 0.0
+            clearance = min(clearance, distance)
+        return float(clearance)
 
     def _interpolate_waypoints(self, start: np.ndarray, waypoints: list[tuple[np.ndarray, float, float]]) -> np.ndarray:
         rows = []
@@ -203,7 +246,8 @@ class ExtendedPandaWorld(PandaWorld):
         if operation in ("pick", "place") and surface_xyz is not None:
             # Adaptive vertical clearance for multi-layer stacking (e.g., LAB-004 3-tier tower)
             p = np.asarray(surface_xyz, dtype=float)
-            if p.shape == (3,) and np.isfinite(p).all() and p[2] > 0.075:
+            high_retreat = operation == "place" and self.place_retreat_height > 0.0
+            if p.shape == (3,) and np.isfinite(p).all() and (p[2] > 0.075 or high_retreat):
                 if not (0.26 <= p[0] <= 0.74 and abs(p[1]) <= 0.30 and -0.005 <= p[2] <= 0.28):
                     raise SkillError("target_outside_workspace: choose a reachable workbench surface")
                 clearance = float(min(0.42, max(0.28, p[2] + 0.16)))
@@ -228,7 +272,8 @@ class ExtendedPandaWorld(PandaWorld):
                 target = p.copy()
                 target[2] += self.grasp_profile.place_surface_offset
                 approach = np.array([target[0], target[1], clearance])
-                retreat = np.array([target[0], target[1], min(0.45, clearance + 0.02)])
+                retreat_z = min(0.45, max(clearance + 0.02, self.place_retreat_height))
+                retreat = np.array([target[0], target[1], retreat_z])
                 home = np.array([0.30, 0.0, 0.39])
                 waypoints = [
                     (np.array([*start[:2], max(clearance, start[2])]), 0.0, 0.8),

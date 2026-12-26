@@ -1,4 +1,5 @@
 """LAB-004: sequential 3-tier vertical tower stacking scenario."""
+from openocto.worlds.perturbations import PERTURBATION_PROFILES
 from .base import ScenarioSpec
 from .panda import REQUIREMENTS, SAFETY, capabilities, embodiment, evaluate
 
@@ -26,7 +27,6 @@ def physics_configuration(embodiment_obj):
     configuration = panda_configuration(embodiment_obj)
     w = embodiment_obj.world
     configuration["scorer"]["tower_task_parameters"] = task_configuration()
-    configuration["world"]["perturbation"] = w.perturbation
     configuration["implementation"]["tower_helpers_sha256"] = semantic_implementation_digest(
         w._geom_contact, task_configuration,
     )
@@ -59,6 +59,7 @@ SCENARIO = ScenarioSpec(
     ),
     safety_constraints=SAFETY,
     requirements=(*REQUIREMENTS, "Multi-camera RGB-D + perspective view", "Adaptive vertical lift clearance"),
+    perturbation_profiles=tuple(PERTURBATION_PROFILES),
     world_factory=world,
     embodiment_factory=embodiment,
     evaluator=evaluate,

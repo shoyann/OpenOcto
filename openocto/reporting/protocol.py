@@ -79,6 +79,14 @@ def physics_compatibility(records: list[dict[str, Any]]) -> dict[str, Any]:
             try:
                 digest = validate_physics_fingerprint(fingerprint)
                 identity = fingerprint["configuration"]["scenario"]
+                if "applied_perturbation_profile" in record:
+                    applied = record["applied_perturbation_profile"]
+                    if (not applied or applied != record.get("requested_perturbation_profile")
+                            or applied != record.get("perturbation_profile")):
+                        raise ValueError("Requested and applied perturbation profiles disagree")
+                    sample = fingerprint["configuration"]["world"].get("perturbation")
+                    if sample is not None and sample.get("profile") != applied:
+                        raise ValueError("Recorded perturbation disagrees with measured physics")
                 for key, field in (("scenario_id", "id"), ("scenario_revision", "revision"),
                                    ("scoring_version", "scoring_version")):
                     if key in record and record[key] != identity[field]:

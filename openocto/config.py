@@ -60,6 +60,7 @@ class Settings(BaseModel):
     @model_validator(mode="after")
     def fixed_benchmark(self) -> Settings:
         spec = get_scenario(self.scenario_id)
+        spec.validate_perturbation(self.perturbation_profile)
         if self.mode == "benchmark":
             if self.instruction != spec.instruction:
                 raise ValueError("Benchmark instruction is fixed; use sandbox for edited tasks")

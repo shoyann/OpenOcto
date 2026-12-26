@@ -33,6 +33,8 @@ class ScenarioSpec:
     contract_version: int = 1
     implementation_dependencies: tuple[str, ...] = ()
     asset_dependencies: tuple[str, ...] = ()
+    perturbation_profiles: tuple[str, ...] = ("nominal",)
+    scene_taxonomy: tuple[str, str] | None = None
 
     def __post_init__(self):
         import re
@@ -63,7 +65,12 @@ class ScenarioSpec:
                     raise ValueError("Scenario capability aliases must not overlap")
                 aliases[alias] = capability
 
+    def validate_perturbation(self, profile: str) -> None:
+        if profile not in self.perturbation_profiles:
+            raise ValueError(f"Scenario {self.id} does not support perturbation {profile!r}")
+
     def create_world(self, settings, *, render=True):
+        self.validate_perturbation(getattr(settings, "perturbation_profile", "nominal"))
         return self.world_factory(settings, render=render)
 
     def create_embodiment(self, settings, *, checkpoint, on_capture):
@@ -94,6 +101,31 @@ class ScenarioSpec:
                     configuration[component] = {**section, "constants": [
                         {"name": name, "value": constants[name]} for name in sorted(constants)
                     ]}
+        world = getattr(embodiment, "world", None)
+        profile = getattr(world, "perturbation_profile", "nominal")
+        if profile != "nominal" and "perturbation" in configuration["world"]:
+            # Compare robustness cohorts by the same unperturbed model plus
+            # sampling policy. The primary digest still seals the exact sample.
+            from dataclasses import asdict
+            from openocto.physics_fingerprint import semantic_implementation_digest
+            from openocto.worlds.perturbations import get_perturbation_spec
+
+            if not hasattr(world, "_nominal_model_sha256"):
+                import hashlib
+                import mujoco
+                import numpy as np
+
+                settings = embodiment.settings.model_copy(update={"perturbation_profile": "nominal"})
+                with self.create_world(settings, render=False) as base:
+                    buffer = np.empty(mujoco.mj_sizeModel(base.model), dtype=np.uint8)
+                    mujoco.mj_saveModel(base.model, buffer=buffer)
+                    world._nominal_model_sha256 = hashlib.sha256(buffer).hexdigest()
+            policy = asdict(get_perturbation_spec(profile))
+            policy.pop("description")
+            configuration["world"]["perturbation_family_sha256"] = semantic_implementation_digest(
+                self.id, self.revision, self.scoring_version, world._nominal_model_sha256, policy,
+                {k: v for k, v in configuration.items() if k != "world"},
+            )
         return make_physics_fingerprint({
             **configuration,
             "scenario": {"id": self.id, "revision": self.revision,
@@ -119,6 +151,7 @@ class ScenarioSpec:
                 ["engineering"] if self.engineering_policy_factory is not None else []),
             "description": self.description, "instruction": self.instruction,
             "benchmark_seeds": list(self.benchmark_seeds),
+            "perturbation_profiles": list(self.perturbation_profiles),
             "control_step_budget": self.control_step_budget, "physics_dt": self.physics_dt,
             "robot": self.robot, "backend": self.backend, "scoring_version": self.scoring_version,
             "capabilities": [c.public_dict() for c in self.capabilities],

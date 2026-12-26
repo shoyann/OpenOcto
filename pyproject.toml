@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "openocto"
-version = "1.0.0"
+version = "1.0.1"
 description = "Verifiable LLM + Robot Arm Benchmark Infrastructure by Rozooka Industries"
 requires-python = ">=3.11,<3.13"
 license = "MIT"

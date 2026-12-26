@@ -58,6 +58,24 @@ def _read_events(run_dir: Path | None) -> list[dict[str, Any]]:
     return rows
 
 
+def _tool_arguments(payload: dict[str, Any]) -> dict[str, Any] | None:
+    """Map old engineering target fields without changing the recorded events."""
+    args = payload.get("arguments")
+    if isinstance(args, dict):
+        return {key: value for key, value in args.items() if key not in ("operation", "request_id")}
+    target = payload.get("target")
+    recovered = {}
+    if isinstance(target, dict):
+        if payload.get("operation") == "push":
+            recovered.update({k: target[k] for k in ("start_target", "end_target") if k in target})
+        else:
+            recovered["target"] = target
+    explanation = payload.get("reason") or payload.get("explanation")
+    if isinstance(explanation, str):
+        recovered["explanation"] = explanation
+    return recovered or None
+
+
 def extract_grounding_timeline(run_dir: str | Path) -> list[dict[str, Any]]:
     """Extract ordered visual grounding decisions paired with their nearest recorded RGB frame."""
     root = Path(run_dir)
@@ -97,7 +115,7 @@ def extract_grounding_timeline(run_dir: str | Path) -> list[dict[str, Any]]:
                     "sequence": ev.get("sequence"),
                     "turn": turn,
                     "operation": payload.get("operation"),
-                    "arguments": payload.get("arguments"),
+                    "arguments": _tool_arguments(payload),
                     "planned_control_steps": payload.get("planned_control_steps"),
                     "frame_path": latest_frame,
                     "frame_sim_seconds": latest_frame_sim_s,
@@ -278,7 +296,8 @@ def summarize_run_telemetry(run_dir: str | Path, record: dict[str, Any] | None =
         "tier": tax["tier"],
         "axis": tax["axis"],
         "axis_label": tax["axis_label"],
-        "perturbation_profile": record.get("perturbation_profile") or "nominal",
+        "perturbation_profile": (record.get("applied_perturbation_profile")
+                                 or record.get("perturbation_profile") or "nominal"),
         "mode": record.get("mode"),
         "provider": record.get("provider"),
         "model": record.get("external_operator_model") if record.get("mode") == "assistant" else record.get("model"),
