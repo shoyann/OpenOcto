@@ -8,6 +8,7 @@ import sys
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
+import httpx
 import numpy as np
 import pytest
 
@@ -205,3 +206,45 @@ def test_mismatched_applied_perturbation_is_not_poolable(tmp_path):
     result = aggregate_runs([run], tmp_path / "summary")
     assert not result["homogeneous_configuration"]
     assert "applied perturbation" in str(result["validation_issues"])
+
+
+@pytest.mark.rendering
+@pytest.mark.physics
+def test_provider_batch_native_scores_and_shared_budget(tmp_path, monkeypatch):
+    from openocto.evaluation.runner import run_benchmark
+    from openocto.evaluation.scoring import ScenarioScorer
+
+    calls = []
+    score_log = tmp_path / "native-scores.jsonl"
+    original = ScenarioScorer.__call__
+
+    def capture(self, record, target):
+        score = original(self, record, target)
+        # Keep the scorer closure immutable throughout the physical trial.
+        with score_log.open("a", encoding="utf-8") as log:
+            print(json.dumps([record.metadata["decision_source"], score.metadata["official_api_benchmark"]]), file=log)
+        return score
+
+    def offline(self, request, **kwargs):
+        calls.append(request.url.path)
+        finish = {"name": "finish", "arguments": json.dumps({"explanation": "Stop for offline scoring"})}
+        return httpx.Response(200, request=request, json={
+            "choices": [{"message": {"content": None, "tool_calls": [
+                {"id": "offline", "type": "function", "function": finish},
+            ]}}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 20, "cost": 0.01},
+        })
+
+    monkeypatch.setattr(httpx.Client, "send", offline)
+    monkeypatch.setattr(ScenarioScorer, "__call__", capture)
+    settings = Settings(mode="benchmark", scenario_id="lab002", provider="openai-compat", model="gpt-5.4",
+                        api_base_url="http://127.0.0.1:8000/v1", output_dir=tmp_path, allow_paid_api=False,
+                        control_step_budget=500, render_width=240, render_height=180, max_usd_budget=2)
+    result = run_benchmark(settings)
+    assert calls == ["/v1/chat/completions"] * 3
+    assert [json.loads(line) for line in score_log.read_text().splitlines()] == [["openai-compat-api", False]] * 3
+    assert result["provider_batch_complete"] and not result["official_batch_complete"]
+    assert result["scored_trials"] == 3 and result["successes"] == 0
+    assert result["spent_estimated_usd"] == pytest.approx(0.03)
+    trials = sorted(json.loads(p.read_text())["max_usd_budget"] for p in tmp_path.rglob("result.json"))
+    assert trials == pytest.approx([1.98, 1.99, 2.0])

@@ -325,12 +325,17 @@ def run_episode(settings: Settings, *, control: RunControl | None = None, on_eve
             from openocto.agents.providers import UniversalVisualPolicy
             policy = UniversalVisualPolicy(settings, frame=embodiment.current_frame, plan=embodiment.plan, checkpoint=control.checkpoint, emit=emit, capabilities=scenario.capabilities, policy_guidance=scenario.policy_guidance)
         scene = Scene(id=f"{scenario.id}-seed-{settings.seed}", instruction=redact(settings.instruction), init_seed=settings.seed, target=Target(scenario.id) if scoring_mode != "sandbox" else None)
-        task = Task(name=scenario.name + " / " + settings.mode, scenes=[scene], scorer=scenario.create_scorer(scoring_mode), max_steps=settings.control_step_budget, metadata={**scenario_metadata, "backend": scenario.backend, "mode": settings.mode, "layout_seed_convention": "scene.init_seed is exact layout seed; Inspect separately records derived rollout seed"})
+        # Inspect's score metadata reserves "benchmark" for official Responses.
+        # The task verdict still uses the scenario's unchanged physical evaluator.
+        scorer_mode = ("provider_benchmark" if scoring_mode == "benchmark" and not metrics["benchmark_eligible"]
+                       else scoring_mode)
+        task = Task(name=scenario.name + " / " + settings.mode, scenes=[scene], scorer=scenario.create_scorer(scorer_mode), max_steps=settings.control_step_budget, metadata={**scenario_metadata, "backend": scenario.backend, "mode": settings.mode, "layout_seed_convention": "scene.init_seed is exact layout seed; Inspect separately records derived rollout seed"})
 
         def before_scoring(record, scene):
             # Read-only. No hidden unbudgeted settling or object movement.
             verify_physics_configuration()
-            record.metadata.update(scenario_metadata)
+            record.metadata.update(scenario_metadata, decision_source=decision_source,
+                                   benchmark_eligible=metrics["benchmark_eligible"])
             record.metadata["physics_fingerprint_sha256"] = metrics["physics_fingerprint"]["sha256"]
             record.metadata["privileged_evaluation"] = scenario.evaluate(embodiment)
             record.metadata["layout_seed"] = settings.seed
