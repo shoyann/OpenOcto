@@ -233,7 +233,8 @@ def panda_configuration(embodiment) -> dict:
                                 extended_tabletop_root, sample_perturbation))
         scorer_methods.extend((world.finger_contacts_by_body, ExtendedPandaWorld._gripper_geoms.func))
         scorer_methods.extend(getattr(world, name) for name in (
-            "hazard_clearance", "_eval_predicate", "_supported_by"
+            "hazard_clearance", "_eval_predicate", "_supported_by", "_geom_contact",
+            "_on_pad", "_check_safe_block", "_check_block",
         ) if hasattr(world, name))
     factories = [scenario.world_factory, scenario.embodiment_factory]
     geometry = []

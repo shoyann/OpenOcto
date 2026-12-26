@@ -140,7 +140,11 @@ def _blueprint(**kwargs):
 
 
 def test_push_contact_cannot_satisfy_a_grasp_requirement():
-    goal = PredicateSpec(type="in_zone", object="puck", zone="goal")
+    goals = [
+        PredicateSpec(type="in_zone", object="puck", zone="goal"),
+        PredicateSpec(type="near_point", object="puck", point=(0.61, 0.0), tolerance_m=0.10),
+        PredicateSpec(type="min_displacement", object="puck"),
+    ]
     bp = _blueprint(
         allow_push=True,
         objects=[DynamicObjectSpec(
@@ -148,14 +152,15 @@ def test_push_contact_cannot_satisfy_a_grasp_requirement():
             spawn_jitter_xy=(0, 0), mass=0.14, friction=(0.35, 0.005, 0.0005),
         )],
         zones=[ZoneSpec(name="goal", center=(0.61, 0), half_size=(0.10, 0.10), flush=True)],
-        predicates=[goal, goal.model_copy(update={"require_grasp": False})],
+        predicates=[p for goal in goals for p in (goal, goal.model_copy(update={"require_grasp": False}))],
     )
     with UniversalSceneWorld(bp, render=False) as world:
         _follow(world, "push", ((0.39, 0, 0.04), (0.61, 0, 0)))
         result = world.evaluate()
-        strict, relaxed = result["predicates"]
-        assert strict["contact_observed"] and not strict["bilateral_grasp_observed"]
-        assert not strict["ok"] and relaxed["ok"], result
+        rows = result["predicates"]
+        for strict, relaxed in zip(rows[::2], rows[1::2], strict=True):
+            assert strict["contact_observed"] and not strict["bilateral_grasp_observed"]
+            assert not strict["ok"] and relaxed["ok"], result
         assert not result["success"]
 
 

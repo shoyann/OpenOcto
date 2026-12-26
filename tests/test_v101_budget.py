@@ -47,6 +47,8 @@ def test_check_before_first_request_and_retries():
     with pytest.raises(TechnicalAbort, match="api_error"):
         policy.act(_obs())
     assert send.call_count == 1
+    assert send.call_args.args[0].url.path == "/v1/chat/completions"
+    assert runner._decision_source(policy.settings, suite.get_scenario(policy.settings.scenario_id)) == "openai-chat-api"
     payload = json.loads(send.call_args.args[0].content)
     assert payload["max_completion_tokens"] == 4096 and payload["reasoning_effort"] == "low"
     assert "max_tokens" not in payload
@@ -157,6 +159,33 @@ def _record(settings, status, cost, **metadata):
               "perturbation_profile": settings.perturbation_profile,
               "privileged_evaluation": {"success": verdict}, "model_calls": 1, "api_cost_usd": cost, **metadata}
     return {**result, **recorder.finish(result)}
+
+
+@pytest.mark.parametrize("status", ["blocked", "cancelled", "technical_abort"])
+def test_unscored_trials_are_retried_on_resume(status, monkeypatch, tmp_path):
+    def run(settings, control):
+        control.cancel()
+        return _record(settings, status, 0.0)
+
+    monkeypatch.setattr(suite, "run_episode", run)
+    config = _suite_config(tmp_path)
+    first = suite.run_suite(config)
+    second = suite.run_suite(replace(config, resume_dir=Path(first["suite_dir"])))
+    assert first["completed_slots"] == second["completed_slots"] == 0
+    assert second["attempted_slots"] == 2
+
+
+def test_scope_custom_key_alias_on_cli_override(monkeypatch):
+    monkeypatch.setenv("OPENOCTO_PROVIDER", "openai-compat")
+    monkeypatch.setenv("OPENOCTO_API_BASE_URL", "https://trusted.invalid/v1")
+    monkeypatch.setenv("OPENOCTO_API_KEY_ENV", "CUSTOM_SERVER_KEY")
+    assert Settings.from_env().api_key_env == "CUSTOM_SERVER_KEY"
+    switched = Settings.from_env(provider="anthropic", model="claude-sonnet-4-6")
+    assert switched.api_key_env is None and switched.api_base_url is None
+    monkeypatch.setenv("OPENOCTO_PROVIDER", "auto")
+    monkeypatch.setenv("OPENOCTO_MODEL", "qwen3-vl")
+    switched = Settings.from_env(model="gemini-2.5-pro")
+    assert switched.api_key_env is None and switched.api_base_url is None
 
 
 def test_scored_only_resume_and_budget_reconciliation(monkeypatch, tmp_path):

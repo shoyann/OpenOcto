@@ -348,23 +348,21 @@ class DashboardService:
                       "viewer": request.viewer, "multiview": request.multiview, "output_dir": self.output_dir}
             if request.provider:
                 values["provider"] = request.provider
-                if request.provider != self.settings.provider:
-                    values.update(api_base_url=None, api_key_env=None)
             if request.model:
                 values["model"] = request.model.strip()
             if request.api_base_url:
                 if (request.provider or self.settings.provider) not in {"openai-compat", "vla-http"}:
                     raise ValueError("Custom URLs require an explicit compatible or VLA provider")
                 values["api_base_url"] = request.api_base_url.strip()
-                if values["api_base_url"] != self.settings.api_base_url:
-                    values["api_key_env"] = None
             if request.perturbation_profile:
                 values["perturbation_profile"] = request.perturbation_profile
             if request.max_usd_budget is not None:
                 values["max_usd_budget"] = request.max_usd_budget
             if request.external_operator_model:
                 values["external_operator_model"] = request.external_operator_model.strip()
-            settings = type(self.settings).model_validate({**self.settings.model_dump(), **values})
+            defaults = self.settings.model_dump()
+            type(self.settings).scope_provider_defaults(defaults, values)
+            settings = type(self.settings).model_validate({**defaults, **values})
             self._clear_frames()
             self._selected_settings = settings
             self._control = RunControl()
@@ -395,6 +393,8 @@ class DashboardService:
             with self._lock:
                 self._state.update({k: result[k] for k in self._state if k in result})
                 self._state["result"] = result
+                if batch:
+                    self._state["estimated_cost_usd"] = result.get("spent_estimated_usd")
                 self._state["state"] = result.get("status", "finished")
         except (KeyboardInterrupt, SystemExit):
             with self._lock:

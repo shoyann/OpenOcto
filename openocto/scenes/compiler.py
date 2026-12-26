@@ -655,8 +655,8 @@ class UniversalSceneWorld(ExtendedPandaWorld):
         if pred.type == "near_point":
             pt = np.asarray(pred.point or (0.60, 0.0))
             dist = float(np.linalg.norm(pos[:2] - pt))
-            ok = bool(dist <= pred.tolerance_m and released and disp_xy >= pred.min_displacement_m)
-            return {"type": "near_point", "object": obj, "ok": ok, "distance_m": round(dist, 5)}
+            ok = bool(dist <= pred.tolerance_m and released and grasp_ok and disp_xy >= pred.min_displacement_m)
+            return {"type": "near_point", "object": obj, "ok": ok, "distance_m": round(dist, 5), **grasp_evidence}
         if pred.type == "upright":
             ok = bool(upright_cos >= pred.min_cos)
             return {"type": "upright", "object": obj, "ok": ok, "upright_cos": round(upright_cos, 5)}
@@ -672,8 +672,9 @@ class UniversalSceneWorld(ExtendedPandaWorld):
                 "max_rotation_rad": round(self._max_rotation[obj], 5),
             }
         if pred.type == "min_displacement":
-            ok = bool(disp_xy >= pred.min_displacement_m and self._had_contact[obj])
-            return {"type": "min_displacement", "object": obj, "ok": ok, "displacement_m": round(disp_xy, 5)}
+            ok = bool(disp_xy >= pred.min_displacement_m and self._had_contact[obj] and grasp_ok)
+            return {"type": "min_displacement", "object": obj, "ok": ok,
+                    "displacement_m": round(disp_xy, 5), **grasp_evidence}
         raise ValueError(f"Unsupported predicate type: {pred.type}")
 
     def evaluate(self) -> dict:

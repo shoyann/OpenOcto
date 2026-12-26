@@ -93,8 +93,27 @@ class Settings(BaseModel):
         for variable, field in mapping.items():
             if variable in os.environ:
                 values[field] = os.environ[variable]
+        cls.scope_provider_defaults(values, overrides)
         values.update(overrides)
         return cls.model_validate(values)
+
+    @classmethod
+    def scope_provider_defaults(cls, defaults: dict, overrides: dict) -> None:
+        """Never inherit an endpoint or key alias across a provider switch."""
+        from openocto.agents.providers import resolve_provider
+
+        original = defaults.get("provider", "auto")
+        requested = overrides.get("provider", original)
+        old_model = defaults.get("model", cls.model_fields["model"].default)
+        new_model = overrides.get("model", old_model)
+        old_url = defaults.get("api_base_url")
+        new_url = overrides.get("api_base_url", old_url)
+        if (requested != original
+                or resolve_provider(original, old_model, old_url) != resolve_provider(requested, new_model, new_url)):
+            defaults.pop("api_base_url", None)
+            defaults.pop("api_key_env", None)
+        elif new_url != old_url:
+            defaults.pop("api_key_env", None)
 
     def public_dict(self) -> dict:
         return self.model_dump(mode="json")
